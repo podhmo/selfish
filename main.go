@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/pkg/errors"
@@ -39,14 +40,56 @@ func main() {
 func newFlagSet(config *internal.Config) *flag.FlagSet {
 	fs := flag.NewFlagSet(os.Args[0], flag.ExitOnError)
 	fs.SetInterspersed(true)
-	fs.StringVar(&config.Alias, "alias", "", "ENV: ALIAS\talias name of uploaded gists")
-	fs.BoolVar(&config.IsDelete, "delete", false, "ENV: DELETE\tdelete uploaded gists")
-	fs.BoolVar(&config.IsSecret, "secret", false, "ENV: SECRET\tupload gist as secret (not public)")
-	fs.BoolVar(&config.IsSilent, "silent", false, "ENV: SILENT\tdon't open gist pages with browser, after uploading")
+	fs.Var(&stringFlag{p: &config.Alias}, "alias", "ENV: ALIAS\talias name of uploaded gists")
+	fs.VarPF(&boolFlag{p: &config.IsDelete}, "delete", "", "ENV: DELETE\tdelete uploaded gists").NoOptDefVal = "true"
+	fs.VarPF(&boolFlag{p: &config.IsSecret}, "secret", "", "ENV: SECRET\tupload gist as secret (not public)").NoOptDefVal = "true"
+	fs.VarPF(&boolFlag{p: &config.IsSilent}, "silent", "", "ENV: SILENT\tdon't open gist pages with browser, after uploading").NoOptDefVal = "true"
 	fs.TextVar(&config.ClientType, "client", config.ClientType, "ENV: CLIENT\tif =fake, doesn't request {github, fake}")
-	fs.BoolVar(&config.Debug, "debug", false, "ENV: DEBUG\t-")
+	fs.VarPF(&boolFlag{p: &config.Debug}, "debug", "", "ENV: DEBUG\t-").NoOptDefVal = "true"
 	return fs
 }
+
+type stringFlag struct {
+	p *string
+}
+
+func (f *stringFlag) String() string {
+	if f.p == nil {
+		return ""
+	}
+	return *f.p
+}
+
+func (f *stringFlag) Set(v string) error {
+	*f.p = v
+	return nil
+}
+
+func (f *stringFlag) Type() string { return "string" }
+
+type boolFlag struct {
+	p *bool
+}
+
+func (f *boolFlag) String() string {
+	if f.p == nil {
+		return "false"
+	}
+	return strconv.FormatBool(*f.p)
+}
+
+func (f *boolFlag) Set(v string) error {
+	b, err := strconv.ParseBool(v)
+	if err != nil {
+		return err
+	}
+	*f.p = b
+	return nil
+}
+
+func (f *boolFlag) IsBoolFlag() bool { return true }
+
+func (f *boolFlag) Type() string { return "bool" }
 
 func setFlagsFromEnv(fs *flag.FlagSet) error {
 	prefix := os.Getenv("ENV_PREFIX")
