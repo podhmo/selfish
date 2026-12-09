@@ -6,7 +6,6 @@ import (
 	"io"
 	"log"
 	"os"
-	"os/user"
 	"path/filepath"
 )
 
@@ -58,11 +57,11 @@ func DefaultWriteFile(path string) error {
 
 // DefaultConfigDir :
 func DefaultConfigDir(name string) (string, error) {
-	u, err := user.Current()
+	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(u.HomeDir, ".config", name), nil
+	return filepath.Join(home, ".config", name), nil
 }
 
 func (c *Config) FilePath(name string) (string, error) {
