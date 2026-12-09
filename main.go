@@ -13,15 +13,19 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
-	"github.com/podhmo/flagstruct"
 	"github.com/podhmo/selfish/internal"
+	flag "github.com/spf13/pflag"
 )
 
 func main() {
 	config := &internal.Config{ClientType: internal.ClientTypeGithub}
-	b := flagstruct.NewBuilder()
-	fs := b.Build(config)
+	fs := newFlagSet(config)
 	if err := fs.Parse(os.Args[1:]); err != nil {
+		fs.Usage()
+		os.Exit(2)
+	}
+	if err := setFlagsFromEnv(fs); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		fs.Usage()
 		os.Exit(2)
 	}
@@ -30,6 +34,35 @@ func main() {
 	if err := run(config); err != nil {
 		log.Fatalf("!!%+v", err)
 	}
+}
+
+func newFlagSet(config *internal.Config) *flag.FlagSet {
+	fs := flag.NewFlagSet(os.Args[0], flag.ExitOnError)
+	fs.SetInterspersed(true)
+	fs.StringVar(&config.Alias, "alias", "", "ENV: ALIAS\talias name of uploaded gists")
+	fs.BoolVar(&config.IsDelete, "delete", false, "ENV: DELETE\tdelete uploaded gists")
+	fs.BoolVar(&config.IsSecret, "secret", false, "ENV: SECRET\tupload gist as secret (not public)")
+	fs.BoolVar(&config.IsSilent, "silent", false, "ENV: SILENT\tdon't open gist pages with browser, after uploading")
+	fs.TextVar(&config.ClientType, "client", config.ClientType, "ENV: CLIENT\tif =fake, doesn't request {github, fake}")
+	fs.BoolVar(&config.Debug, "debug", false, "ENV: DEBUG\t-")
+	return fs
+}
+
+func setFlagsFromEnv(fs *flag.FlagSet) error {
+	prefix := os.Getenv("ENV_PREFIX")
+	var retErr error
+	fs.VisitAll(func(f *flag.Flag) {
+		if f.Changed {
+			return
+		}
+		envname := prefix + strings.ReplaceAll(strings.ReplaceAll(strings.ToUpper(f.Name), "-", "_"), ".", "_")
+		if v, ok := os.LookupEnv(envname); ok {
+			if err := fs.Set(f.Name, v); err != nil {
+				retErr = fmt.Errorf("on envvar %s=%v, %+v", envname, v, err)
+			}
+		}
+	})
+	return retErr
 }
 
 func run(config *internal.Config) error {
