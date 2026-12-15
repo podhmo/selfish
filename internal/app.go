@@ -121,7 +121,7 @@ func (app *App) Create(ctx context.Context, latestCommit *Commit, filenames []st
 	}
 
 	commit := &Commit{
-		ID:        g.GistID,
+		ID:        g.GistId,
 		CreatedAt: g.CreatedAt,
 		Alias:     app.Config.ResolveAlias(alias),
 		Action:    action,
@@ -150,7 +150,7 @@ func (app *App) Update(ctx context.Context, latestCommit *Commit, filenames []st
 	}
 
 	commit := &Commit{
-		ID:        g.GistID,
+		ID:        g.GistId,
 		CreatedAt: g.CreatedAt,
 		Alias:     app.Config.ResolveAlias(alias),
 		Action:    action,

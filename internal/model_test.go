@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/podhmo/gom/stdlib/result"
 	"github.com/podhmo/selfish/internal"
 )
 
@@ -64,7 +65,7 @@ func TestNewGist(t *testing.T) {
 				filenames = []string{filename}
 			}
 
-			gist, err := internal.NewGist(filenames, tt.public)
+			gist, err := result.ToGo(internal.NewGist(filenames, tt.public))
 			if err != nil {
 				t.Errorf("NewGist() unexpected error = %v", err)
 				return

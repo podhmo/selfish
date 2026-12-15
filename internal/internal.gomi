@@ -1,5 +1,9 @@
 package internal
 
+import go "github.com/google/go-github/v93/github"
+import "github.com/podhmo/selfish/pkg/commithistory"
+import go "time"
+
 type Profile = {
   default_alias: String  `json:"default_alias"`,
   access_token: String  `json:"access_token"`,
@@ -25,3 +29,25 @@ type Config = {
 }
 
 fn print_json (data: Go.Any) -> Unit
+
+type alias Commit = commithistory.Commit
+
+fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError
+
+fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError
+
+type Client = { github: Ptr github.Client, marker: Bool }
+
+type CreateResult = {
+  gist_id: String,
+  created_at: time.Time,
+  h_t_m_l_u_r_l: String,
+  raw: Ptr github.Gist,
+}
+
+type UpdateResult = {
+  gist_id: String,
+  created_at: time.Time,
+  h_t_m_l_u_r_l: String,
+  raw: Ptr github.Gist,
+}

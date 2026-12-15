@@ -1,0 +1,76 @@
+package internal
+
+import go "fmt"
+import go "github.com/google/go-github/v93/github"
+import go "github.com/pkg/errors"
+import "github.com/podhmo/selfish/pkg/commithistory"
+import go "log"
+import go "os"
+import go "path/filepath"
+import go "strings"
+
+extern go "github.com/pkg/errors" {
+  fn Wrap (err: GoError) (message: String) -> GoError
+}
+
+type alias Commit = commithistory.Commit
+
+fn heading_title (lines: List String) -> Option String = match lines {
+  [] -> None
+  [line, ..rest] -> if strings.HasPrefix (line, "# ") {
+    Some (strings.TrimSpace (strings.TrimPrefix (line, "# ")))
+  } else { heading_title rest }
+}
+
+fn readme_title (filename: String) (content: String) -> Option String = if strings.ToLower ((filepath.Base
+  filename))
+== "readme.md" { heading_title (strings.Split (strings.TrimLeft (content, "\n\t  "), "\n")) } else {
+  None
+}
+
+fn new_gist_file_result (filename: String) -> Result (Ptr github.CreateGistFile) GoError = match (os.Stat
+  filename) {
+  Err stat_err -> Err (errors.Wrap (stat_err, "stat"))
+  Ok finfo_opt -> {
+    let finfo = Option.get finfo_opt
+    if finfo.Size () == 0 { Err (fmt.Errorf "empty file") } else {
+      match os.ReadFile filename {
+        Err read_err -> Err (errors.Wrap (read_err, "read all"))
+        Ok bytes -> {
+          let gistfile: Ptr github.CreateGistFile = Ptr.new ()
+          gistfile.Content = Go.conv bytes : String
+          Ok gistfile
+        }
+      }
+    }
+  }
+}
+
+fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError =
+  new_gist_file_result filename
+
+fn new_gist_result (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError = {
+  let title = Ref.new ""
+  let files: Go.Map github.GistFilename (Ptr github.CreateGistFile) = Go.Map.make ()
+  for filename in filenames {
+    match new_gist_file filename {
+      Err err -> ignore log.Printf ("skip file=%s err=%v\n", filename, err)
+      Ok gistfile -> {
+        match readme_title filename gistfile.Content {
+          Some found -> Ref.set title found
+          None -> ()
+        }
+        let key: github.GistFilename = Go.conv (filepath.Base filename) : github.GistFilename
+        Go.Map.set files key gistfile
+      }
+    }
+  }
+  let gist: Ptr github.CreateGistRequest = Ptr.new ()
+  gist.Public = Ptr.make public
+  gist.Files = files
+  gist.Description = Ptr.make (Ref.get title)
+  Ok gist
+}
+
+fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError =
+  new_gist_result filenames public
