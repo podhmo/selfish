@@ -2,25 +2,30 @@
 
 対象 Issue: <https://github.com/podhmo/selfish/issues/42>
 
-## 比較基準
+## 比較基準と検証入口
 
 - 調査基準 SHA: `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`
-- 比較オラクル: `scripts/compare-cli.sh` が上記 SHA を一時ディレクトリへ `git archive` で展開し、候補とは別にビルドする
+- 最終検証コミット: `8718ee6`（docs 更新直前）
 - Go: `go1.27.1 linux/amd64`
 - Gom: `github.com/podhmo/gom v0.1.0` (`go install github.com/podhmo/gom/cmd/gom@v0.1.0`)
-- 既存テストの事前失敗: `TestNewGist/readme_with_title`。小文字 `readme.md` の fixture がなく、ファイルが skip されて description が空だった
-- テスト修正: 大文字・小文字それぞれを独立した一時ディレクトリに作り、両方で `# Readme` の抽出を確認する
+- CLI oracle: `scripts/compare-cli.sh`。基準 SHA を一時ディレクトリへ `git archive` で展開してビルドし、候補から再ビルドしない
+- 再生成・インストール検査: `make verify-gom` / `scripts/verify-gom.sh`
 
-初期検証:
+`make verify-gom` は次を実行する。
 
-```sh
-go test ./...
-./scripts/compare-cli.sh
-```
+1. `GOWORK=off go install ./...` と `"$tmp/bin/selfish" --help`
+2. 全対象 (`pkg/commithistory/timeutil`, `pkg/commithistory/history`, `pkg/commithistory`, `internal`, `.`) の `gom fmt --check`, `gom check`, `gom test`
+3. `go mod tidy`, `make test`, `go test ./...`
+4. 再生成による tracked/untracked diff がないこと
+5. clean checkout で tracked な生成 Go を削除し、全対象を再生成して同じ成果物が復元されること
 
-比較 harness は `SELFISH_COMPARE_BASELINE` と `SELFISH_COMPARE_CANDIDATE` がない通常の `go test ./...` では skip する。終了コード、stdout、stderr、HTTP method/path/body、git 実行履歴、ファイル状態を比較する。時刻、一時パス、argv[0]、`pkg/errors` の `%+v` が出すビルド由来のスタックフレームだけを正規化し、HTTP body は JSON として canonicalize する。
+最終検証では上記が通り、CLI oracle も全件通過した。
 
-現在の比較ケース:
+## CLI oracle
+
+比較対象は終了コード、stdout、stderr、HTTP method/path/body、git 実行履歴、ファイル状態。時刻、一時パス、argv[0]、スタックフレームだけを正規化し、HTTP body は JSON として canonicalize する。generated `//line` は `.gom` を指すため、スタック正規化は `.go` と `.gom` の両方を扱う。
+
+現在のケース:
 
 | ケース | 観測点 |
 | --- | --- |
@@ -29,56 +34,167 @@ go test ./...
 | alias + 履歴あり + text あり / なし | PATCH `/gists/abc`、または `empty, skipped` |
 | alias + `--delete` あり / 履歴なし | DELETE `/gists/abc`、または not found で終了 1 |
 | binary、text 混在、5 MiB 超過 | binary 判定、git 実行順 |
-| 環境変数 `CLIENT` / `SILENT` / `ALIAS` | 明示フラグがない場合の env 適用 |
+| 5 MiB 丁度 | size だけでは binary にしないこと |
+| git clone/reset/add/commit/push 失敗 | 警告後の打ち切り・続行の違いと git 実行順 |
+| 既存履歴に同じ alias が複数 | 先頭の一致を使うこと |
+| csv.Reader がエラーを返す malformed row | `csv readline` の失敗経路 |
+| 環境変数、明示フラグとの競合、`ENV_PREFIX` | env 適用と明示値優先 |
+| 設定ファイルなし | access token 案内と終了コード |
+| `--debug`, `--secret`, `--silent` なし | JSON、公開設定、browser 起動 |
 | 不正な `--client`、`--help` | usage と終了コード |
 
-未カバー: 5 MiB 丁度、git 各段階の失敗、応答項目欠損、`ENV_PREFIX`、履歴 CSV の読み取り・保存失敗。fake transport が空 JSON を返す現行仕様では、gist ID や URL を含む応答の分岐は別途 fake を拡張する必要がある。
+未カバー・未一致:
+
+- 1 行だけの malformed CSV（列数不足）では、Go 版は `index out of range`、Gom 版は `Option.get` 由来の `gom: todo` で panic する。終了 2 の panic である点は同じだが、panic メッセージとスタックは一致しない。oracle では比較していない
+- 履歴保存自体の失敗（permission や rename 失敗）は未カバー
+- fake transport は常に空 JSON を返す。ID・URL・CreatedAt を含む成功応答の分岐は fake 拡張がないと検査できない
+- 実 GitHub / 実 browser / 実 git remote は使っていない
 
 ## 移植対応表
 
-調査時点の本体 Go は 14 ファイル (`git ls-files '*.go' ':!*_test.go'`)。検証専用の Go テストは移行対象に数えない。
+調査時点の本体 Go は 14 ファイルだった。現在、production の手書き Go は 0 件である。
 
 | 元の Go | 機能 | 移植先 | 状況 |
 | --- | --- | --- | --- |
-| `pkg/commithistory/timeutil/time.go` | RFC3339 のテスト補助 | `pkg/commithistory/timeutil/time.gom` | Gom 化済み。CLI 比較通過 |
-| `pkg/commithistory/history/load.go` | CSV 履歴の検索 | `pkg/commithistory/history/load.gom` | Gom 化済み。CLI 比較通過 |
-| `pkg/commithistory/history/save.go` | 履歴の追記保存 | `pkg/commithistory/history/save.gom` | Gom 化済み。CLI 比較通過 |
-| `pkg/commithistory/history/api.go` | load/save API と EOF 判定 | `pkg/commithistory/history/api.gom` | Gom 化済み。`Parsable` / `Unparsable` interface は未移行 |
-| `pkg/commithistory/commit.go` | Commit の CSV 変換 | `pkg/commithistory/commit.gom` | `history.Commit` への alias として Gom 化済み |
-| `pkg/commithistory/config.go` | 設定パス解決と JSON 読み書き | `pkg/commithistory/config.gom` | Gom 化済み。公開関数型の互換性に残件 |
-| `pkg/commithistory/api.go` | commithistory API、dry-run | `pkg/commithistory/api.gom` | Gom 化済み。variadic `New` は未互換 |
-| `internal/config.go` | CLI 設定、ClientType、alias 解決 | `internal/config.gom` | 未着手 |
-| `internal/model.go` | Gist 作成モデル、README タイトル | `internal/model.gom` | 未着手 |
-| `internal/fake_transport.go` | HTTP fake transport | `internal/fake_transport.gom` | 未着手 |
-| `internal/client.go` | go-github/v93 への create/update/delete | `internal/client.gom` | 未着手 |
-| `internal/app.go` | App 組み立て、履歴反映、browser 起動 | `internal/app.gom` | 未着手 |
-| `internal/debug_print.go` | debug JSON 出力 | `internal/debug_print.gom` | 未着手 |
-| `main.go` | CLI、走査、binary/git 処理、終了処理 | `main.gom` | 未着手 |
+| `pkg/commithistory/timeutil/time.go` | RFC3339 のテスト補助 | `pkg/commithistory/timeutil/time.gom` | 移行済み |
+| `pkg/commithistory/history/load.go` | CSV 履歴の検索 | `pkg/commithistory/history/load.gom` | 移行済み。単体テストも Gom |
+| `pkg/commithistory/history/save.go` | 履歴の追記保存 | `pkg/commithistory/history/save.gom` | 移行済み。単体テストも Gom |
+| `pkg/commithistory/history/api.go` | load/save API と EOF 判定 | `pkg/commithistory/history/api.gom` | 移行済み。Go interface 互換は残件 |
+| `pkg/commithistory/commit.go` | Commit の CSV 変換 | `pkg/commithistory/commit.gom` | `history.Commit` への alias |
+| `pkg/commithistory/config.go` | 設定パス解決と JSON 読み書き | `pkg/commithistory/config.gom` | 移行済み。権限 regression test も Gom |
+| `pkg/commithistory/api.go` | commithistory API、dry-run | `pkg/commithistory/api.gom` | 移行済み。variadic `New` 互換は残件 |
+| `internal/config.go` | CLI 設定、ClientType、alias 解決 | `internal/config.gom` | 移行済み |
+| `internal/model.go` | Gist 作成モデル、README タイトル | `internal/model.gom` | 移行済み。単体テストも Gom |
+| `internal/fake_transport.go` | HTTP fake transport | `internal/fake_transport.gom` | 移行済み |
+| `internal/client.go` | go-github/v93 への create/update/delete | `internal/client.gom` | 移行済み |
+| `internal/app.go` | App 組み立て、履歴反映、browser 起動 | `internal/app.gom` | 移行済み |
+| `internal/debug_print.go` | debug JSON 出力 | `internal/debug_print.gom` | 移行済み |
+| `main.go` | CLI、走査、binary/git 処理、終了処理 | `main.gom`, `flags.gom`, `scan.gom`, `gitops.gom`, `decision.gom` | 移行済み |
 
-各パッケージの `.gomi` は移植時に追加する。生成 Go、テスト用生成 Go、`.gom` / `.gomi`、go.mod / go.sum は同じ PR に入れる。
+生成 Go、生成された `*__internal_test.go`、`.gom` / `.gomi`、go.mod / go.sum は同じ PR に入れている。production `.go` はすべて `Code generated by gom` で、次の確認は 0 件だった。
+
+```sh
+git ls-files '*.go' ':!*_test.go' | while read f; do
+  grep -L 'Code generated by gom' "$f"
+done
+```
+
+## テストの区別
+
+Gom 側の挙動テスト:
+
+- `pkg/commithistory/timeutil/time.gom`: RFC3339 parse
+- `pkg/commithistory/history/commit.gom`: CSV parse/unparse
+- `pkg/commithistory/history/load.gom`: not found、alias 検索、後続行の走査
+- `pkg/commithistory/history/save.gom`: 既存履歴を保持した prepend 保存
+- `pkg/commithistory/config.gom`: load/save が親ディレクトリを `0700` で作ること
+- `internal/model.gom`: valid/missing/empty file、README タイトル、secret/public
+- `decision.gom`: create/update/skip/delete/delete-missing、削除優先、text/binary 組み合わせ
+
+残っている handwritten Go test はすべて検証専用として先頭コメントで区別している。
+
+- `cliverify/compare_test.go`: 固定 Go baseline との CLI oracle
+- `internal/model_test.go`: 公開 generated Go API (`internal.NewGist`) の利用確認
+- `pkg/commithistory/commit_test.go`, `config_test.go`, `history/load_test.go`, `history/save_test.go`: 旧公開 Go API の互換性確認
 
 ## 移行段階の記録
 
 ### 1. 比較基準を作る
 
-- 再現条件: Go 1.27.1、Gom v0.1.0、Linux、基準 `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`
-- うまくいった点: 既存テストの失敗を fixture 生成だけの修正に分けられた。基準バイナリ同士では比較が安定し、比較器への意図的な差分注入は検出できた
-- うまくいかなかった点: fake transport が常に空 JSON を返すため、ID・URL・CreatedAt を含む成功応答の分岐は現行 fake のままでは実用的に検査できない
-- 不備・落とし穴と迂回策: HTTP body の map 順は実行ごとに変わり得るため、raw dump ではなく JSON canonicalize 後に比較する。`pkg/errors` の `%+v` はソースパスを含むためフレーム行だけを除外する
-- Gom への提案: まだなし
-- 根拠: `scripts/compare-cli.sh`、`cliverify/compare_test.go`
-- 未検証: 上記「未カバー」のケース
+- 既存テストの失敗 (`TestNewGist/readme_with_title`) は fixture 生成だけの修正に分けた
+- 基準バイナリ同士では差が出ず、比較器への意図的な差分注入は検出できる
+- HTTP body の map 順は実行ごとに変わり得るため、raw dump ではなく JSON canonicalize 後に比較する
 
 ### 2. 履歴管理を移す
 
-- 再現条件: Go 1.27.1、Gom v0.1.0、候補コミット `b7797cc`、基準 `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`
-- うまくいった点: `pkg/commithistory/timeutil`、`pkg/commithistory/history`、`pkg/commithistory` を Gom 化し、`make test` / `go test ./...` / `./scripts/compare-cli.sh` が通った。`i_d` のような snake case は生成 Go の `ID` に対応し、`@method(Parse)` は `Parse([]string) error` の Go method surface を作れた。単一 `error` を返す公開関数は、内部を `Result` で書き、公開境界で `GoError` + nil へ落とす形で Go と同じシグネチャにできた
-- うまくいかなかった点: Gom v0.1.0 では Go interface の宣言、variadic な Go 関数型、Go 側ゼロ引数関数、package-level function の Go 多値戻り値を直接作れない。このため `history.Parsable` / `Unparsable`、`New(name, ops ...)`、`DefaultConfigDir() (string, error)` の完全な公開 API 互換は未達。1 フィールド record が pointer underlying に潰れると `@method` の receiver に使えないため、`API` は `Config` への alias に倒した。`Commit` は `history` へ移し、`commithistory.Commit` は alias になっている
-- 不備・落とし穴と迂回策: `@method` の receiver は型名の前に置かず `fn (recv: Type) name` の順に書く。`String + String` はなく interpolation を使う。`Go.fn1 f` は変換だけを行い、呼び出しは `(Go.fn1 f) x` と分ける。`default` は field 名に使えないため `default_` と書くと生成 Go では `Default` になる。scope 内の `defer_err` は cleanup error を `Ok` のときだけ合成するため、Go の named return を上書きする defer と完全には一致しない
-- Gom への提案: Go exact API compatibility が必要な境界向けに、(1) Go interface 宣言、(2) variadic func type と呼び出し、(3) ゼロ引数 Go 関数 emit、(4) package-level function の多値戻り値 emit、(5) embedded field 相当の record 表現、(6) initialism を保持する field 指定、を分けて検討したい。いずれも利用頻度は移行境界では高いが、idiomatic な新規コードでは不要な可能性がある
-- 根拠: `pkg/commithistory/**/*.gom`、`pkg/commithistory/**/*.go`、`./scripts/compare-cli.sh` の成功
-- 未検証: 履歴保存失敗、CSV 読み取り失敗、alias 複数行の詳細な順序。公開 Go API の compile compatibility は variadic / interface / zero-arg / multi-return の箇所で意図的に未達
+- `pkg/commithistory/timeutil`, `history`, `commithistory` を Gom 化した
+- `i_d` は生成 Go の `ID` に対応し、`@method(Parse)` は `Parse([]string) error` の Go method surface を作れた
+- 単一 `error` を返す公開関数は、内部を `Result` で書き、公開境界で `GoError` + nil へ落とす形で Go と同じシグネチャにできた
+- `mkdir` permission は Devin Review で decimal `700` の退行が見つかり、`0o700` へ修正して regression test を追加した
 
-## 最終評価の下書き
+残件:
 
-全面移行は未達。手書き Go の本体実装は現時点で 7 件残っている（`internal/*.go` 6 件と `main.go`）。
+- `history.Parsable` / `Unparsable` interface を Go 宣言として再現できない
+- `New(name, ops ...func(*API))` の variadic な公開 constructor を再現できない
+- Go 側ゼロ引数関数、package-level function の多値戻り値は generated Go surface が変わる
+- 1 フィールド record が pointer/interface underlying に潰れると `@method` receiver に使えない。`API` は `Config` への alias、`FakeTransport` / `Client` は dummy `marker` field で回避した
+- Gom 生成 method を別 package から package-level function として呼ぶ形は使いにくく、`commithistory` には wrapper function を追加した
+
+### 3. 外部連携を移す
+
+- `internal` の Config / ClientType、debug JSON、fake transport、gist model、client、App を Gom 化した
+- `github.NewClient(github.WithHTTPClient(client))` は最初 core invariant `E0901 invalid conversion kind 0` になった。`WithHTTPClient` の戻り値は Gom からは raw func type に見え、variadic parameter の defined func type `github.ClientOptionsFunc` へ暗黙変換できないためだった。手書き shim を一度置いたが、最終的には次で表現できたため shim は削除した
+
+```gom
+let opt = Go.conv (github.WithHTTPClient client) : github.ClientOptionsFunc
+github.NewClient opt
+```
+
+残件:
+
+- `GistID` のような mixed initialism は field naming から再現できず、generated Go では `GistId` になる。`HTMLURL` は `h_t_m_l_u_r_l` で再現できる
+- `raw` field も generated Go では exported `Raw` になる。`internal` package 内なので CLI 影響はないが、Go API 互換ではない
+
+### 4. CLI 全体を切り替える
+
+- `main.go` は `main.gom`, `flags.gom`, `scan.gom`, `gitops.gom`, `decision.gom` に分けて移行した
+- pflag の登録と env 展開、usage、終了処理、file scan、binary copy、git clone/reset/pull/add/commit/push、履歴反映、browser 起動を CLI oracle で比較した
+- 拡張 oracle で 2 つの差を検出して修正した:
+  - debug JSON の empty slice が Go 版 `[]` ではなく `null` になっていた
+  - git add/commit/push 失敗時の `in git add.` / `in git commit.` / `in git push.` メッセージが落ちていた
+- 現状の oracle は 20 件以上の代表ケースで baseline と一致する
+
+### 5. 判断を型で表す
+
+`decision.gom` に副作用のない判断を置いた。
+
+```gom
+type Decision =
+  | DecideCreate
+  | DecideUpdate internal.Commit
+  | DecideSkip internal.Commit
+  | DecideDelete internal.Commit
+  | DecideDeleteMissing
+```
+
+`run_after_scan` は履歴・text/binary 有無から `DecisionInput` を作り、`execute_decision` が網羅的な `match` で API 呼び出しへ振り分ける。削除優先、履歴なし、text なし、binary 有無、missing delete は I/O なしの Gom test で確認している。
+
+うまくいった点:
+
+- skip は API を呼ばず、delete missing は失敗、という違いを型で明示できた
+- binary 処理は commit がある場合だけ行う依存が `Option (Ptr Commit)` で表せた
+- exhaustive match により判断分岐の追加漏れはコンパイルで検出できる
+
+## 不備・落とし穴と迂回方法
+
+| 事象 | 最小例 / 症状 | 迂回策 | 残る制約 |
+| --- | --- | --- | --- |
+| variadic option の defined func type | `github.NewClient opt` が `E0901 invalid conversion kind 0` | `Go.conv ... : github.ClientOptionsFunc` を明示 | variadic の型推論だけでは通らない。zero/multiple option の一般的な書き方は未検証 |
+| 1 フィールド record | interface/pointer underlying では `@method` receiver に使えない (`E0420`) | dummy `marker: Bool` を足す、または alias に倒す | 不要な field が generated API に出る |
+| cross-package method | Gom method 相当を別 package から package function 名で呼ぶと生成名が合わない | exported wrapper function を用意 | wrapper 分だけ API が増える |
+| empty Go slice | nil slice は JSON で `null` になり、Go 版の `[]` と違う | 1 要素 append した slice の `0..0` を使う | 空で非 nil な slice を直接作る構文/操作がほしい |
+| mixed initialism | `gist_id` → `GistId`、`g_i_s_t_i_d` → `GISTID` | なし | `GistID` を再現できない |
+| `@method` receiver | receiver を型名の前に置く Go 風の書き方は invalid | `fn (recv: Type) name` | 文書どおりだが Go 習慣で誤りやすい |
+| Go func adapter | `(Go.fn1 f) x` と adapter 適用を分ける必要がある | 一度 `let` に置く | 直接適用は意図通りに推論されないことがある |
+| file 単位と package 単位の再生成 | file 単位で生成すると ADT registration の配置が package 単位と変わることがある | 配布物は常に package 単位で再生成する | file 単位出力を確認用途に使うと差分が出る |
+| test helper | `assert` / `assert_eq` は `@test` helper の中では使えない (`E0803`) | bool や Result を返し、test block 内で assert する | helper 内で直接 assertion できない |
+| Go func field | `pflag.FlagSet.Usage` は func field | `(Go.fn0 fs.Usage) ()` | method 呼び出しとの見分けが必要 |
+
+## Gom への提案
+
+1. **defined func type への変換診断を改善する** — variadic option で raw func type から defined func type への変換が必要な場合、core invariant ではなく型検査段階で「`Go.conv` を書く」ことを示せるとよい。利用頻度は Go interop 境界で高い
+2. **空で非 nil な `Go.Slice` を作る操作** — JSON や Go API では nil slice と empty slice の意味が違う。`Go.Slice.make` 相当、または empty literal があると hack が要らない
+3. **Go exact API compatibility の段階的な出口** — Go interface 宣言、variadic constructor、ゼロ引数関数、package-level multi-return、embedded field 相当、initialism 指定は別々に検討したい。新規 idiomatic code では不要でも移行境界では頻出する
+4. **1 フィールド record の receiver 制約の解消** — underlying が pointer/interface でも named record wrapper を emit する選択肢があると dummy field を避けられる
+5. **test helper 内 assertion** — `@test` helper で `assert_eq` を使えないと table-driven test の共通化が難しい。許可するか、代わりの assertion helper パターンを文書化するとよい
+6. **再生成単位の明確化** — file 単位と package 単位で出力が変わるなら、配布物は package 単位という注意を診断または guide に出すとよい
+
+## 最終評価
+
+- **Gom 化**: 達成。`main.gom` が `fn main () -> Unit` を持ち、`internal/` と `pkg/commithistory/` を含む production の手書き Go は 0 件。CLI wrapper や自作 Go shim も残っていない
+- **生成 Go の配布と install**: 達成。`8718ee6` で `make verify-gom` が通り、`GOWORK=off go install ./...`、install した binary の `--help`、clean checkout での生成 Go 削除 → 再生成 → diff なしを確認した
+- **単体テスト**: 主要な behavior test は Gom へ移した。残る handwritten Go test は CLI oracle または公開 Go API 互換性の検証専用として区別した
+- **CLI 比較**: 代表ケースは baseline `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40` と一致。ただし malformed CSV の panic 詳細、保存失敗、非空の GitHub 応答、実外部サービスは未カバーまたは未一致
+- **公開 Go API 互換**: 完全ではない。`history.Parsable` / `Unparsable`、variadic `New`、ゼロ引数/multi-return surface、`GistID`、unexported `raw` などに差がある。これらは Gom v0.1.0 の表現力または命名規則の制約として残す
+
+結論として、**selfish 本体の全面 Gom 化と生成 Go のみでの install は達成した**。一方で、厳密な旧 Go API / 全異常入力の挙動一致まで含めた完全互換は未達で、残件は上記のとおりである。
