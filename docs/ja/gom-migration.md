@@ -40,13 +40,13 @@ go test ./...
 
 | 元の Go | 機能 | 移植先 | 状況 |
 | --- | --- | --- | --- |
-| `pkg/commithistory/timeutil/time.go` | RFC3339 のテスト補助 | `pkg/commithistory/timeutil/time.gom` | 未着手 |
-| `pkg/commithistory/history/load.go` | CSV 履歴の検索 | `pkg/commithistory/history/load.gom` | 未着手 |
-| `pkg/commithistory/history/save.go` | 履歴の追記保存 | `pkg/commithistory/history/save.gom` | 未着手 |
-| `pkg/commithistory/history/api.go` | load/save API と EOF 判定 | `pkg/commithistory/history/api.gom` | 未着手 |
-| `pkg/commithistory/commit.go` | Commit の CSV 変換 | `pkg/commithistory/commit.gom` | 未着手 |
-| `pkg/commithistory/config.go` | 設定パス解決と JSON 読み書き | `pkg/commithistory/config.gom` | 未着手 |
-| `pkg/commithistory/api.go` | commithistory API、dry-run | `pkg/commithistory/api.gom` | 未着手 |
+| `pkg/commithistory/timeutil/time.go` | RFC3339 のテスト補助 | `pkg/commithistory/timeutil/time.gom` | Gom 化済み。CLI 比較通過 |
+| `pkg/commithistory/history/load.go` | CSV 履歴の検索 | `pkg/commithistory/history/load.gom` | Gom 化済み。CLI 比較通過 |
+| `pkg/commithistory/history/save.go` | 履歴の追記保存 | `pkg/commithistory/history/save.gom` | Gom 化済み。CLI 比較通過 |
+| `pkg/commithistory/history/api.go` | load/save API と EOF 判定 | `pkg/commithistory/history/api.gom` | Gom 化済み。`Parsable` / `Unparsable` interface は未移行 |
+| `pkg/commithistory/commit.go` | Commit の CSV 変換 | `pkg/commithistory/commit.gom` | `history.Commit` への alias として Gom 化済み |
+| `pkg/commithistory/config.go` | 設定パス解決と JSON 読み書き | `pkg/commithistory/config.gom` | Gom 化済み。公開関数型の互換性に残件 |
+| `pkg/commithistory/api.go` | commithistory API、dry-run | `pkg/commithistory/api.gom` | Gom 化済み。variadic `New` は未互換 |
 | `internal/config.go` | CLI 設定、ClientType、alias 解決 | `internal/config.gom` | 未着手 |
 | `internal/model.go` | Gist 作成モデル、README タイトル | `internal/model.gom` | 未着手 |
 | `internal/fake_transport.go` | HTTP fake transport | `internal/fake_transport.gom` | 未着手 |
@@ -69,6 +69,16 @@ go test ./...
 - 根拠: `scripts/compare-cli.sh`、`cliverify/compare_test.go`
 - 未検証: 上記「未カバー」のケース
 
+### 2. 履歴管理を移す
+
+- 再現条件: Go 1.27.1、Gom v0.1.0、候補コミット `b7797cc`、基準 `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`
+- うまくいった点: `pkg/commithistory/timeutil`、`pkg/commithistory/history`、`pkg/commithistory` を Gom 化し、`make test` / `go test ./...` / `./scripts/compare-cli.sh` が通った。`i_d` のような snake case は生成 Go の `ID` に対応し、`@method(Parse)` は `Parse([]string) error` の Go method surface を作れた。単一 `error` を返す公開関数は、内部を `Result` で書き、公開境界で `GoError` + nil へ落とす形で Go と同じシグネチャにできた
+- うまくいかなかった点: Gom v0.1.0 では Go interface の宣言、variadic な Go 関数型、Go 側ゼロ引数関数、package-level function の Go 多値戻り値を直接作れない。このため `history.Parsable` / `Unparsable`、`New(name, ops ...)`、`DefaultConfigDir() (string, error)` の完全な公開 API 互換は未達。1 フィールド record が pointer underlying に潰れると `@method` の receiver に使えないため、`API` は `Config` への alias に倒した。`Commit` は `history` へ移し、`commithistory.Commit` は alias になっている
+- 不備・落とし穴と迂回策: `@method` の receiver は型名の前に置かず `fn (recv: Type) name` の順に書く。`String + String` はなく interpolation を使う。`Go.fn1 f` は変換だけを行い、呼び出しは `(Go.fn1 f) x` と分ける。`default` は field 名に使えないため `default_` と書くと生成 Go では `Default` になる。scope 内の `defer_err` は cleanup error を `Ok` のときだけ合成するため、Go の named return を上書きする defer と完全には一致しない
+- Gom への提案: Go exact API compatibility が必要な境界向けに、(1) Go interface 宣言、(2) variadic func type と呼び出し、(3) ゼロ引数 Go 関数 emit、(4) package-level function の多値戻り値 emit、(5) embedded field 相当の record 表現、(6) initialism を保持する field 指定、を分けて検討したい。いずれも利用頻度は移行境界では高いが、idiomatic な新規コードでは不要な可能性がある
+- 根拠: `pkg/commithistory/**/*.gom`、`pkg/commithistory/**/*.go`、`./scripts/compare-cli.sh` の成功
+- 未検証: 履歴保存失敗、CSV 読み取り失敗、alias 複数行の詳細な順序。公開 Go API の compile compatibility は variadic / interface / zero-arg / multi-return の箇所で意図的に未達
+
 ## 最終評価の下書き
 
-全面移行は未達。手書き Go の本体実装は現時点で 14 件残っている。
+全面移行は未達。手書き Go の本体実装は現時点で 7 件残っている（`internal/*.go` 6 件と `main.go`）。
