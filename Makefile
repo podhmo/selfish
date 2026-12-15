@@ -13,4 +13,7 @@ test:
 dry-run: 
 	go run . --client fake _examples/*
 
-.PHONY: dry-run default build test
+compare:
+	./scripts/compare-cli.sh
+
+.PHONY: dry-run default build test compare
