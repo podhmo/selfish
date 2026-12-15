@@ -318,25 +318,3 @@ func NewGist(filenames []string, public bool) result.Result[*github.CreateGistRe
 	return newGistResult(filenames, public)
 //line internal/model.gom:75
 }
-
-//line internal/model.gom:75
-var _ = rt.RegisterADTConstructors(
-	rt.TypeOf[option.Option[string]](),
-	rt.ADTConstructor{
-		Name:      "None",
-		Type:      rt.TypeOf[option.Option_None[string]](),
-		Construct: func(args ...any) any { return option.Option_None[string]{} },
-	},
-	rt.ADTConstructor{
-		Name: "Some",
-		Type: rt.TypeOf[option.Option_Some[string]](),
-		Fields: []rt.ADTFieldSchema{
-			{},
-		},
-		Construct: func(args ...any) any {
-			return option.Option_Some[string]{
-				V0: args[0].(string),
-			}
-		},
-	},
-)
