@@ -398,7 +398,7 @@ func openOrCreateConfig(c *Config, path string) result.Result[*os.File, error] {
 //line pkg/commithistory/config.gom:85
 		tmp53 := filepath.Dir(path)
 //line pkg/commithistory/config.gom:85
-		err9 := os.MkdirAll(tmp53, fs.FileMode(700))
+		err9 := os.MkdirAll(tmp53, fs.FileMode(0o700))
 //line pkg/commithistory/config.gom:85
 		if err9 != nil {
 //line pkg/commithistory/config.gom:85
@@ -575,7 +575,7 @@ func save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:111
 		tmp66 := filepath.Dir(path)
 //line pkg/commithistory/config.gom:111
-		err12 := os.MkdirAll(tmp66, fs.FileMode(700))
+		err12 := os.MkdirAll(tmp66, fs.FileMode(0o700))
 //line pkg/commithistory/config.gom:111
 		if err12 != nil {
 //line pkg/commithistory/config.gom:111

@@ -82,7 +82,7 @@ fn open_or_create_config (c: Ptr Config) (path: String) -> Result (Ptr os.File) 
   Ok fp -> Ok fp
   Err open_err -> {
     ignore log.Printf ("not found. %q\n", path)
-    try os.MkdirAll (filepath.Dir path, 700)
+    try os.MkdirAll (filepath.Dir path, 0o700)
     try call_default c path
     match os.Open path {
       Ok fp -> Ok fp
@@ -108,7 +108,7 @@ fn (c: Ptr Config) save (name: String) (ob: Go.Any) -> Result Unit GoError =
   <| fn s -> {
     let path = try file_path_result c name
     ignore log.Printf ("save. %q\n", path)
-    try os.MkdirAll (filepath.Dir path, 700)
+    try os.MkdirAll (filepath.Dir path, 0o700)
     let fp = try os.Create path
     Scope.defer s (fn () -> ignore fp.Close ())
     let encoder = json.NewEncoder fp
