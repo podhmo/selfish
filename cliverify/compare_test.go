@@ -144,6 +144,11 @@ func TestCompareCLI(t *testing.T) {
 			GitScript: "#!/bin/sh\nprintf 'cwd=%s args=%s\n' \"$PWD\" \"$*\" >> \"$GIT_LOG\"\ncase \"$*\" in push*) exit 1;; esac\nexit 0\n",
 		},
 		{
+			Name:    "malformed csv row is an error",
+			Args:    []string{"--client", "fake", "--silent", "--alias", "demo"},
+			History: "abc,other,2025-01-01T00:00:00Z,create\nmalformed\n",
+		},
+		{
 			Name:    "duplicate alias uses first entry",
 			Args:    []string{"--client", "fake", "--silent", "--alias", "demo"},
 			History: "abc,demo,2025-01-01T00:00:00Z,create\ndef,demo,2025-01-02T00:00:00Z,create\n",
