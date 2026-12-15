@@ -14,29 +14,30 @@ fn empty_string_slice () -> Go.Slice String = {
   Go.Slice.slice seeded 0 0
 }
 
-fn scan_files (files: Go.Slice String) -> ScanResult = {
-  let text_files: Ref (Go.Slice String) = Ref.new (empty_string_slice ())
-  let binary_files: Ref (Go.Slice String) = Ref.new (empty_string_slice ())
-  for fname in files {
-    match os.Stat fname {
-      Err err -> ignore log.Printf ("ignored for %+v (%q)", err, fname)
-      Ok finfo_opt -> {
-        let finfo = Option.get finfo_opt
-        if (Go.conv (finfo.Size ()) : Int64) > too_large_file_size {
-          Ref.set binary_files (Go.Slice.append (Ref.get binary_files) fname)
-        } else {
-          match os.ReadFile fname {
-            Err err -> ignore log.Printf ("ignored for %+v, in detect file type (%q)", err, fname)
-            Ok bytes -> {
-              let content_type = http.DetectContentType bytes
-              if strings.HasPrefix (content_type, "text/") {
-                Ref.set text_files (Go.Slice.append (Ref.get text_files) fname)
-              } else { Ref.set binary_files (Go.Slice.append (Ref.get binary_files) fname) }
-            }
-          }
+fn scan_file_step (scan: ScanResult) (fname: String) -> ScanResult = match os.Stat fname {
+  Err err -> { ignore log.Printf ("ignored for %+v (%q)", err, fname); scan }
+  Ok finfo_opt -> {
+    let finfo = Option.get finfo_opt
+    if (Go.conv (finfo.Size ()) : Int64) > too_large_file_size {
+      { scan with binary_files = Go.Slice.append scan.binary_files fname }
+    } else {
+      match os.ReadFile fname {
+        Err err -> {
+          ignore log.Printf ("ignored for %+v, in detect file type (%q)", err, fname)
+          scan
+        }
+        Ok bytes -> {
+          let content_type = http.DetectContentType bytes
+          if strings.HasPrefix (content_type, "text/") {
+            { scan with text_files = Go.Slice.append scan.text_files fname }
+          } else { { scan with binary_files = Go.Slice.append scan.binary_files fname } }
         }
       }
     }
   }
-  ScanResult { text_files = Ref.get text_files, binary_files = Ref.get binary_files }
 }
+
+fn scan_files (files: Go.Slice String) -> ScanResult = (Go.Slice.fold
+  files
+  scan_file_step
+  (ScanResult { text_files = empty_string_slice (), binary_files = empty_string_slice () }))
