@@ -1,0 +1,84 @@
+package history
+
+import go "bytes"
+import go "encoding/csv"
+import go pkgerrors "github.com/pkg/errors"
+import go "io"
+import go "time"
+
+extern go "github.com/pkg/errors" {
+  fn Errorf (format: String) (args: List Go.Any) -> GoError
+}
+
+type Commit = { i_d: String, alias: String, created_at: time.Time, action: String }
+
+@method(Match)
+fn (c: Ptr Commit) match_commit (record: List String) (alias: String) -> Bool =
+  Option.get (List.get 1 record) == alias
+
+@method(Parse)
+fn (c: Ptr Commit) parse_commit (xs: List String) -> Result Unit GoError = if List.length xs < 4 {
+  Err (pkgerrors.Errorf ("too few %q", xs))
+} else {
+  let created_text = Option.get (List.get 2 xs)
+  match time.Parse (time.RFC3339, created_text) {
+    Ok created_at -> {
+      let cur = Ptr.get c
+      (Ptr.set
+        c
+        { cur with
+          i_d = Option.get (List.get 0 xs),
+          alias = Option.get (List.get 1 xs),
+          created_at = created_at,
+          action = Option.get (List.get 3 xs),
+        })
+      Ok ()
+    }
+    Err e -> Err e
+  }
+}
+
+@method(Unparse)
+fn (c: Ptr Commit) unparse_commit (w: io.Writer) -> Result Unit GoError = {
+  let cur = Ptr.get c
+  let csvwriter = csv.NewWriter w
+  let row = [cur.i_d, cur.alias, cur.created_at.Format time.RFC3339, cur.action]
+  try csvwriter.Write row
+  csvwriter.Flush ()
+  Ok ()
+}
+
+test "unparse commit csv" {
+  let created_at = Result.get (time.Parse (time.RFC3339, "2018-03-10T16:23:57+09:00"))
+  let c =
+    Ptr.make {
+      i_d = "435048d99f77300e5c33dd7ab46dbca2",
+      alias = "head",
+      created_at = created_at,
+      action = "create",
+    }
+  let b: Ptr bytes.Buffer = Ptr.new ()
+  match unparse_commit c b {
+    Ok _ ->
+      (assert_eq
+        (b.String ())
+        "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n")
+    Err e -> assert_eq (e.Error ()) "no error"
+  }
+}
+
+test "parse commit csv record" {
+  let c: Ptr Commit = Ptr.new ()
+  match (parse_commit
+    c
+    ["435048d99f77300e5c33dd7ab46dbca2", "head", "2018-03-10T16:23:57+09:00", "create"]) {
+    Ok _ -> {
+      let got = Ptr.get c
+      assert_eq got.i_d "435048d99f77300e5c33dd7ab46dbca2"
+      assert_eq got.alias "head"
+      assert_eq (got.created_at.Format time.RFC3339) "2018-03-10T16:23:57+09:00"
+      assert_eq got.action "create"
+    }
+    Err e -> assert_eq (e.Error ()) "no error"
+  }
+}

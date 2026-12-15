@@ -1,0 +1,116 @@
+package commithistory
+
+import go "encoding/json"
+import go "fmt"
+import go "log"
+import go "os"
+import go "path/filepath"
+
+type Config = {
+  name: String,
+  profile: String,
+  dryrun: Bool,
+  join_path: Go.Func3 String String String String,
+  default_: Go.Func1 String GoError,
+  dir: Go.Func1 String String GoError,
+}
+
+fn default_join_path (profile: String) (dirpath: String) (filename: String) -> String = if profile
+== "" { filepath.Join (dirpath, filename) } else {
+  filepath.Join (dirpath, "${profile}.${filename}")
+}
+
+fn write_default_file (path: String) -> Result Unit GoError =
+  Scope.run_result
+  <| fn s -> {
+    ignore log.Printf ("create. %q\n", path)
+    let fp = try os.Create path
+    Scope.defer s (fn () -> ignore fp.Close ())
+    let _ = try fmt.Fprintln (fp, "{}")
+    Ok ()
+  }
+
+fn default_write_file (path: String) -> GoError = match write_default_file path {
+  Ok _ -> Go.nil ()
+  Err e -> e
+}
+
+fn default_config_dir (name: String) -> Result String GoError =
+  os.UserHomeDir () |?> fn home -> Ok (filepath.Join (home, ".config", name))
+
+fn default_config () -> Ptr Config =
+  Ptr.make {
+    name = "",
+    profile = "",
+    dryrun = false,
+    join_path = Go.func3 default_join_path,
+    default_ = Go.func1 default_write_file,
+    dir = Go.func1 default_config_dir,
+  }
+
+fn call_join_path (c: Ptr Config) (dirpath: String) (filename: String) -> String = {
+  let cur = Ptr.get c
+  let join = Go.fn3 cur.join_path
+  join cur.profile dirpath filename
+}
+
+fn call_default (c: Ptr Config) (path: String) -> Result Unit GoError = {
+  let cur = Ptr.get c
+  (Go.fn1 cur.default_) path
+}
+
+fn call_dir (c: Ptr Config) -> Result String GoError = {
+  let cur = Ptr.get c
+  (Go.fn1 cur.dir) cur.name
+}
+
+fn file_path_result (c: Ptr Config) (name: String) -> Result String GoError = {
+  let dirpath = try call_dir c
+  Ok (call_join_path c dirpath name)
+}
+
+@method(FilePath)
+fn (c: Ptr Config) file_path (name: String) -> Result String GoError = file_path_result c name
+
+fn decode_json_file (fp: Ptr os.File) (ob: Go.Any) -> Result Unit GoError = {
+  let decoder = json.NewDecoder fp
+  decoder.Decode ob
+}
+
+fn open_or_create_config (c: Ptr Config) (path: String) -> Result (Ptr os.File) GoError = match (os.Open
+  path) {
+  Ok fp -> Ok fp
+  Err open_err -> {
+    ignore log.Printf ("not found. %q\n", path)
+    try os.MkdirAll (filepath.Dir path, 700)
+    try call_default c path
+    match os.Open path {
+      Ok fp -> Ok fp
+      Err _ -> Err open_err
+    }
+  }
+}
+
+@method(Load)
+fn (c: Ptr Config) load (name: String) (ob: Go.Any) -> Result Unit GoError =
+  Scope.run_result
+  <| fn s -> {
+    let path = try file_path_result c name
+    ignore log.Printf ("load. %q\n", path)
+    let fp = try open_or_create_config c path
+    Scope.defer s (fn () -> ignore fp.Close ())
+    decode_json_file fp ob
+  }
+
+@method(Save)
+fn (c: Ptr Config) save (name: String) (ob: Go.Any) -> Result Unit GoError =
+  Scope.run_result
+  <| fn s -> {
+    let path = try file_path_result c name
+    ignore log.Printf ("save. %q\n", path)
+    try os.MkdirAll (filepath.Dir path, 700)
+    let fp = try os.Create path
+    Scope.defer s (fn () -> ignore fp.Close ())
+    let encoder = json.NewEncoder fp
+    encoder.Encode ob
+  }

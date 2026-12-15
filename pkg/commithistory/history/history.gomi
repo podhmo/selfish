@@ -1,0 +1,12 @@
+package history
+
+import go "io"
+import go "time"
+
+type Commit = { i_d: String, alias: String, created_at: time.Time, action: String }
+
+fn load_file (filename: String) (ob: Ptr Commit) (alias: String) -> GoError
+
+fn save_file (filename: String) (ob: Ptr Commit) -> GoError
+
+fn is_not_found (err: GoError) -> Bool

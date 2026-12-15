@@ -1,0 +1,6 @@
+package history
+
+import go stderrors "errors"
+import go "io"
+
+fn is_not_found (err: GoError) -> Bool = stderrors.Is (err, io.EOF)
