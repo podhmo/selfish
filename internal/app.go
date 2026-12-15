@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/google/go-github/v68/github"
+	"github.com/google/go-github/v93/github"
 	"github.com/pkg/errors"
 	"github.com/podhmo/selfish/pkg/commithistory"
 	"github.com/toqueteos/webbrowser"
@@ -66,13 +66,21 @@ func NewApp(c *Config) (*App, error) {
 			Timeout:   time.Duration(1) * time.Second,
 			Transport: &fakeTransport{W: os.Stderr},
 		}
-		gh = &Client{Github: github.NewClient(client)}
+		githubClient, err := github.NewClient(github.WithHTTPClient(client))
+		if err != nil {
+			return nil, err
+		}
+		gh = &Client{Github: githubClient}
 	case ClientTypeGithub:
 		ts := oauth2.StaticTokenSource(
 			&oauth2.Token{AccessToken: c.Profile.AccessToken},
 		)
 		tc := oauth2.NewClient(oauth2.NoContext, ts)
-		gh = &Client{Github: github.NewClient(tc)}
+		githubClient, err := github.NewClient(github.WithHTTPClient(tc))
+		if err != nil {
+			return nil, err
+		}
+		gh = &Client{Github: githubClient}
 	default:
 		return nil, fmt.Errorf("unexpected client type %q", c.ClientType)
 	}
