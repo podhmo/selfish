@@ -114,3 +114,44 @@ fn (c: Ptr Config) save (name: String) (ob: Go.Any) -> Result Unit GoError =
     let encoder = json.NewEncoder fp
     encoder.Encode ob
   }
+
+@test
+fn test_dir_for (root: String) (name: String) -> Result String GoError =
+  Ok (filepath.Join (root, ".config", name))
+
+@test
+fn test_config (root: String) -> Ptr Config = {
+  let c = default_config ()
+  let cur = Ptr.get c
+  let dir = Go.func1 (test_dir_for root)
+  Ptr.set c { cur with name = "selfish", dir = dir }
+  c
+}
+
+@test
+fn config_dir_has_owner_mode (root: String) -> Result Bool GoError = {
+  let info_opt = try os.Stat (filepath.Join (root, ".config", "selfish"))
+  let info = Option.get info_opt
+  let mode = info.Mode ()
+  Ok (mode.Perm () == 0o700)
+}
+
+test "config load creates parent directory with owner permissions" {
+  let root = try os.MkdirTemp ("", "configload")
+  let c = test_config root
+  let ob: Ptr (Go.Map String Go.Any) = Ptr.new ()
+  try load c "config.json" ob
+  assert (try config_dir_has_owner_mode root)
+  ignore os.RemoveAll root
+  Ok ()
+}
+
+test "config save creates parent directory with owner permissions" {
+  let root = try os.MkdirTemp ("", "configsave")
+  let c = test_config root
+  let ob: Go.Map String Go.Any = Go.Map.make ()
+  try save c "config.json" ob
+  assert (try config_dir_has_owner_mode root)
+  ignore os.RemoveAll root
+  Ok ()
+}

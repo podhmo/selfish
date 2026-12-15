@@ -1,0 +1,21 @@
+package internal
+
+import go "bytes"
+import go "io"
+import go "net/http"
+import go "net/http/httputil"
+
+type FakeTransport = { w: io.Writer, marker: Bool }
+
+@method(RoundTrip)
+fn (t: Ptr FakeTransport) round_trip (req: Ptr http.Request) -> Result (Ptr http.Response) GoError = {
+  let b = try httputil.DumpRequestOut (req, true)
+  ignore io.WriteString ((Ptr.get t).w, "\nrequest:\n")
+  ignore io.WriteString ((Ptr.get t).w, "----------------------------------------\n")
+  ignore (Ptr.get t).w.Write b
+  ignore io.WriteString ((Ptr.get t).w, "\n")
+  let response: Ptr http.Response = Ptr.new ()
+  response.StatusCode = 200
+  response.Body = io.NopCloser (bytes.NewBufferString "{}")
+  Ok response
+}

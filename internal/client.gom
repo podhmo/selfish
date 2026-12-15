@@ -1,0 +1,113 @@
+package internal
+
+import go "context"
+import go "github.com/google/go-github/v93/github"
+import go "github.com/pkg/errors"
+import go "log"
+import go "time"
+
+extern go "github.com/pkg/errors" {
+  fn Wrapf (err: GoError) (format: String) (args: List Go.Any) -> GoError
+}
+
+type Client = { github: Ptr github.Client, marker: Bool }
+
+type CreateResult = {
+  gist_id: String,
+  created_at: time.Time,
+  h_t_m_l_u_r_l: String,
+  raw: Ptr github.Gist,
+}
+
+type UpdateResult = {
+  gist_id: String,
+  created_at: time.Time,
+  h_t_m_l_u_r_l: String,
+  raw: Ptr github.Gist,
+}
+
+fn ptr_string_or_empty (p: Ptr String) -> String = match Ptr.to_option p {
+  Some value -> value
+  None -> ""
+}
+
+fn zero_time () -> time.Time = { let zero: Ptr time.Time = Ptr.new (); Ptr.get zero }
+
+fn gist_created_at (g: Ptr github.Gist) -> time.Time = match Ptr.to_option g.CreatedAt {
+  Some value -> value.Time
+  None -> zero_time ()
+}
+
+fn gist_id_or_empty (g: Ptr github.Gist) -> String = match Ptr.to_option g.ID {
+  Some value -> value
+  None -> ""
+}
+
+@method(Create)
+fn (c: Ptr Client) client_create (ctx: context.Context) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr CreateResult) GoError = match (new_gist
+  filenames
+  public) {
+  Err err -> Err (errors.Wrapf (err, "invalid file name is found. %q", filenames))
+  Ok gist -> match (Ptr.get c).github.Gists.Create (ctx, Ptr.get gist) {
+    Err err -> Err err
+    Ok (g, _) ->
+      Ok (Ptr.make (CreateResult {
+        gist_id = gist_id_or_empty g,
+        created_at = gist_created_at g,
+        h_t_m_l_u_r_l = ptr_string_or_empty g.HTMLURL,
+        raw = g,
+      }))
+  }
+}
+
+fn update_request_of (gist: Ptr github.CreateGistRequest) -> Ptr github.UpdateGistRequest = {
+  let files: Go.Map github.GistFilename (Ptr github.UpdateGistFile) = Go.Map.make ()
+  for (filename, file) in Go.Map.entries gist.Files {
+    match Ptr.to_option file {
+      None -> Go.Map.set files filename (Go.nil ())
+      Some create_file -> {
+        let update_file: Ptr github.UpdateGistFile = Ptr.new ()
+        update_file.Content = Ptr.make create_file.Content
+        Go.Map.set files filename update_file
+      }
+    }
+  }
+  let update: Ptr github.UpdateGistRequest = Ptr.new ()
+  update.Description = gist.Description
+  update.Files = files
+  update
+}
+
+@method(Update)
+fn (c: Ptr Client) client_update (ctx: context.Context) (gist_id: String) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr UpdateResult) GoError = match (new_gist
+  filenames
+  public) {
+  Err err -> Err (errors.Wrapf (err, "invalid file name is found. %q", filenames))
+  Ok gist -> {
+    let update = update_request_of gist
+    match (Ptr.get c).github.Gists.Update (ctx, gist_id, Ptr.get update) {
+      Err err -> Err err
+      Ok (g, _) -> {
+        match Ptr.to_option g.ID {
+          Some returned_id -> if returned_id != gist_id {
+            ignore log.Printf ("WARN: gistId is mismatch %q != %q", gist_id, returned_id)
+          } else { () }
+          None -> ()
+        }
+        Ok (Ptr.make (UpdateResult {
+          gist_id = gist_id,
+          created_at = gist_created_at g,
+          h_t_m_l_u_r_l = ptr_string_or_empty g.HTMLURL,
+          raw = g,
+        }))
+      }
+    }
+  }
+}
+
+@method(Delete)
+fn (c: Ptr Client) client_delete (ctx: context.Context) (gist_id: String) -> Result Unit GoError = match ((Ptr.get
+  c)).github.Gists.Delete (ctx, gist_id) {
+  Ok _ -> Ok ()
+  Err err -> Err err
+}

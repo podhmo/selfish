@@ -93,9 +93,9 @@ func writeDefaultFile(path string) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:28
 		}
 //line pkg/commithistory/config.gom:28
-		tmp70 := tmp6
+		tmp85 := tmp6
 //line pkg/commithistory/config.gom:28
-		defer tmp70(struct{}{})
+		defer tmp85(struct{}{})
 //line pkg/commithistory/config.gom:29
 		tmp7 := io.Writer(fp)
 //line pkg/commithistory/config.gom:29
@@ -115,9 +115,9 @@ func writeDefaultFile(path string) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:25
 	}
 //line pkg/commithistory/config.gom:24
-	tmp71 := rt.NewScope()
+	tmp86 := rt.NewScope()
 //line pkg/commithistory/config.gom:24
-	return tmp10(tmp71)
+	return tmp10(tmp86)
 //line pkg/commithistory/config.gom:23
 }
 
@@ -339,7 +339,7 @@ func filePathResult(c *Config, name string) result.Result[string, error] {
 }
 
 //line pkg/commithistory/config.gom:73
-func filePath(c *Config, name string) result.Result[string, error] {
+func FilePath(c *Config, name string) result.Result[string, error] {
 //line pkg/commithistory/config.gom:73
 	return filePathResult(c, name)
 //line pkg/commithistory/config.gom:73
@@ -348,7 +348,7 @@ func filePath(c *Config, name string) result.Result[string, error] {
 //line pkg/commithistory/config.gom:73
 func (c *Config) FilePath(name string) (string, error) {
 //line pkg/commithistory/config.gom:73
-	return result.ToGo(filePath(c, name))
+	return result.ToGo(FilePath(c, name))
 //line pkg/commithistory/config.gom:73
 }
 
@@ -459,7 +459,7 @@ func openOrCreateConfig(c *Config, path string) result.Result[*os.File, error] {
 }
 
 //line pkg/commithistory/config.gom:95
-func load(c *Config, name string, ob any) result.Result[struct{}, error] {
+func Load(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:97
 	tmp63 := func(s *rt.Scope) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:98
@@ -519,31 +519,31 @@ func load(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:101
 		}
 //line pkg/commithistory/config.gom:101
-		tmp72 := tmp62
+		tmp87 := tmp62
 //line pkg/commithistory/config.gom:101
-		defer tmp72(struct{}{})
+		defer tmp87(struct{}{})
 //line pkg/commithistory/config.gom:102
 		return decodeJsonFile(fp, ob)
 //line pkg/commithistory/config.gom:97
 	}
 //line pkg/commithistory/config.gom:96
-	tmp73 := rt.NewScope()
+	tmp88 := rt.NewScope()
 //line pkg/commithistory/config.gom:96
-	return tmp63(tmp73)
+	return tmp63(tmp88)
 //line pkg/commithistory/config.gom:95
 }
 
 //line pkg/commithistory/config.gom:95
 func (c *Config) Load(name string, ob any) error {
 //line pkg/commithistory/config.gom:95
-	_, err := result.ToGo(load(c, name, ob))
+	_, err := result.ToGo(Load(c, name, ob))
 //line pkg/commithistory/config.gom:95
 	return err
 //line pkg/commithistory/config.gom:95
 }
 
 //line pkg/commithistory/config.gom:106
-func save(c *Config, name string, ob any) result.Result[struct{}, error] {
+func Save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:108
 	tmp69 := func(s *rt.Scope) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:109
@@ -601,9 +601,9 @@ func save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:113
 		}
 //line pkg/commithistory/config.gom:113
-		tmp74 := tmp67
+		tmp89 := tmp67
 //line pkg/commithistory/config.gom:113
-		defer tmp74(struct{}{})
+		defer tmp89(struct{}{})
 //line pkg/commithistory/config.gom:114
 		tmp68 := io.Writer(fp)
 //line pkg/commithistory/config.gom:114
@@ -615,16 +615,16 @@ func save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:108
 	}
 //line pkg/commithistory/config.gom:107
-	tmp75 := rt.NewScope()
+	tmp90 := rt.NewScope()
 //line pkg/commithistory/config.gom:107
-	return tmp69(tmp75)
+	return tmp69(tmp90)
 //line pkg/commithistory/config.gom:106
 }
 
 //line pkg/commithistory/config.gom:106
 func (c *Config) Save(name string, ob any) error {
 //line pkg/commithistory/config.gom:106
-	_, err := result.ToGo(save(c, name, ob))
+	_, err := result.ToGo(Save(c, name, ob))
 //line pkg/commithistory/config.gom:106
 	return err
 //line pkg/commithistory/config.gom:106

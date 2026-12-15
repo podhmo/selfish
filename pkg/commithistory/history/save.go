@@ -14,257 +14,257 @@ import (
 	os "os"
 )
 
-//line pkg/commithistory/history/save.gom:12
+//line pkg/commithistory/history/save.gom:13
 func openCopySource(filename string) result.Result[*os.File, error] {
-//line pkg/commithistory/history/save.gom:12
+//line pkg/commithistory/history/save.gom:13
 	var tmp1 result.Result[*os.File, error]
-//line pkg/commithistory/history/save.gom:12
+//line pkg/commithistory/history/save.gom:13
 	v, err := os.Open(filename)
-//line pkg/commithistory/history/save.gom:12
+//line pkg/commithistory/history/save.gom:13
 	tmp1 = result.FromGo(v, err)
-//line pkg/commithistory/history/save.gom:13
+//line pkg/commithistory/history/save.gom:14
 	switch tmp1.Tag() {
-//line pkg/commithistory/history/save.gom:13
+//line pkg/commithistory/history/save.gom:14
 	case result.ResultTagOk:
-//line pkg/commithistory/history/save.gom:13
+//line pkg/commithistory/history/save.gom:14
 		tmp2 := tmp1.Value
-//line pkg/commithistory/history/save.gom:13
+//line pkg/commithistory/history/save.gom:14
 		tmp3 := tmp2
-//line pkg/commithistory/history/save.gom:13
+//line pkg/commithistory/history/save.gom:14
 		return result.Ok[*os.File, error](tmp3)
-//line pkg/commithistory/history/save.gom:13
+//line pkg/commithistory/history/save.gom:14
 	case result.ResultTagErr:
-//line pkg/commithistory/history/save.gom:13
+//line pkg/commithistory/history/save.gom:14
 		tmp4 := tmp1.Error
-//line pkg/commithistory/history/save.gom:13
+//line pkg/commithistory/history/save.gom:14
 		tmp5 := tmp4
-//line pkg/commithistory/history/save.gom:14
+//line pkg/commithistory/history/save.gom:15
 		var tmp6 result.Result[option.Option[fs.FileInfo], error]
-//line pkg/commithistory/history/save.gom:14
+//line pkg/commithistory/history/save.gom:15
 		v1, err1 := os.Stat(filename)
-//line pkg/commithistory/history/save.gom:14
+//line pkg/commithistory/history/save.gom:15
 		tmp6 = result.FromGo(option.FromGo(v1, v1 != nil), err1)
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 		switch tmp6.Tag() {
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 		case result.ResultTagOk:
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 			var tmp8 error
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 			v2 := pkgerrors.Wrap(tmp5, "save, open file")
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 			if v2 == nil {
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 				panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 			}
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 			tmp8 = v2
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 			return result.Err[*os.File, error](tmp8)
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 		case result.ResultTagErr:
-//line pkg/commithistory/history/save.gom:17
+//line pkg/commithistory/history/save.gom:18
 			tmp10 := any(filename)
-//line pkg/commithistory/history/save.gom:17
+//line pkg/commithistory/history/save.gom:18
 			log.Printf("create. %q\n", tmp10)
-//line pkg/commithistory/history/save.gom:17
+//line pkg/commithistory/history/save.gom:18
 			_ = struct{}{}
-//line pkg/commithistory/history/save.gom:18
+//line pkg/commithistory/history/save.gom:19
 			var tmp11 result.Result[*os.File, error]
-//line pkg/commithistory/history/save.gom:18
+//line pkg/commithistory/history/save.gom:19
 			v3, err2 := os.Create(filename)
-//line pkg/commithistory/history/save.gom:18
+//line pkg/commithistory/history/save.gom:19
 			tmp11 = result.FromGo(v3, err2)
-//line pkg/commithistory/history/save.gom:19
+//line pkg/commithistory/history/save.gom:20
 			switch tmp11.Tag() {
-//line pkg/commithistory/history/save.gom:19
+//line pkg/commithistory/history/save.gom:20
 			case result.ResultTagOk:
-//line pkg/commithistory/history/save.gom:19
+//line pkg/commithistory/history/save.gom:20
 				tmp12 := tmp11.Value
-//line pkg/commithistory/history/save.gom:19
+//line pkg/commithistory/history/save.gom:20
 				tmp13 := tmp12
-//line pkg/commithistory/history/save.gom:19
+//line pkg/commithistory/history/save.gom:20
 				return result.Ok[*os.File, error](tmp13)
-//line pkg/commithistory/history/save.gom:19
+//line pkg/commithistory/history/save.gom:20
 			case result.ResultTagErr:
-//line pkg/commithistory/history/save.gom:20
+//line pkg/commithistory/history/save.gom:21
 				return result.Err[*os.File, error](tmp5)
-//line pkg/commithistory/history/save.gom:20
+//line pkg/commithistory/history/save.gom:21
 			default:
-//line pkg/commithistory/history/save.gom:18
+//line pkg/commithistory/history/save.gom:19
 				panic(rt.InvalidVariant("Result", tmp11))
-//line pkg/commithistory/history/save.gom:19
+//line pkg/commithistory/history/save.gom:20
 			}
-//line pkg/commithistory/history/save.gom:19
+//line pkg/commithistory/history/save.gom:20
 		default:
-//line pkg/commithistory/history/save.gom:14
+//line pkg/commithistory/history/save.gom:15
 			panic(rt.InvalidVariant("Result", tmp6))
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 		}
-//line pkg/commithistory/history/save.gom:15
+//line pkg/commithistory/history/save.gom:16
 	default:
-//line pkg/commithistory/history/save.gom:12
-		panic(rt.InvalidVariant("Result", tmp1))
 //line pkg/commithistory/history/save.gom:13
+		panic(rt.InvalidVariant("Result", tmp1))
+//line pkg/commithistory/history/save.gom:14
 	}
-//line pkg/commithistory/history/save.gom:12
+//line pkg/commithistory/history/save.gom:13
 }
 
-//line pkg/commithistory/history/save.gom:26
+//line pkg/commithistory/history/save.gom:27
 func saveFileResult(filename string, ob *Commit) result.Result[struct{}, error] {
+//line pkg/commithistory/history/save.gom:29
+	tmp23 := func(s *rt.Scope) (tmp39 result.Result[struct{}, error]) {
 //line pkg/commithistory/history/save.gom:28
-	tmp23 := func(s *rt.Scope) (tmp28 result.Result[struct{}, error]) {
-//line pkg/commithistory/history/save.gom:27
-		var tmp29 []error
-//line pkg/commithistory/history/save.gom:27
+		var tmp40 []error
+//line pkg/commithistory/history/save.gom:28
 		defer func() {
-//line pkg/commithistory/history/save.gom:27
-			if len(tmp29) > 0 && tmp28.IsOk() {
-//line pkg/commithistory/history/save.gom:27
-				tmp28 = result.Err[struct{}, error](errors.Join(tmp29...))
-//line pkg/commithistory/history/save.gom:27
+//line pkg/commithistory/history/save.gom:28
+			if len(tmp40) > 0 && tmp39.IsOk() {
+//line pkg/commithistory/history/save.gom:28
+				tmp39 = result.Err[struct{}, error](errors.Join(tmp40...))
+//line pkg/commithistory/history/save.gom:28
 			}
-//line pkg/commithistory/history/save.gom:27
+//line pkg/commithistory/history/save.gom:28
 		}()
-//line pkg/commithistory/history/save.gom:29
-		fp, err3 := os.CreateTemp(".", "ch")
-//line pkg/commithistory/history/save.gom:29
-		if err3 != nil {
-//line pkg/commithistory/history/save.gom:29
-			return result.Err[struct{}, error](err3)
-//line pkg/commithistory/history/save.gom:29
-		}
 //line pkg/commithistory/history/save.gom:30
+		fp, err3 := os.CreateTemp(".", "ch")
+//line pkg/commithistory/history/save.gom:30
+		if err3 != nil {
+//line pkg/commithistory/history/save.gom:30
+			return result.Err[struct{}, error](err3)
+//line pkg/commithistory/history/save.gom:30
+		}
+//line pkg/commithistory/history/save.gom:31
 		tmpname := fp.Name()
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
 		tmp15 := func(_ struct{}) result.Result[struct{}, error] {
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
 			err4 := fp.Close()
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
 			_ = result.FromErr(err4)
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
 			err5 := os.Rename(tmpname, filename)
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
 			return result.FromErr(err5)
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
 		}
-//line pkg/commithistory/history/save.gom:31
-		tmp31 := tmp15
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
+		tmp42 := tmp15
+//line pkg/commithistory/history/save.gom:32
 		defer func() {
-//line pkg/commithistory/history/save.gom:31
-			if r := tmp31(struct{}{}); !r.IsOk() {
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
+			if r := tmp42(struct{}{}); !r.IsOk() {
+//line pkg/commithistory/history/save.gom:32
 				_, e := r.Unwrap()
-//line pkg/commithistory/history/save.gom:31
-				tmp29 = append(tmp29, e)
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
+				tmp40 = append(tmp40, e)
+//line pkg/commithistory/history/save.gom:32
 			}
-//line pkg/commithistory/history/save.gom:31
+//line pkg/commithistory/history/save.gom:32
 		}()
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 		tmp16 := io.Writer(fp)
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 		tmp17 := unparseCommit(ob, tmp16)
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 		switch tmp17.Tag() {
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 		case result.ResultTagOk:
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 			_ = tmp17.Value
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 		case result.ResultTagErr:
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 			return result.Err[struct{}, error](tmp17.Error)
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 		default:
-//line pkg/commithistory/history/save.gom:32
+//line pkg/commithistory/history/save.gom:33
 			panic(rt.InvalidVariant("result.Result", tmp17))
-//line pkg/commithistory/history/save.gom:32
-		}
 //line pkg/commithistory/history/save.gom:33
+		}
+//line pkg/commithistory/history/save.gom:34
 		tmp18 := any(filename)
-//line pkg/commithistory/history/save.gom:33
+//line pkg/commithistory/history/save.gom:34
 		log.Printf("save. %q\n", tmp18)
-//line pkg/commithistory/history/save.gom:33
+//line pkg/commithistory/history/save.gom:34
 		_ = struct{}{}
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 		tmp19 := openCopySource(filename)
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 		var rp *os.File
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 		switch tmp19.Tag() {
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 		case result.ResultTagOk:
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 			rp = tmp19.Value
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 		case result.ResultTagErr:
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 			return result.Err[struct{}, error](tmp19.Error)
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 		default:
-//line pkg/commithistory/history/save.gom:34
+//line pkg/commithistory/history/save.gom:35
 			panic(rt.InvalidVariant("result.Result", tmp19))
-//line pkg/commithistory/history/save.gom:34
-		}
 //line pkg/commithistory/history/save.gom:35
+		}
+//line pkg/commithistory/history/save.gom:36
 		tmp20 := func(_ struct{}) struct{} {
-//line pkg/commithistory/history/save.gom:35
+//line pkg/commithistory/history/save.gom:36
 			err6 := rp.Close()
-//line pkg/commithistory/history/save.gom:35
+//line pkg/commithistory/history/save.gom:36
 			_ = result.FromErr(err6)
-//line pkg/commithistory/history/save.gom:35
+//line pkg/commithistory/history/save.gom:36
 			return struct{}{}
-//line pkg/commithistory/history/save.gom:35
+//line pkg/commithistory/history/save.gom:36
 		}
-//line pkg/commithistory/history/save.gom:35
-		tmp30 := tmp20
-//line pkg/commithistory/history/save.gom:35
-		defer tmp30(struct{}{})
 //line pkg/commithistory/history/save.gom:36
-		tmp21 := io.Writer(fp)
+		tmp41 := tmp20
 //line pkg/commithistory/history/save.gom:36
-		tmp22 := io.Reader(rp)
-//line pkg/commithistory/history/save.gom:36
-		v4, err7 := io.Copy(tmp21, tmp22)
-//line pkg/commithistory/history/save.gom:36
-		_ = result.FromGo(v4, err7)
+		defer tmp41(struct{}{})
 //line pkg/commithistory/history/save.gom:37
+		tmp21 := io.Writer(fp)
+//line pkg/commithistory/history/save.gom:37
+		tmp22 := io.Reader(rp)
+//line pkg/commithistory/history/save.gom:37
+		v4, err7 := io.Copy(tmp21, tmp22)
+//line pkg/commithistory/history/save.gom:37
+		_ = result.FromGo(v4, err7)
+//line pkg/commithistory/history/save.gom:38
 		return result.Ok[struct{}, error](struct{}{})
-//line pkg/commithistory/history/save.gom:28
+//line pkg/commithistory/history/save.gom:29
 	}
+//line pkg/commithistory/history/save.gom:28
+	tmp43 := rt.NewScope()
+//line pkg/commithistory/history/save.gom:28
+	return tmp23(tmp43)
 //line pkg/commithistory/history/save.gom:27
-	tmp32 := rt.NewScope()
-//line pkg/commithistory/history/save.gom:27
-	return tmp23(tmp32)
-//line pkg/commithistory/history/save.gom:26
 }
 
-//line pkg/commithistory/history/save.gom:40
+//line pkg/commithistory/history/save.gom:41
 func SaveFile(filename string, ob *Commit) error {
-//line pkg/commithistory/history/save.gom:40
+//line pkg/commithistory/history/save.gom:41
 	tmp24 := saveFileResult(filename, ob)
-//line pkg/commithistory/history/save.gom:41
+//line pkg/commithistory/history/save.gom:42
 	switch tmp24.Tag() {
-//line pkg/commithistory/history/save.gom:41
+//line pkg/commithistory/history/save.gom:42
 	case result.ResultTagOk:
-//line pkg/commithistory/history/save.gom:41
+//line pkg/commithistory/history/save.gom:42
 		return rt.Nil[error]()
-//line pkg/commithistory/history/save.gom:41
+//line pkg/commithistory/history/save.gom:42
 	case result.ResultTagErr:
-//line pkg/commithistory/history/save.gom:41
+//line pkg/commithistory/history/save.gom:42
 		tmp26 := tmp24.Error
-//line pkg/commithistory/history/save.gom:41
+//line pkg/commithistory/history/save.gom:42
 		tmp27 := tmp26
-//line pkg/commithistory/history/save.gom:42
+//line pkg/commithistory/history/save.gom:43
 		return tmp27
-//line pkg/commithistory/history/save.gom:42
+//line pkg/commithistory/history/save.gom:43
 	default:
-//line pkg/commithistory/history/save.gom:40
-		panic(rt.InvalidVariant("Result", tmp24))
 //line pkg/commithistory/history/save.gom:41
+		panic(rt.InvalidVariant("Result", tmp24))
+//line pkg/commithistory/history/save.gom:42
 	}
-//line pkg/commithistory/history/save.gom:40
+//line pkg/commithistory/history/save.gom:41
 }

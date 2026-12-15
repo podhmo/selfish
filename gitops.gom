@@ -1,0 +1,90 @@
+package main
+
+import go "fmt"
+import go "io"
+import go "log"
+import go "os"
+import go "os/exec"
+import go "path/filepath"
+
+fn string_slice1 (x: String) -> Go.Slice String = Go.Slice.append (Go.nil ()) x
+
+fn string_slice2 (x: String) (y: String) -> Go.Slice String = Go.Slice.append (string_slice1 x) y
+
+fn string_slice3 (x: String) (y: String) (z: String) -> Go.Slice String =
+  Go.Slice.append (string_slice2 x y) z
+
+fn git_command (dir: String) (args: Go.Slice String) -> Result Unit GoError = {
+  let cmd = exec.Command ("git", ..args)
+  cmd.Dir = dir
+  cmd.Stderr = os.Stderr
+  cmd.Run ()
+}
+
+fn prepare_repository (root_dir: String) (repo_dir: String) (repo_url: String) -> Result Unit GoError = {
+  let stat_outcome = match os.Stat repo_dir {
+    Err stat_err -> if os.IsNotExist stat_err {
+      ignore log.Println ("clone repository; git clone", repo_url)
+      git_command root_dir (string_slice2 "clone" repo_url)
+    } else { Err stat_err }
+    Ok _ -> Ok ()
+  }
+  try stat_outcome
+  ignore log.Printf ("remove dirty files; cd %s && git reset --hard HEAD", repo_dir)
+  match git_command repo_dir (string_slice3 "reset" "--hard" "HEAD") {
+    Err err -> ignore log.Printf ("git reset is failed. %+v (but continued)", err)
+    Ok _ -> ()
+  }
+  ignore log.Printf ("sync repository; cd %s && git pull", repo_dir)
+  match git_command repo_dir (string_slice2 "pull" "--rebase") {
+    Err err -> ignore log.Printf ("git pull is failed. %+v (but continued)", err)
+    Ok _ -> ()
+  }
+  Ok ()
+}
+
+fn copy_binary_file (repo_dir: String) (fname: String) -> Result Unit GoError =
+  Scope.run_result
+  <| fn s -> {
+    let rf = try os.Open fname
+    Scope.defer s (fn () -> ignore rf.Close ())
+    let wf = try os.Create (filepath.Join (repo_dir, filepath.Base fname))
+    Scope.defer s (fn () -> ignore wf.Close ())
+    let _ = try io.Copy (wf, rf)
+    Ok ()
+  }
+
+fn copy_binary_files (repo_dir: String) (files: Go.Slice String) -> Go.Slice String = {
+  let copied: Ref (Go.Slice String) = Ref.new (Go.nil ())
+  for fname in files {
+    match copy_binary_file repo_dir fname {
+      Ok _ -> Ref.set copied (Go.Slice.append (Ref.get copied) (filepath.Base fname))
+      Err err -> ignore log.Printf ("ignored for %+v, in copy file (%q)", err, fname)
+    }
+  }
+  Ref.get copied
+}
+
+fn push_copied_files (repo_dir: String) (copied: Go.Slice String) -> Result Unit GoError = {
+  if Go.Slice.length copied > 0 {
+    ignore log.Printf "git add && git push"
+    let add_args: Ref (Go.Slice String) = Ref.new (string_slice1 "add")
+    for fname in copied { Ref.set add_args (Go.Slice.append (Ref.get add_args) fname) }
+    let add_result = match git_command repo_dir (Ref.get add_args) {
+      Err err -> Err (fmt.Errorf ("in git add. %+v", err))
+      Ok _ -> Ok ()
+    }
+    try add_result
+    let commit_result = match git_command repo_dir (string_slice3 "commit" "-m" "from selfish") {
+      Err err -> Err (fmt.Errorf ("in git commit. %+v", err))
+      Ok _ -> Ok ()
+    }
+    try commit_result
+    let push_result = match git_command repo_dir (string_slice1 "push") {
+      Err err -> Err (fmt.Errorf ("in git push. %+v", err))
+      Ok _ -> Ok ()
+    }
+    try push_result
+  }
+  Ok ()
+}

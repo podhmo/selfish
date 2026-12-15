@@ -1,0 +1,100 @@
+package internal
+
+import go "context"
+import go "github.com/google/go-github/v93/github"
+import "github.com/podhmo/selfish/pkg/commithistory"
+import go "time"
+
+type Profile = {
+  default_alias: String  `json:"default_alias"`,
+  access_token: String  `json:"access_token"`,
+  hist_file: String  `json:"hist_file"`,
+  repository_directory: String  `json:"repositoryDirectory"`,
+}
+
+type ClientType = { client_type: String }
+
+let client_type_github: ClientType
+
+let client_type_fake: ClientType
+
+@method(Validate)
+fn (v: ClientType) validate () -> Result Unit GoError
+
+@method(UnmarshalText)
+fn (v: Ptr ClientType) unmarshal_text (data: List Byte) -> Result Unit GoError
+
+@method(MarshalText)
+fn (v: ClientType) marshal_text () -> Result (List Byte) GoError
+
+type Config = {
+  profile: Profile  `flag:"-"`,
+  alias: String  `flag:"alias" help:"alias name of uploaded gists"`,
+  is_delete: Bool  `flag:"delete" help:"delete uploaded gists"`,
+  is_secret: Bool  `flag:"secret" help:"upload gist as secret (not public)"`,
+  is_silent: Bool  `flag:"silent" help:"don't open gist pages with browser, after uploading"`,
+  client_type: ClientType  `flag:"client" help:"if =fake, doesn't request {github, fake}"`,
+  files: Go.Slice String  `flag:"-"`,
+  debug: Bool  `flag:"debug"`,
+}
+
+fn print_json (data: Go.Any) -> Unit
+
+type alias Commit = commithistory.Commit
+
+fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError
+
+fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError
+
+type Client = { github: Ptr github.Client, marker: Bool }
+
+type CreateResult = {
+  gist_id: String,
+  created_at: time.Time,
+  h_t_m_l_u_r_l: String,
+  raw: Ptr github.Gist,
+}
+
+type UpdateResult = {
+  gist_id: String,
+  created_at: time.Time,
+  h_t_m_l_u_r_l: String,
+  raw: Ptr github.Gist,
+}
+
+type App = { commit_history: Ptr commithistory.API, client: Ptr Client, config: Ptr Config }
+
+let err_access_token_notfound: GoError
+
+fn new_app (c: Ptr Config) -> Result (Ptr App) GoError
+
+@method(ResolveAlias)
+fn (c: Ptr Config) resolve_alias (alias: String) -> String
+
+@method(Create)
+fn (c: Ptr Client) client_create (ctx: context.Context) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr CreateResult) GoError
+
+@method(Update)
+fn (c: Ptr Client) client_update (ctx: context.Context) (gist_id: String) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr UpdateResult) GoError
+
+@method(Delete)
+fn (c: Ptr Client) client_delete (ctx: context.Context) (gist_id: String) -> Result Unit GoError
+
+@method(Delete)
+fn (app: Ptr App) app_delete (ctx: context.Context) (latest_commit: Ptr Commit) -> Result Unit GoError
+
+@method(Create)
+fn (app: Ptr App) app_create (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError
+
+@method(Update)
+fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError
+
+fn app_config (app: Ptr App) -> Config
+
+fn app_commit_history (app: Ptr App) -> Ptr commithistory.API
+
+fn delete_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) -> Result Unit GoError
+
+fn create_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError
+
+fn update_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError

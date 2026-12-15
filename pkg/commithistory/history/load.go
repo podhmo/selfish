@@ -195,9 +195,9 @@ func loadFileResult(filename string, ob *Commit, alias string) result.Result[str
 //line pkg/commithistory/history/load.gom:38
 		}
 //line pkg/commithistory/history/load.gom:38
-		tmp27 := tmp20
+		tmp44 := tmp20
 //line pkg/commithistory/history/load.gom:38
-		defer tmp27(struct{}{})
+		defer tmp44(struct{}{})
 //line pkg/commithistory/history/load.gom:39
 		tmp21 := io.Reader(fp)
 //line pkg/commithistory/history/load.gom:39
@@ -207,9 +207,9 @@ func loadFileResult(filename string, ob *Commit, alias string) result.Result[str
 //line pkg/commithistory/history/load.gom:36
 	}
 //line pkg/commithistory/history/load.gom:35
-	tmp28 := rt.NewScope()
+	tmp45 := rt.NewScope()
 //line pkg/commithistory/history/load.gom:35
-	return tmp22(tmp28)
+	return tmp22(tmp45)
 //line pkg/commithistory/history/load.gom:34
 }
 

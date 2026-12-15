@@ -47,3 +47,61 @@ fn load_file (filename: String) (ob: Ptr Commit) (alias: String) -> GoError = ma
   Ok _ -> Go.nil ()
   Err e -> e
 }
+
+@test
+fn write_temp_history (content: String) -> Result String GoError = {
+  let fp = try os.CreateTemp (".", "load")
+  let filename = fp.Name ()
+  ignore fp.Close ()
+  let bytes = Go.conv content : Go.Slice Byte
+  try os.WriteFile (filename, bytes, 0o644)
+  Ok filename
+}
+
+test "load missing history is not found" {
+  let ob: Ptr Commit = Ptr.new ()
+  match load_file_result "./notfound.history" ob "head" {
+    Ok _ -> assert false
+    Err err -> assert (is_not_found err)
+  }
+  Ok ()
+}
+
+test "load finds commit by alias" {
+  let filename =
+    try (write_temp_history
+      "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n")
+  let ob: Ptr Commit = Ptr.new ()
+  try load_file_result filename ob "head"
+  let got = Ptr.get ob
+  assert_eq got.i_d "435048d99f77300e5c33dd7ab46dbca2"
+  assert_eq got.alias "head"
+  assert_eq got.action "create"
+  ignore os.Remove filename
+  Ok ()
+}
+
+test "load missing alias is not found" {
+  let filename =
+    try (write_temp_history
+      "435048d99f77300e5c33dd7ab46dbca2,todo,2018-03-10T16:23:57+09:00,create\n")
+  let ob: Ptr Commit = Ptr.new ()
+  match load_file_result filename ob "head" {
+    Ok _ -> assert false
+    Err err -> assert (is_not_found err)
+  }
+  ignore os.Remove filename
+  Ok ()
+}
+
+test "load scans later rows" {
+  let filename =
+    try (write_temp_history
+      "435048d99f77300e5c33dd7ab46dbca3,todo,2018-03-10T16:23:57+09:00,create\n435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n")
+  let ob: Ptr Commit = Ptr.new ()
+  try load_file_result filename ob "head"
+  let got = Ptr.get ob
+  assert_eq got.i_d "435048d99f77300e5c33dd7ab46dbca2"
+  ignore os.Remove filename
+  Ok ()
+}

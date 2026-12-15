@@ -1,0 +1,94 @@
+package main
+
+import go "fmt"
+import "github.com/podhmo/selfish/internal"
+import go flag "github.com/spf13/pflag"
+import go "os"
+import go "strings"
+
+fn program_name () -> String = if Go.Slice.length os.Args == 0 { "selfish" } else {
+  match Go.Slice.get os.Args 0 {
+    Some name -> name
+    None -> "selfish"
+  }
+}
+
+fn args_tail () -> Go.Slice String = {
+  let n = Go.Slice.length os.Args
+  if n == 0 { Go.nil () } else { Go.Slice.slice os.Args 1 n }
+}
+
+fn set_flags_from_env (fs: Ptr flag.FlagSet) -> Result Unit GoError = {
+  let prefix = os.Getenv "ENV_PREFIX"
+  let ret_err: Ref (Option GoError) = Ref.new None
+  let visit =
+    Go.func1 (fn (f: Ptr flag.Flag) -> {
+      if f.Changed { () } else {
+        let upper = strings.ToUpper f.Name
+        let normalized = strings.ReplaceAll (strings.ReplaceAll (upper, "-", "_"), ".", "_")
+        let envname = "${prefix}${normalized}"
+        let (value, ok) = os.LookupEnv envname
+        if ok {
+          match fs.Set (f.Name, value) {
+            Ok _ -> ()
+            Err err ->
+              Ref.set ret_err (Some (fmt.Errorf ("on envvar %s=%v, %+v", envname, value, err)))
+          }
+        }
+      }
+    })
+  fs.VisitAll visit
+  match Ref.get ret_err {
+    Some err -> Err err
+    None -> Ok ()
+  }
+}
+
+fn parse_config_or_exit () -> Ptr internal.Config = {
+  let alias: Ptr String = Ptr.make ""
+  let is_delete: Ptr Bool = Ptr.make false
+  let is_secret: Ptr Bool = Ptr.make false
+  let is_silent: Ptr Bool = Ptr.make false
+  let client_type: Ptr internal.ClientType = Ptr.make internal.client_type_github
+  let debug: Ptr Bool = Ptr.make false
+  let fs = flag.NewFlagSet (program_name (), flag.ExitOnError)
+  fs.SetInterspersed true
+  fs.StringVar (alias, "alias", "", "ENV: ALIAS\talias name of uploaded gists")
+  fs.BoolVar (is_delete, "delete", false, "ENV: DELETE\tdelete uploaded gists")
+  fs.BoolVar (is_secret, "secret", false, "ENV: SECRET\tupload gist as secret (not public)")
+  fs.BoolVar (
+    is_silent,
+    "silent",
+    false,
+    "ENV: SILENT\tdon't open gist pages with browser, after uploading",
+  )
+  fs.TextVar (
+    client_type,
+    "client",
+    internal.client_type_github,
+    "ENV: CLIENT\tif =fake, doesn't request {github, fake}",
+  )
+  fs.BoolVar (debug, "debug", false, "ENV: DEBUG\t-")
+  match fs.Parse (args_tail ()) {
+    Err _ -> { (Go.fn0 fs.Usage) (); os.Exit 2 }
+    Ok _ -> ()
+  }
+  match set_flags_from_env fs {
+    Err err -> { ignore fmt.Fprintln (os.Stderr, err); (Go.fn0 fs.Usage) (); os.Exit 2 }
+    Ok _ -> ()
+  }
+  let config: Ptr internal.Config = Ptr.new ()
+  let cur = Ptr.get config
+  (Ptr.set
+    config
+    { cur with
+      alias = Ptr.get alias,
+      is_delete = Ptr.get is_delete,
+      is_secret = Ptr.get is_secret,
+      is_silent = Ptr.get is_silent,
+      client_type = Ptr.get client_type,
+      files = fs.Args (),
+      debug = Ptr.get debug,
+    })
+  config
+}

@@ -1,3 +1,4 @@
+// Verification-only public Go API compatibility test; behavioral unit coverage lives in config.gom.
 package commithistory
 
 import (

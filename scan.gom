@@ -1,0 +1,42 @@
+package main
+
+import go "log"
+import go "net/http"
+import go "os"
+import go "strings"
+
+type ScanResult = { text_files: Go.Slice String, binary_files: Go.Slice String }
+
+let too_large_file_size: Int64 = 5 * (1024 * 1024)
+
+fn empty_string_slice () -> Go.Slice String = {
+  let seeded: Go.Slice String = Go.Slice.append (Go.nil ()) ""
+  Go.Slice.slice seeded 0 0
+}
+
+fn scan_files (files: Go.Slice String) -> ScanResult = {
+  let text_files: Ref (Go.Slice String) = Ref.new (empty_string_slice ())
+  let binary_files: Ref (Go.Slice String) = Ref.new (empty_string_slice ())
+  for fname in files {
+    match os.Stat fname {
+      Err err -> ignore log.Printf ("ignored for %+v (%q)", err, fname)
+      Ok finfo_opt -> {
+        let finfo = Option.get finfo_opt
+        if (Go.conv (finfo.Size ()) : Int64) > too_large_file_size {
+          Ref.set binary_files (Go.Slice.append (Ref.get binary_files) fname)
+        } else {
+          match os.ReadFile fname {
+            Err err -> ignore log.Printf ("ignored for %+v, in detect file type (%q)", err, fname)
+            Ok bytes -> {
+              let content_type = http.DetectContentType bytes
+              if strings.HasPrefix (content_type, "text/") {
+                Ref.set text_files (Go.Slice.append (Ref.get text_files) fname)
+              } else { Ref.set binary_files (Go.Slice.append (Ref.get binary_files) fname) }
+            }
+          }
+        }
+      }
+    }
+  }
+  ScanResult { text_files = Ref.get text_files, binary_files = Ref.get binary_files }
+}
