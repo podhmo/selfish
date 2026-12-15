@@ -38,6 +38,7 @@
 | git clone/reset/add/commit/push 失敗 | 警告後の打ち切り・続行の違いと git 実行順 |
 | 既存履歴に同じ alias が複数 | 先頭の一致を使うこと |
 | csv.Reader がエラーを返す malformed row | `csv readline` の失敗経路 |
+| 1 行だけの malformed CSV（列数不足） | candidate-only で panic ではなく終了 1 の error になること |
 | 環境変数、明示フラグとの競合、`ENV_PREFIX` | env 適用と明示値優先 |
 | 設定ファイルなし | access token 案内と終了コード |
 | `--debug`, `--secret`, `--silent` なし | JSON、公開設定、browser 起動 |
@@ -45,7 +46,6 @@
 
 未カバー・未一致:
 
-- 1 行だけの malformed CSV（列数不足）では、Go 版は `index out of range`、Gom 版は `Option.get` 由来の `gom: todo` で panic する。終了 2 の panic である点は同じだが、panic メッセージとスタックは一致しない。oracle では比較していない
 - 履歴保存自体の失敗（permission や rename 失敗）は未カバー
 - fake transport は常に空 JSON を返す。ID・URL・CreatedAt を含む成功応答の分岐は fake 拡張がないと検査できない
 - 実 GitHub / 実 browser / 実 git remote は使っていない
@@ -165,6 +165,15 @@ type Decision =
 - binary 処理は commit がある場合だけ行う依存が `Option (Ptr Commit)` で表せた
 - exhaustive match により判断分岐の追加漏れはコンパイルで検出できる
 
+### 6. 移行後の安全性リファクタリング
+
+Issue #47 では、移行直後の互換優先で残した安全性上の残件を直した。
+
+- 列数不足の CSV row は `Commit.Match` では false を返し、履歴 load では `too few` error を返す。panic による終了ではなく、CLI では終了 1 の通常の失敗経路になる
+- `load_latest_commit` は nil sentinel の `Ptr Commit` ではなく `Option internal.Commit` を返す。update/delete は `Decision` の payload に入っている commit だけを使い、create には使われない commit を渡さない
+- `DecideDeleteMissing` は nil pointer を internal API へ渡さず、実行境界で `alias=%q is not found` error を作る。create/update の戻り値も `Ptr Commit` ではなく `Commit` に寄せた
+- `scan_files`、binary file copy、git add args の `Ref` accumulator は `Go.Slice.fold` へ置き換えた。空で非 nil な slice が必要な scan 初期値だけは、CLI 互換のため既存の `empty_string_slice` を残す
+
 ## 不備・落とし穴と迂回方法
 
 | 事象 | 最小例 / 症状 | 迂回策 | 残る制約 |
@@ -194,7 +203,7 @@ type Decision =
 - **Gom 化**: 達成。`main.gom` が `fn main () -> Unit` を持ち、`internal/` と `pkg/commithistory/` を含む production の手書き Go は 0 件。CLI wrapper や自作 Go shim も残っていない
 - **生成 Go の配布と install**: 達成。`02fc2de` で `make verify-gom` が通り、`GOWORK=off go install ./...`、install した binary の `--help`、clean checkout での生成 Go 削除 → 再生成 → diff なしを確認した
 - **単体テスト**: 主要な behavior test は Gom へ移した。残る handwritten Go test は CLI oracle または公開 Go API 互換性の検証専用として区別した
-- **CLI 比較**: 代表ケースは baseline `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40` と一致。ただし malformed CSV の panic 詳細、保存失敗、非空の GitHub 応答、実外部サービスは未カバーまたは未一致
+- **CLI 比較**: 代表ケースは baseline `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40` と一致。列数不足だけの malformed CSV は #47 で意図的に error へ変えたため candidate-only oracle で確認する。保存失敗、非空の GitHub 応答、実外部サービスは未カバー
 - **公開 Go API 互換**: 完全ではない。`history.Parsable` / `Unparsable`、variadic `New`、ゼロ引数/multi-return surface、`GistID`、unexported `raw` などに差がある。これらは Gom v0.1.0 の表現力または命名規則の制約として残す
 
 結論として、**selfish 本体の全面 Gom 化と生成 Go のみでの install は達成した**。一方で、厳密な旧 Go API / 全異常入力の挙動一致まで含めた完全互換は未達で、残件は上記のとおりである。
