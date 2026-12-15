@@ -5,7 +5,7 @@
 ## 比較基準と検証入口
 
 - 調査基準 SHA: `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`
-- 最終検証コミット: `8718ee6`（docs 更新直前）
+- 最終検証コミット: `02fc2de`
 - Go: `go1.27.1 linux/amd64`
 - Gom: `github.com/podhmo/gom v0.1.0` (`go install github.com/podhmo/gom/cmd/gom@v0.1.0`)
 - CLI oracle: `scripts/compare-cli.sh`。基準 SHA を一時ディレクトリへ `git archive` で展開してビルドし、候補から再ビルドしない
@@ -192,7 +192,7 @@ type Decision =
 ## 最終評価
 
 - **Gom 化**: 達成。`main.gom` が `fn main () -> Unit` を持ち、`internal/` と `pkg/commithistory/` を含む production の手書き Go は 0 件。CLI wrapper や自作 Go shim も残っていない
-- **生成 Go の配布と install**: 達成。`8718ee6` で `make verify-gom` が通り、`GOWORK=off go install ./...`、install した binary の `--help`、clean checkout での生成 Go 削除 → 再生成 → diff なしを確認した
+- **生成 Go の配布と install**: 達成。`02fc2de` で `make verify-gom` が通り、`GOWORK=off go install ./...`、install した binary の `--help`、clean checkout での生成 Go 削除 → 再生成 → diff なしを確認した
 - **単体テスト**: 主要な behavior test は Gom へ移した。残る handwritten Go test は CLI oracle または公開 Go API 互換性の検証専用として区別した
 - **CLI 比較**: 代表ケースは baseline `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40` と一致。ただし malformed CSV の panic 詳細、保存失敗、非空の GitHub 応答、実外部サービスは未カバーまたは未一致
 - **公開 Go API 互換**: 完全ではない。`history.Parsable` / `Unparsable`、variadic `New`、ゼロ引数/multi-return surface、`GistID`、unexported `raw` などに差がある。これらは Gom v0.1.0 の表現力または命名規則の制約として残す
