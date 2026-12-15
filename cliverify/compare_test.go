@@ -21,11 +21,13 @@ type fileSpec struct {
 }
 
 type cliCase struct {
-	Name    string
-	Args    []string
-	Files   []fileSpec
-	History string
-	Env     map[string]string
+	Name      string
+	Args      []string
+	Files     []fileSpec
+	History   string
+	Env       map[string]string
+	NoConfig  bool
+	GitScript string
 }
 
 type observation struct {
@@ -44,6 +46,7 @@ func TestCompareCLI(t *testing.T) {
 	}
 
 	large := bytes.Repeat([]byte{'x'}, 5*(1024*1024)+1)
+	exactLimit := bytes.Repeat([]byte{'x'}, 5*(1024*1024))
 	cases := []cliCase{
 		{
 			Name: "create text files with skipped inputs",
@@ -93,8 +96,81 @@ func TestCompareCLI(t *testing.T) {
 			},
 		},
 		{
+			Name: "exactly five mib is not rejected by size",
+			Args: []string{"--client", "fake", "--silent"},
+			Files: []fileSpec{
+				{Name: "exact.txt", Content: exactLimit, Arg: true},
+			},
+		},
+		{
+			Name: "binary git clone failure warns and continues",
+			Args: []string{"--client", "fake", "--silent"},
+			Files: []fileSpec{
+				{Name: "image.bin", Content: []byte{0x89, 0x50, 0x4e, 0x47, 0x00, 0x01}, Arg: true},
+			},
+			GitScript: "#!/bin/sh\nprintf 'cwd=%s args=%s\n' \"$PWD\" \"$*\" >> \"$GIT_LOG\"\ncase \"$*\" in clone*) exit 1;; esac\nexit 0\n",
+		},
+		{
+			Name: "binary git reset failure is ignored",
+			Args: []string{"--client", "fake", "--silent"},
+			Files: []fileSpec{
+				{Name: "image.bin", Content: []byte{0x89, 0x50, 0x4e, 0x47, 0x00, 0x01}, Arg: true},
+			},
+			GitScript: "#!/bin/sh\nprintf 'cwd=%s args=%s\n' \"$PWD\" \"$*\" >> \"$GIT_LOG\"\ncase \"$*\" in reset*) exit 1;; esac\nexit 0\n",
+		},
+		{
+			Name: "binary git push failure warns and continues",
+			Args: []string{"--client", "fake", "--silent"},
+			Files: []fileSpec{
+				{Name: "image.bin", Content: []byte{0x89, 0x50, 0x4e, 0x47, 0x00, 0x01}, Arg: true},
+			},
+			GitScript: "#!/bin/sh\nprintf 'cwd=%s args=%s\n' \"$PWD\" \"$*\" >> \"$GIT_LOG\"\ncase \"$*\" in push*) exit 1;; esac\nexit 0\n",
+		},
+		{
+			Name:    "duplicate alias uses first entry",
+			Args:    []string{"--client", "fake", "--silent", "--alias", "demo"},
+			History: "abc,demo,2025-01-01T00:00:00Z,create\ndef,demo,2025-01-02T00:00:00Z,create\n",
+			Files: []fileSpec{
+				{Name: "file1.txt", Content: []byte("updated\n"), Arg: true},
+			},
+		},
+		{
 			Name: "environment flags",
 			Env:  map[string]string{"CLIENT": "fake", "SILENT": "true", "ALIAS": "demo"},
+			Files: []fileSpec{
+				{Name: "file1.txt", Content: []byte("hello\n"), Arg: true},
+			},
+		},
+		{
+			Name: "explicit flag wins over environment",
+			Args: []string{"--client", "fake", "--silent"},
+			Env:  map[string]string{"CLIENT": "invalid"},
+			Files: []fileSpec{
+				{Name: "file1.txt", Content: []byte("hello\n"), Arg: true},
+			},
+		},
+		{
+			Name: "env prefix selects prefixed variables",
+			Env:  map[string]string{"ENV_PREFIX": "SELFISH_", "SELFISH_CLIENT": "fake", "SELFISH_SILENT": "true", "CLIENT": "invalid"},
+			Files: []fileSpec{
+				{Name: "file1.txt", Content: []byte("hello\n"), Arg: true},
+			},
+		},
+		{
+			Name:     "missing config explains access token setup",
+			Args:     []string{"--client", "fake", "--silent"},
+			NoConfig: true,
+		},
+		{
+			Name: "debug and secret flags",
+			Args: []string{"--client", "fake", "--silent", "--debug", "--secret"},
+			Files: []fileSpec{
+				{Name: "file1.txt", Content: []byte("hello\n"), Arg: true},
+			},
+		},
+		{
+			Name: "browser opens when not silent",
+			Args: []string{"--client", "fake"},
 			Files: []fileSpec{
 				{Name: "file1.txt", Content: []byte("hello\n"), Arg: true},
 			},
@@ -145,8 +221,10 @@ func runCase(t *testing.T, exe string, tc cliCase) observation {
 	if err := os.MkdirAll(configDir, 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(configDir, "config.json"), []byte("{\"access_token\":\"fixture\"}\n"), 0600); err != nil {
-		t.Fatal(err)
+	if !tc.NoConfig {
+		if err := os.WriteFile(filepath.Join(configDir, "config.json"), []byte("{\"access_token\":\"fixture\"}\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if tc.History != "" {
 		if err := os.WriteFile(filepath.Join(configDir, "selfish.history"), []byte(tc.History), 0600); err != nil {
@@ -171,7 +249,10 @@ func runCase(t *testing.T, exe string, tc cliCase) observation {
 	}
 
 	gitLog := filepath.Join(root, "git.log")
-	gitStub := fmt.Sprintf("#!/bin/sh\nprintf 'cwd=%%s args=%%s\\n' \"$PWD\" \"$*\" >> %q\nexit 0\n", gitLog)
+	gitStub := tc.GitScript
+	if gitStub == "" {
+		gitStub = fmt.Sprintf("#!/bin/sh\nprintf 'cwd=%%s args=%%s\\n' \"$PWD\" \"$*\" >> %q\nexit 0\n", gitLog)
+	}
 	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(gitStub), 0755); err != nil {
 		t.Fatal(err)
 	}
