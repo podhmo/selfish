@@ -81,20 +81,20 @@ fn (c: Ptr Client) client_update (ctx: context.Context) (gist_id: String) (filen
 fn (c: Ptr Client) client_delete (ctx: context.Context) (gist_id: String) -> Result Unit GoError
 
 @method(Delete)
-fn (app: Ptr App) app_delete (ctx: context.Context) (latest_commit: Ptr Commit) -> Result Unit GoError
+fn (app: Ptr App) app_delete (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError
 
 @method(Create)
-fn (app: Ptr App) app_create (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError
+fn (app: Ptr App) app_create (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError
 
 @method(Update)
-fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError
+fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError
 
 fn app_config (app: Ptr App) -> Config
 
 fn app_commit_history (app: Ptr App) -> Ptr commithistory.API
 
-fn delete_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) -> Result Unit GoError
+fn delete_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError
 
-fn create_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError
+fn create_commit (app: Ptr App) (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError
 
-fn update_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError
+fn update_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError

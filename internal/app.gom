@@ -100,33 +100,23 @@ fn new_app (c: Ptr Config) -> Result (Ptr App) GoError = {
 }
 
 @method(Delete)
-fn (app: Ptr App) app_delete (ctx: context.Context) (latest_commit: Ptr Commit) -> Result Unit GoError = {
+fn (app: Ptr App) app_delete (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError = {
   let config = app_config app
   let alias = config.alias
-  match Ptr.to_option latest_commit {
-    None -> Err (errors.Errorf ("alias=%q is not found", alias))
-    Some latest -> {
-      let gist_id = latest.i_d
-      let delete_result = client_delete (app_client app) ctx gist_id
-      try Result.map_err (fn err -> errors.Wrapf (err, "gist api %s", "delete")) delete_result
-      let commit =
-        Ptr.make (Commit {
-          i_d = gist_id,
-          alias = alias,
-          created_at = time.Now (),
-          action = "delete",
-        })
-      let save_result =
-        commithistory.save_commit_api (app_commit_history app) config.profile.hist_file commit
-      try Result.map_err (fn err -> errors.Wrap (err, "save commit")) save_result
-      ignore fmt.Fprintf (os.Stderr, "deleted. (id=%q)\n", gist_id)
-      Ok ()
-    }
-  }
+  let gist_id = latest_commit.i_d
+  let delete_result = client_delete (app_client app) ctx gist_id
+  try Result.map_err (fn err -> errors.Wrapf (err, "gist api %s", "delete")) delete_result
+  let commit =
+    Ptr.make (Commit { i_d = gist_id, alias = alias, created_at = time.Now (), action = "delete" })
+  let save_result =
+    commithistory.save_commit_api (app_commit_history app) config.profile.hist_file commit
+  try Result.map_err (fn err -> errors.Wrap (err, "save commit")) save_result
+  ignore fmt.Fprintf (os.Stderr, "deleted. (id=%q)\n", gist_id)
+  Ok ()
 }
 
 @method(Create)
-fn (app: Ptr App) app_create (ctx: context.Context) (_: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError = {
+fn (app: Ptr App) app_create (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError = {
   let action = "create"
   let config = app_config app
   let alias = config.alias
@@ -150,17 +140,16 @@ fn (app: Ptr App) app_create (ctx: context.Context) (_: Ptr Commit) (filenames: 
     ignore fmt.Fprintf (os.Stderr, "opening.. %q\n", gv.h_t_m_l_u_r_l)
     ignore webbrowser.Open gv.h_t_m_l_u_r_l
   }
-  Ok commit
+  Ok (Ptr.get commit)
 }
 
 @method(Update)
-fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError = {
+fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError = {
   let action = "update"
   let config = app_config app
   let alias = config.alias
-  let latest = Option.get (Ptr.to_option latest_commit)
   let public = not config.is_secret
-  let update_result = client_update (app_client app) ctx latest.i_d filenames public
+  let update_result = client_update (app_client app) ctx latest_commit.i_d filenames public
   let g = try Result.map_err (fn err -> errors.Wrapf (err, "gist api %s", action)) update_result
   let gv = Ptr.get g
   let resolved_alias = resolve_alias (app_config_ptr app) alias
@@ -178,14 +167,14 @@ fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Ptr Commit) 
     ignore webbrowser.Open gv.h_t_m_l_u_r_l
   }
   if config.debug { fprint_json os.Stderr g }
-  Ok commit
+  Ok (Ptr.get commit)
 }
 
-fn delete_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) -> Result Unit GoError =
+fn delete_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError =
   app_delete app ctx latest_commit
 
-fn create_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError =
-  app_create app ctx latest_commit filenames
+fn create_commit (app: Ptr App) (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError =
+  app_create app ctx filenames
 
-fn update_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Ptr Commit) (filenames: Go.Slice String) -> Result (Ptr Commit) GoError =
+fn update_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError =
   app_update app ctx latest_commit filenames
