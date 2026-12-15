@@ -9,9 +9,14 @@ type ScanResult = { text_files: Go.Slice String, binary_files: Go.Slice String }
 
 let too_large_file_size: Int64 = 5 * (1024 * 1024)
 
+fn empty_string_slice () -> Go.Slice String = {
+  let seeded: Go.Slice String = Go.Slice.append (Go.nil ()) ""
+  Go.Slice.slice seeded 0 0
+}
+
 fn scan_files (files: Go.Slice String) -> ScanResult = {
-  let text_files: Ref (Go.Slice String) = Ref.new (Go.nil ())
-  let binary_files: Ref (Go.Slice String) = Ref.new (Go.nil ())
+  let text_files: Ref (Go.Slice String) = Ref.new (empty_string_slice ())
+  let binary_files: Ref (Go.Slice String) = Ref.new (empty_string_slice ())
   for fname in files {
     match os.Stat fname {
       Err err -> ignore log.Printf ("ignored for %+v (%q)", err, fname)

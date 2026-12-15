@@ -1,5 +1,6 @@
 package main
 
+import go "fmt"
 import go "io"
 import go "log"
 import go "os"
@@ -69,9 +70,21 @@ fn push_copied_files (repo_dir: String) (copied: Go.Slice String) -> Result Unit
     ignore log.Printf "git add && git push"
     let add_args: Ref (Go.Slice String) = Ref.new (string_slice1 "add")
     for fname in copied { Ref.set add_args (Go.Slice.append (Ref.get add_args) fname) }
-    try git_command repo_dir (Ref.get add_args)
-    try git_command repo_dir (string_slice3 "commit" "-m" "from selfish")
-    try git_command repo_dir (string_slice1 "push")
+    let add_result = match git_command repo_dir (Ref.get add_args) {
+      Err err -> Err (fmt.Errorf ("in git add. %+v", err))
+      Ok _ -> Ok ()
+    }
+    try add_result
+    let commit_result = match git_command repo_dir (string_slice3 "commit" "-m" "from selfish") {
+      Err err -> Err (fmt.Errorf ("in git commit. %+v", err))
+      Ok _ -> Ok ()
+    }
+    try commit_result
+    let push_result = match git_command repo_dir (string_slice1 "push") {
+      Err err -> Err (fmt.Errorf ("in git push. %+v", err))
+      Ok _ -> Ok ()
+    }
+    try push_result
   }
   Ok ()
 }
