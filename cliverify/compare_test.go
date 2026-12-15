@@ -240,7 +240,7 @@ func replaceEnv(env []string, overrides map[string]string) []string {
 
 var (
 	logTimePattern   = regexp.MustCompile(`(?m)^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} `)
-	frameFilePattern = regexp.MustCompile(`^\s+\S+\.go:\d+(?:\s+\+0x[0-9a-f]+)?\s*$`)
+	frameFilePattern = regexp.MustCompile(`^\s+\S+\.(?:go|gom):\d+(?:\s+\+0x[0-9a-f]+)?\s*$`)
 	frameFuncPattern = regexp.MustCompile(`^[A-Za-z0-9_./*%()-]+\.[A-Za-z0-9_.$%()-]+$`)
 )
 

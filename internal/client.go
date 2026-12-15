@@ -176,7 +176,7 @@ func gistIdOrEmpty(g *github.Gist) string {
 }
 
 //line internal/client.gom:47
-func create(c *Client, ctx context.Context, filenames []string, public bool) result.Result[*CreateResult, error] {
+func ClientCreate(c *Client, ctx context.Context, filenames []string, public bool) result.Result[*CreateResult, error] {
 //line internal/client.gom:47
 	tmp13 := NewGist(filenames, public)
 //line internal/client.gom:50
@@ -267,7 +267,7 @@ func create(c *Client, ctx context.Context, filenames []string, public bool) res
 //line internal/client.gom:47
 func (c *Client) Create(ctx context.Context, filenames []string, public bool) (*CreateResult, error) {
 //line internal/client.gom:47
-	return result.ToGo(create(c, ctx, filenames, public))
+	return result.ToGo(ClientCreate(c, ctx, filenames, public))
 //line internal/client.gom:47
 }
 
@@ -326,20 +326,20 @@ func updateRequestOf(gist *github.CreateGistRequest) *github.UpdateGistRequest {
 //line internal/client.gom:65
 	}
 //line internal/client.gom:75
-	update1 := rt.PtrNew[github.UpdateGistRequest]()
+	update := rt.PtrNew[github.UpdateGistRequest]()
 //line internal/client.gom:76
 	tmp43 := gist.Description
 //line internal/client.gom:76
-	update1.Description = tmp43
+	update.Description = tmp43
 //line internal/client.gom:77
-	update1.Files = files
+	update.Files = files
 //line internal/client.gom:78
-	return update1
+	return update
 //line internal/client.gom:63
 }
 
 //line internal/client.gom:82
-func update(c *Client, ctx context.Context, gistId string, filenames []string, public bool) result.Result[*UpdateResult, error] {
+func ClientUpdate(c *Client, ctx context.Context, gistId string, filenames []string, public bool) result.Result[*UpdateResult, error] {
 //line internal/client.gom:82
 	tmp44 := NewGist(filenames, public)
 //line internal/client.gom:85
@@ -351,13 +351,13 @@ func update(c *Client, ctx context.Context, gistId string, filenames []string, p
 //line internal/client.gom:85
 		tmp46 := tmp45
 //line internal/client.gom:87
-		update1 := updateRequestOf(tmp46)
+		update := updateRequestOf(tmp46)
 //line internal/client.gom:88
 		tmp47 := rt.PtrGet[Client](c)
 //line internal/client.gom:88
 		tmp48 := tmp47.Github.Gists
 //line internal/client.gom:88
-		tmp49 := rt.PtrGet[github.UpdateGistRequest](update1)
+		tmp49 := rt.PtrGet[github.UpdateGistRequest](update)
 //line internal/client.gom:88
 		var tmp50 result.Result[rt.Tuple2[*github.Gist, *github.Response], error]
 //line internal/client.gom:88
@@ -474,12 +474,12 @@ func update(c *Client, ctx context.Context, gistId string, filenames []string, p
 //line internal/client.gom:82
 func (c *Client) Update(ctx context.Context, gistId string, filenames []string, public bool) (*UpdateResult, error) {
 //line internal/client.gom:82
-	return result.ToGo(update(c, ctx, gistId, filenames, public))
+	return result.ToGo(ClientUpdate(c, ctx, gistId, filenames, public))
 //line internal/client.gom:82
 }
 
 //line internal/client.gom:109
-func delete_(c *Client, ctx context.Context, gistId string) result.Result[struct{}, error] {
+func ClientDelete(c *Client, ctx context.Context, gistId string) result.Result[struct{}, error] {
 //line internal/client.gom:109
 	tmp70 := rt.PtrGet[Client](c)
 //line internal/client.gom:109
@@ -516,30 +516,8 @@ func delete_(c *Client, ctx context.Context, gistId string) result.Result[struct
 //line internal/client.gom:109
 func (c *Client) Delete(ctx context.Context, gistId string) error {
 //line internal/client.gom:109
-	_, err := result.ToGo(delete_(c, ctx, gistId))
+	_, err := result.ToGo(ClientDelete(c, ctx, gistId))
 //line internal/client.gom:109
 	return err
 //line internal/client.gom:109
 }
-
-//line internal/client.gom:109
-var _ = rt.RegisterADTConstructors(
-	rt.TypeOf[option.Option[string]](),
-	rt.ADTConstructor{
-		Name:      "None",
-		Type:      rt.TypeOf[option.Option_None[string]](),
-		Construct: func(args ...any) any { return option.Option_None[string]{} },
-	},
-	rt.ADTConstructor{
-		Name: "Some",
-		Type: rt.TypeOf[option.Option_Some[string]](),
-		Fields: []rt.ADTFieldSchema{
-			{},
-		},
-		Construct: func(args ...any) any {
-			return option.Option_Some[string]{
-				V0: args[0].(string),
-			}
-		},
-	},
-)

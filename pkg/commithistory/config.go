@@ -339,7 +339,7 @@ func filePathResult(c *Config, name string) result.Result[string, error] {
 }
 
 //line pkg/commithistory/config.gom:73
-func filePath(c *Config, name string) result.Result[string, error] {
+func FilePath(c *Config, name string) result.Result[string, error] {
 //line pkg/commithistory/config.gom:73
 	return filePathResult(c, name)
 //line pkg/commithistory/config.gom:73
@@ -348,7 +348,7 @@ func filePath(c *Config, name string) result.Result[string, error] {
 //line pkg/commithistory/config.gom:73
 func (c *Config) FilePath(name string) (string, error) {
 //line pkg/commithistory/config.gom:73
-	return result.ToGo(filePath(c, name))
+	return result.ToGo(FilePath(c, name))
 //line pkg/commithistory/config.gom:73
 }
 
@@ -459,7 +459,7 @@ func openOrCreateConfig(c *Config, path string) result.Result[*os.File, error] {
 }
 
 //line pkg/commithistory/config.gom:95
-func load(c *Config, name string, ob any) result.Result[struct{}, error] {
+func Load(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:97
 	tmp63 := func(s *rt.Scope) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:98
@@ -536,14 +536,14 @@ func load(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:95
 func (c *Config) Load(name string, ob any) error {
 //line pkg/commithistory/config.gom:95
-	_, err := result.ToGo(load(c, name, ob))
+	_, err := result.ToGo(Load(c, name, ob))
 //line pkg/commithistory/config.gom:95
 	return err
 //line pkg/commithistory/config.gom:95
 }
 
 //line pkg/commithistory/config.gom:106
-func save(c *Config, name string, ob any) result.Result[struct{}, error] {
+func Save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:108
 	tmp69 := func(s *rt.Scope) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:109
@@ -624,7 +624,7 @@ func save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line pkg/commithistory/config.gom:106
 func (c *Config) Save(name string, ob any) error {
 //line pkg/commithistory/config.gom:106
-	_, err := result.ToGo(save(c, name, ob))
+	_, err := result.ToGo(Save(c, name, ob))
 //line pkg/commithistory/config.gom:106
 	return err
 //line pkg/commithistory/config.gom:106

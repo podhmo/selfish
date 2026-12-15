@@ -122,7 +122,7 @@ func WithDryrun(_ struct{}) func(*Config) {
 }
 
 //line pkg/commithistory/api.gom:36
-func loadCommit(api *Config, filename, alias string, ob *history.Commit) result.Result[struct{}, error] {
+func LoadCommit(api *Config, filename, alias string, ob *history.Commit) result.Result[struct{}, error] {
 //line pkg/commithistory/api.gom:37
 	config := configOf(api)
 //line pkg/commithistory/api.gom:38
@@ -157,14 +157,14 @@ func loadCommit(api *Config, filename, alias string, ob *history.Commit) result.
 //line pkg/commithistory/api.gom:36
 func (api *Config) LoadCommit(filename string, alias string, ob *history.Commit) error {
 //line pkg/commithistory/api.gom:36
-	_, err := result.ToGo(loadCommit(api, filename, alias, ob))
+	_, err := result.ToGo(LoadCommit(api, filename, alias, ob))
 //line pkg/commithistory/api.gom:36
 	return err
 //line pkg/commithistory/api.gom:36
 }
 
 //line pkg/commithistory/api.gom:44
-func saveCommit(api *Config, filename string, ob *history.Commit) result.Result[struct{}, error] {
+func SaveCommit(api *Config, filename string, ob *history.Commit) result.Result[struct{}, error] {
 //line pkg/commithistory/api.gom:45
 	config := configOf(api)
 //line pkg/commithistory/api.gom:46
@@ -215,14 +215,14 @@ func saveCommit(api *Config, filename string, ob *history.Commit) result.Result[
 //line pkg/commithistory/api.gom:44
 func (api *Config) SaveCommit(filename string, ob *history.Commit) error {
 //line pkg/commithistory/api.gom:44
-	_, err := result.ToGo(saveCommit(api, filename, ob))
+	_, err := result.ToGo(SaveCommit(api, filename, ob))
 //line pkg/commithistory/api.gom:44
 	return err
 //line pkg/commithistory/api.gom:44
 }
 
 //line pkg/commithistory/api.gom:54
-func isNotFound(_ *Config, err error) bool {
+func IsNotFound(_ *Config, err error) bool {
 //line pkg/commithistory/api.gom:54
 	return history.IsNotFound(err)
 //line pkg/commithistory/api.gom:54
@@ -231,6 +231,41 @@ func isNotFound(_ *Config, err error) bool {
 //line pkg/commithistory/api.gom:54
 func (arg *Config) IsNotFound(err error) bool {
 //line pkg/commithistory/api.gom:54
-	return isNotFound(arg, err)
+	return IsNotFound(arg, err)
 //line pkg/commithistory/api.gom:54
+}
+
+//line pkg/commithistory/api.gom:56
+func LoadConfigApi(api *Config, name string, ob any) result.Result[struct{}, error] {
+//line pkg/commithistory/api.gom:57
+	return Load(api, name, ob)
+//line pkg/commithistory/api.gom:56
+}
+
+//line pkg/commithistory/api.gom:59
+func SaveCommitApi(api *Config, filename string, ob *history.Commit) result.Result[struct{}, error] {
+//line pkg/commithistory/api.gom:60
+	return SaveCommit(api, filename, ob)
+//line pkg/commithistory/api.gom:59
+}
+
+//line pkg/commithistory/api.gom:62
+func LoadCommitApi(api *Config, filename, alias string, ob *history.Commit) result.Result[struct{}, error] {
+//line pkg/commithistory/api.gom:63
+	return LoadCommit(api, filename, alias, ob)
+//line pkg/commithistory/api.gom:62
+}
+
+//line pkg/commithistory/api.gom:65
+func FilePathApi(api *Config, name string) result.Result[string, error] {
+//line pkg/commithistory/api.gom:65
+	return FilePath(api, name)
+//line pkg/commithistory/api.gom:65
+}
+
+//line pkg/commithistory/api.gom:67
+func IsNotFoundApi(api *Config, err error) bool {
+//line pkg/commithistory/api.gom:67
+	return IsNotFound(api, err)
+//line pkg/commithistory/api.gom:67
 }

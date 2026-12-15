@@ -28,3 +28,31 @@ fn new (name: String) -> Ptr API
 fn with_profile (profile: String) -> Go.Func1 (Ptr API)
 
 fn with_dryrun () -> Go.Func1 (Ptr API)
+
+@method(FilePath)
+fn (c: Ptr Config) file_path (name: String) -> Result String GoError
+
+@method(Load)
+fn (c: Ptr Config) load (name: String) (ob: Go.Any) -> Result Unit GoError
+
+@method(Save)
+fn (c: Ptr Config) save (name: String) (ob: Go.Any) -> Result Unit GoError
+
+@method(LoadCommit)
+fn (api: Ptr API) load_commit (filename: String) (alias: String) (ob: Ptr Commit) -> Result Unit GoError
+
+@method(SaveCommit)
+fn (api: Ptr API) save_commit (filename: String) (ob: Ptr Commit) -> Result Unit GoError
+
+@method(IsNotFound)
+fn (api: Ptr API) is_not_found (err: GoError) -> Bool
+
+fn load_config_api (api: Ptr API) (name: String) (ob: Go.Any) -> Result Unit GoError
+
+fn save_commit_api (api: Ptr API) (filename: String) (ob: Ptr Commit) -> Result Unit GoError
+
+fn load_commit_api (api: Ptr API) (filename: String) (alias: String) (ob: Ptr Commit) -> Result Unit GoError
+
+fn file_path_api (api: Ptr API) (name: String) -> Result String GoError
+
+fn is_not_found_api (api: Ptr API) (err: GoError) -> Bool

@@ -85,7 +85,7 @@ var ClientTypeGithub ClientType = ClientType("github")
 var ClientTypeFake ClientType = ClientType("fake")
 
 //line internal/config.gom:30
-func resolveAlias(c *Config, alias string) string {
+func ResolveAlias(c *Config, alias string) string {
 //line internal/config.gom:30
 	tmp1 := alias == ""
 //line internal/config.gom:30
@@ -106,7 +106,7 @@ func resolveAlias(c *Config, alias string) string {
 //line internal/config.gom:30
 func (c *Config) ResolveAlias(alias string) string {
 //line internal/config.gom:30
-	return resolveAlias(c, alias)
+	return ResolveAlias(c, alias)
 //line internal/config.gom:30
 }
 
@@ -128,7 +128,7 @@ func isValidClientType(v ClientType) bool {
 }
 
 //line internal/config.gom:37
-func validate(v ClientType, _ struct{}) result.Result[struct{}, error] {
+func Validate(v ClientType, _ struct{}) result.Result[struct{}, error] {
 //line internal/config.gom:37
 	tmp7 := isValidClientType(v)
 //line internal/config.gom:37
@@ -163,18 +163,18 @@ func validate(v ClientType, _ struct{}) result.Result[struct{}, error] {
 //line internal/config.gom:37
 func (v ClientType) Validate() error {
 //line internal/config.gom:37
-	_, err := result.ToGo(validate(v, struct{}{}))
+	_, err := result.ToGo(Validate(v, struct{}{}))
 //line internal/config.gom:37
 	return err
 //line internal/config.gom:37
 }
 
 //line internal/config.gom:42
-func unmarshalText(v *ClientType, data list.List[byte]) result.Result[struct{}, error] {
+func UnmarshalText(v *ClientType, data list.List[byte]) result.Result[struct{}, error] {
 //line internal/config.gom:43
 	parsed := ClientType(data)
 //line internal/config.gom:44
-	tmp8 := validate(parsed, struct{}{})
+	tmp8 := Validate(parsed, struct{}{})
 //line internal/config.gom:45
 	switch tmp8.Tag() {
 //line internal/config.gom:45
@@ -203,14 +203,14 @@ func unmarshalText(v *ClientType, data list.List[byte]) result.Result[struct{}, 
 //line internal/config.gom:42
 func (v *ClientType) UnmarshalText(data []byte) error {
 //line internal/config.gom:42
-	_, err := result.ToGo(unmarshalText(v, list.List[byte](append([]byte{}, data...))))
+	_, err := result.ToGo(UnmarshalText(v, list.List[byte](append([]byte{}, data...))))
 //line internal/config.gom:42
 	return err
 //line internal/config.gom:42
 }
 
 //line internal/config.gom:51
-func marshalText(value ClientType, _ struct{}) result.Result[list.List[byte], error] {
+func MarshalText(value ClientType, _ struct{}) result.Result[list.List[byte], error] {
 //line internal/config.gom:52
 	tmp12 := string(value)
 //line internal/config.gom:52
@@ -227,7 +227,7 @@ func marshalText(value ClientType, _ struct{}) result.Result[list.List[byte], er
 //line internal/config.gom:51
 func (value ClientType) MarshalText() ([]byte, error) {
 //line internal/config.gom:51
-	v, err := result.ToGo(marshalText(value, struct{}{}))
+	v, err := result.ToGo(MarshalText(value, struct{}{}))
 //line internal/config.gom:51
 	return append([]byte{}, v...), err
 //line internal/config.gom:51
