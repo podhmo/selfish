@@ -98,7 +98,7 @@ func readmeTitle(filename, content string) option.Option[string] {
 }
 
 //line internal/model.gom:31
-func newGistFileResult(filename string) result.Result[*github.CreateGistFile, error] {
+func NewGistFile(filename string) result.Result[*github.CreateGistFile, error] {
 //line internal/model.gom:31
 	var tmp14 result.Result[option.Option[fs.FileInfo], error]
 //line internal/model.gom:31
@@ -217,104 +217,90 @@ func newGistFileResult(filename string) result.Result[*github.CreateGistFile, er
 }
 
 //line internal/model.gom:49
-func NewGistFile(filename string) result.Result[*github.CreateGistFile, error] {
-//line internal/model.gom:50
-	return newGistFileResult(filename)
-//line internal/model.gom:49
-}
-
-//line internal/model.gom:52
-func newGistResult(filenames []string, public bool) result.Result[*github.CreateGistRequest, error] {
-//line internal/model.gom:53
-	title := rt.RefNew[string]("")
-//line internal/model.gom:54
-	files := rt.MapMake[github.GistFilename, *github.CreateGistFile]()
-//line internal/model.gom:55
-	for _, filename := range filenames {
-//line internal/model.gom:56
-		tmp30 := NewGistFile(filename)
-//line internal/model.gom:57
-		switch tmp30.Tag() {
-//line internal/model.gom:57
-		case result.ResultTagOk:
-//line internal/model.gom:57
-			tmp31 := tmp30.Value
-//line internal/model.gom:57
-			tmp32 := tmp31
-//line internal/model.gom:59
-			tmp33 := tmp32.Content
-//line internal/model.gom:59
-			tmp34 := readmeTitle(filename, tmp33)
-//line internal/model.gom:60
-			switch v5 := tmp34.(type) {
-//line internal/model.gom:60
-			case option.Option_Some[string]:
-//line internal/model.gom:60
-				rt.RefSet[string](title, v5.V0)
-//line internal/model.gom:60
-				_ = struct{}{}
-//line internal/model.gom:60
-			case option.Option_None[string]:
-//line internal/model.gom:61
-				_ = struct{}{}
-//line internal/model.gom:61
-			default:
-//line internal/model.gom:59
-				panic(rt.InvalidVariant("Option", tmp34))
-//line internal/model.gom:60
-			}
-//line internal/model.gom:63
-			tmp37 := filepath.Base(filename)
-//line internal/model.gom:63
-			key := github.GistFilename(tmp37)
-//line internal/model.gom:64
-			rt.MapSet[github.GistFilename, *github.CreateGistFile](files, key, tmp32)
-//line internal/model.gom:64
-			_ = struct{}{}
-//line internal/model.gom:57
-		case result.ResultTagErr:
-//line internal/model.gom:57
-			tmp38 := tmp30.Error
-//line internal/model.gom:57
-			tmp39 := tmp38
-//line internal/model.gom:57
-			tmp40 := any(filename)
-//line internal/model.gom:57
-			log.Printf("skip file=%s err=%v\n", tmp40, tmp39)
-//line internal/model.gom:57
-			_ = struct{}{}
-//line internal/model.gom:57
-			_ = struct{}{}
-//line internal/model.gom:57
-		default:
-//line internal/model.gom:56
-			panic(rt.InvalidVariant("Result", tmp30))
-//line internal/model.gom:57
-		}
-//line internal/model.gom:55
-	}
-//line internal/model.gom:68
-	gist := rt.PtrNew[github.CreateGistRequest]()
-//line internal/model.gom:69
-	tmp41 := rt.PtrMake[bool](public)
-//line internal/model.gom:69
-	gist.Public = tmp41
-//line internal/model.gom:70
-	gist.Files = files
-//line internal/model.gom:71
-	tmp42 := rt.RefGet[string](title)
-//line internal/model.gom:71
-	tmp43 := rt.PtrMake[string](tmp42)
-//line internal/model.gom:71
-	gist.Description = tmp43
-//line internal/model.gom:72
-	return result.Ok[*github.CreateGistRequest, error](gist)
-//line internal/model.gom:52
-}
-
-//line internal/model.gom:75
 func NewGist(filenames []string, public bool) result.Result[*github.CreateGistRequest, error] {
-//line internal/model.gom:76
-	return newGistResult(filenames, public)
-//line internal/model.gom:75
+//line internal/model.gom:50
+	title := rt.RefNew[string]("")
+//line internal/model.gom:51
+	files := rt.MapMake[github.GistFilename, *github.CreateGistFile]()
+//line internal/model.gom:52
+	for _, filename := range filenames {
+//line internal/model.gom:53
+		tmp30 := NewGistFile(filename)
+//line internal/model.gom:54
+		switch tmp30.Tag() {
+//line internal/model.gom:54
+		case result.ResultTagOk:
+//line internal/model.gom:54
+			tmp31 := tmp30.Value
+//line internal/model.gom:54
+			tmp32 := tmp31
+//line internal/model.gom:56
+			tmp33 := tmp32.Content
+//line internal/model.gom:56
+			tmp34 := readmeTitle(filename, tmp33)
+//line internal/model.gom:57
+			switch v5 := tmp34.(type) {
+//line internal/model.gom:57
+			case option.Option_Some[string]:
+//line internal/model.gom:57
+				rt.RefSet[string](title, v5.V0)
+//line internal/model.gom:57
+				_ = struct{}{}
+//line internal/model.gom:57
+			case option.Option_None[string]:
+//line internal/model.gom:58
+				_ = struct{}{}
+//line internal/model.gom:58
+			default:
+//line internal/model.gom:56
+				panic(rt.InvalidVariant("Option", tmp34))
+//line internal/model.gom:57
+			}
+//line internal/model.gom:60
+			tmp37 := filepath.Base(filename)
+//line internal/model.gom:60
+			key := github.GistFilename(tmp37)
+//line internal/model.gom:61
+			rt.MapSet[github.GistFilename, *github.CreateGistFile](files, key, tmp32)
+//line internal/model.gom:61
+			_ = struct{}{}
+//line internal/model.gom:54
+		case result.ResultTagErr:
+//line internal/model.gom:54
+			tmp38 := tmp30.Error
+//line internal/model.gom:54
+			tmp39 := tmp38
+//line internal/model.gom:54
+			tmp40 := any(filename)
+//line internal/model.gom:54
+			log.Printf("skip file=%s err=%v\n", tmp40, tmp39)
+//line internal/model.gom:54
+			_ = struct{}{}
+//line internal/model.gom:54
+			_ = struct{}{}
+//line internal/model.gom:54
+		default:
+//line internal/model.gom:53
+			panic(rt.InvalidVariant("Result", tmp30))
+//line internal/model.gom:54
+		}
+//line internal/model.gom:52
+	}
+//line internal/model.gom:65
+	gist := rt.PtrNew[github.CreateGistRequest]()
+//line internal/model.gom:66
+	tmp41 := rt.PtrMake[bool](public)
+//line internal/model.gom:66
+	gist.Public = tmp41
+//line internal/model.gom:67
+	gist.Files = files
+//line internal/model.gom:68
+	tmp42 := rt.RefGet[string](title)
+//line internal/model.gom:68
+	tmp43 := rt.PtrMake[string](tmp42)
+//line internal/model.gom:68
+	gist.Description = tmp43
+//line internal/model.gom:69
+	return result.Ok[*github.CreateGistRequest, error](gist)
+//line internal/model.gom:49
 }

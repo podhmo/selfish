@@ -68,7 +68,6 @@ fn run_after_scan (app: Ptr internal.App) (ctx: context.Context) (config: intern
       is_delete = config.is_delete,
       alias = config.alias,
       has_text = Go.Slice.length scan.text_files > 0,
-      has_binary = Go.Slice.length scan.binary_files > 0,
       latest_commit = latest_commit,
     }
   let commit_opt = try execute_decision app ctx config scan decision

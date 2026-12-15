@@ -12,242 +12,224 @@ import (
 	testing "testing"
 )
 
-//line decision.gom:55
+//line decision.gom:53
 func TestDecideCreateWithoutHistoryEvenWhenInputIsEmpty(t *testing.T) {
-//line decision.gom:56
-	tmp10 := list.List[bool]{false, true}
-//line decision.gom:56
-	for _, hasBinary := range tmp10 {
-//line decision.gom:57
-		tmp11 := option.Option[history.Commit](option.Option_None[history.Commit]{})
-//line decision.gom:57
-		input := decideTestInput(false, "", false, hasBinary, tmp11)
-//line decision.gom:58
-		tmp12 := decide(input)
-//line decision.gom:58
-		tmp13 := decisionName(tmp12)
-//line decision.gom:58
-		testutil.AssertEq(t, tmp13 == "create", strconv.Quote(tmp13), strconv.Quote("create"), tmp13, "create")
-//line decision.gom:56
-	}
+//line decision.gom:54
+	tmp10 := option.Option[history.Commit](option.Option_None[history.Commit]{})
+//line decision.gom:54
+	input := decideTestInput(false, "", false, tmp10)
 //line decision.gom:55
+	tmp11 := decide(input)
+//line decision.gom:55
+	tmp12 := decisionName(tmp11)
+//line decision.gom:55
+	testutil.AssertEq(t, tmp12 == "create", strconv.Quote(tmp12), strconv.Quote("create"), tmp12, "create")
+//line decision.gom:53
 }
 
-//line decision.gom:62
+//line decision.gom:58
 func TestDecideUpdateWithHistoryAndText(t *testing.T) {
-//line decision.gom:63
-	tmp14 := list.List[bool]{false, true}
-//line decision.gom:63
-	for _, hasBinary := range tmp14 {
-//line decision.gom:64
-		tmp15 := testCommit(struct{}{})
-//line decision.gom:64
-		tmp16 := option.Option[history.Commit](option.Option_Some[history.Commit]{V0: tmp15})
-//line decision.gom:64
-		input := decideTestInput(false, "demo", true, hasBinary, tmp16)
-//line decision.gom:65
-		tmp17 := decide(input)
-//line decision.gom:66
-		switch v := tmp17.(type) {
-//line decision.gom:66
-		case decision_DecideCreate:
-//line decision.gom:65
-			tmp18 := tmp17
-//line decision.gom:67
-			tmp19 := decisionName(tmp18)
-//line decision.gom:67
-			testutil.AssertEq(t, tmp19 == "update", strconv.Quote(tmp19), strconv.Quote("update"), tmp19, "update")
-//line decision.gom:66
-		case decision_DecideUpdate:
-//line decision.gom:66
-			testutil.AssertEq(t, v.V0.ID == "abc", strconv.Quote(v.V0.ID), strconv.Quote("abc"), v.V0.ID, "abc")
-//line decision.gom:66
-		case decision_DecideSkip:
-//line decision.gom:65
-			tmp22 := tmp17
-//line decision.gom:67
-			tmp23 := decisionName(tmp22)
-//line decision.gom:67
-			testutil.AssertEq(t, tmp23 == "update", strconv.Quote(tmp23), strconv.Quote("update"), tmp23, "update")
-//line decision.gom:66
-		case decision_DecideDelete:
-//line decision.gom:65
-			tmp24 := tmp17
-//line decision.gom:67
-			tmp25 := decisionName(tmp24)
-//line decision.gom:67
-			testutil.AssertEq(t, tmp25 == "update", strconv.Quote(tmp25), strconv.Quote("update"), tmp25, "update")
-//line decision.gom:66
-		case decision_DecideDeleteMissing:
-//line decision.gom:65
-			tmp26 := tmp17
-//line decision.gom:67
-			tmp27 := decisionName(tmp26)
-//line decision.gom:67
-			testutil.AssertEq(t, tmp27 == "update", strconv.Quote(tmp27), strconv.Quote("update"), tmp27, "update")
-//line decision.gom:67
-		default:
-//line decision.gom:65
-			panic(rt.InvalidVariant("Decision", tmp17))
-//line decision.gom:66
-		}
-//line decision.gom:63
-	}
+//line decision.gom:59
+	tmp13 := testCommit(struct{}{})
+//line decision.gom:59
+	tmp14 := option.Option[history.Commit](option.Option_Some[history.Commit]{V0: tmp13})
+//line decision.gom:59
+	input := decideTestInput(false, "demo", true, tmp14)
+//line decision.gom:60
+	tmp15 := decide(input)
+//line decision.gom:61
+	switch v := tmp15.(type) {
+//line decision.gom:61
+	case decision_DecideCreate:
+//line decision.gom:60
+		tmp16 := tmp15
 //line decision.gom:62
+		tmp17 := decisionName(tmp16)
+//line decision.gom:62
+		testutil.AssertEq(t, tmp17 == "update", strconv.Quote(tmp17), strconv.Quote("update"), tmp17, "update")
+//line decision.gom:61
+	case decision_DecideUpdate:
+//line decision.gom:61
+		testutil.AssertEq(t, v.V0.ID == "abc", strconv.Quote(v.V0.ID), strconv.Quote("abc"), v.V0.ID, "abc")
+//line decision.gom:61
+	case decision_DecideSkip:
+//line decision.gom:60
+		tmp20 := tmp15
+//line decision.gom:62
+		tmp21 := decisionName(tmp20)
+//line decision.gom:62
+		testutil.AssertEq(t, tmp21 == "update", strconv.Quote(tmp21), strconv.Quote("update"), tmp21, "update")
+//line decision.gom:61
+	case decision_DecideDelete:
+//line decision.gom:60
+		tmp22 := tmp15
+//line decision.gom:62
+		tmp23 := decisionName(tmp22)
+//line decision.gom:62
+		testutil.AssertEq(t, tmp23 == "update", strconv.Quote(tmp23), strconv.Quote("update"), tmp23, "update")
+//line decision.gom:61
+	case decision_DecideDeleteMissing:
+//line decision.gom:60
+		tmp24 := tmp15
+//line decision.gom:62
+		tmp25 := decisionName(tmp24)
+//line decision.gom:62
+		testutil.AssertEq(t, tmp25 == "update", strconv.Quote(tmp25), strconv.Quote("update"), tmp25, "update")
+//line decision.gom:62
+	default:
+//line decision.gom:60
+		panic(rt.InvalidVariant("Decision", tmp15))
+//line decision.gom:61
+	}
+//line decision.gom:58
 }
 
-//line decision.gom:72
+//line decision.gom:66
 func TestDecideSkipWithHistoryAndNoText(t *testing.T) {
-//line decision.gom:73
-	tmp28 := list.List[bool]{false, true}
-//line decision.gom:73
-	for _, hasBinary := range tmp28 {
-//line decision.gom:74
-		tmp29 := testCommit(struct{}{})
-//line decision.gom:74
-		tmp30 := option.Option[history.Commit](option.Option_Some[history.Commit]{V0: tmp29})
-//line decision.gom:74
-		input := decideTestInput(false, "demo", false, hasBinary, tmp30)
-//line decision.gom:75
-		tmp31 := decide(input)
-//line decision.gom:76
-		switch v1 := tmp31.(type) {
-//line decision.gom:76
-		case decision_DecideCreate:
-//line decision.gom:75
-			tmp32 := tmp31
-//line decision.gom:77
-			tmp33 := decisionName(tmp32)
-//line decision.gom:77
-			testutil.AssertEq(t, tmp33 == "skip", strconv.Quote(tmp33), strconv.Quote("skip"), tmp33, "skip")
-//line decision.gom:76
-		case decision_DecideUpdate:
-//line decision.gom:75
-			tmp34 := tmp31
-//line decision.gom:77
-			tmp35 := decisionName(tmp34)
-//line decision.gom:77
-			testutil.AssertEq(t, tmp35 == "skip", strconv.Quote(tmp35), strconv.Quote("skip"), tmp35, "skip")
-//line decision.gom:76
-		case decision_DecideSkip:
-//line decision.gom:76
-			testutil.AssertEq(t, v1.V0.Alias == "demo", strconv.Quote(v1.V0.Alias), strconv.Quote("demo"), v1.V0.Alias, "demo")
-//line decision.gom:76
-		case decision_DecideDelete:
-//line decision.gom:75
-			tmp38 := tmp31
-//line decision.gom:77
-			tmp39 := decisionName(tmp38)
-//line decision.gom:77
-			testutil.AssertEq(t, tmp39 == "skip", strconv.Quote(tmp39), strconv.Quote("skip"), tmp39, "skip")
-//line decision.gom:76
-		case decision_DecideDeleteMissing:
-//line decision.gom:75
-			tmp40 := tmp31
-//line decision.gom:77
-			tmp41 := decisionName(tmp40)
-//line decision.gom:77
-			testutil.AssertEq(t, tmp41 == "skip", strconv.Quote(tmp41), strconv.Quote("skip"), tmp41, "skip")
-//line decision.gom:77
-		default:
-//line decision.gom:75
-			panic(rt.InvalidVariant("Decision", tmp31))
-//line decision.gom:76
-		}
-//line decision.gom:73
+//line decision.gom:67
+	tmp26 := testCommit(struct{}{})
+//line decision.gom:67
+	tmp27 := option.Option[history.Commit](option.Option_Some[history.Commit]{V0: tmp26})
+//line decision.gom:67
+	input := decideTestInput(false, "demo", false, tmp27)
+//line decision.gom:68
+	tmp28 := decide(input)
+//line decision.gom:69
+	switch v1 := tmp28.(type) {
+//line decision.gom:69
+	case decision_DecideCreate:
+//line decision.gom:68
+		tmp29 := tmp28
+//line decision.gom:70
+		tmp30 := decisionName(tmp29)
+//line decision.gom:70
+		testutil.AssertEq(t, tmp30 == "skip", strconv.Quote(tmp30), strconv.Quote("skip"), tmp30, "skip")
+//line decision.gom:69
+	case decision_DecideUpdate:
+//line decision.gom:68
+		tmp31 := tmp28
+//line decision.gom:70
+		tmp32 := decisionName(tmp31)
+//line decision.gom:70
+		testutil.AssertEq(t, tmp32 == "skip", strconv.Quote(tmp32), strconv.Quote("skip"), tmp32, "skip")
+//line decision.gom:69
+	case decision_DecideSkip:
+//line decision.gom:69
+		testutil.AssertEq(t, v1.V0.Alias == "demo", strconv.Quote(v1.V0.Alias), strconv.Quote("demo"), v1.V0.Alias, "demo")
+//line decision.gom:69
+	case decision_DecideDelete:
+//line decision.gom:68
+		tmp35 := tmp28
+//line decision.gom:70
+		tmp36 := decisionName(tmp35)
+//line decision.gom:70
+		testutil.AssertEq(t, tmp36 == "skip", strconv.Quote(tmp36), strconv.Quote("skip"), tmp36, "skip")
+//line decision.gom:69
+	case decision_DecideDeleteMissing:
+//line decision.gom:68
+		tmp37 := tmp28
+//line decision.gom:70
+		tmp38 := decisionName(tmp37)
+//line decision.gom:70
+		testutil.AssertEq(t, tmp38 == "skip", strconv.Quote(tmp38), strconv.Quote("skip"), tmp38, "skip")
+//line decision.gom:70
+	default:
+//line decision.gom:68
+		panic(rt.InvalidVariant("Decision", tmp28))
+//line decision.gom:69
 	}
-//line decision.gom:72
+//line decision.gom:66
 }
 
-//line decision.gom:82
+//line decision.gom:74
 func TestDecideDeleteWinsOverTextState(t *testing.T) {
-//line decision.gom:83
-	tmp42 := list.List[bool]{false, true}
-//line decision.gom:83
-	for _, hasText := range tmp42 {
-//line decision.gom:84
-		tmp43 := testCommit(struct{}{})
-//line decision.gom:84
-		tmp44 := option.Option[history.Commit](option.Option_Some[history.Commit]{V0: tmp43})
-//line decision.gom:84
-		input := decideTestInput(true, "demo", hasText, true, tmp44)
-//line decision.gom:85
-		tmp45 := decide(input)
-//line decision.gom:86
-		switch v2 := tmp45.(type) {
-//line decision.gom:86
+//line decision.gom:75
+	tmp39 := list.List[bool]{false, true}
+//line decision.gom:75
+	for _, hasText := range tmp39 {
+//line decision.gom:76
+		tmp40 := testCommit(struct{}{})
+//line decision.gom:76
+		tmp41 := option.Option[history.Commit](option.Option_Some[history.Commit]{V0: tmp40})
+//line decision.gom:76
+		input := decideTestInput(true, "demo", hasText, tmp41)
+//line decision.gom:77
+		tmp42 := decide(input)
+//line decision.gom:78
+		switch v2 := tmp42.(type) {
+//line decision.gom:78
 		case decision_DecideCreate:
-//line decision.gom:85
-			tmp46 := tmp45
-//line decision.gom:87
-			tmp47 := decisionName(tmp46)
-//line decision.gom:87
-			testutil.AssertEq(t, tmp47 == "delete", strconv.Quote(tmp47), strconv.Quote("delete"), tmp47, "delete")
-//line decision.gom:86
+//line decision.gom:77
+			tmp43 := tmp42
+//line decision.gom:79
+			tmp44 := decisionName(tmp43)
+//line decision.gom:79
+			testutil.AssertEq(t, tmp44 == "delete", strconv.Quote(tmp44), strconv.Quote("delete"), tmp44, "delete")
+//line decision.gom:78
 		case decision_DecideUpdate:
-//line decision.gom:85
-			tmp48 := tmp45
-//line decision.gom:87
-			tmp49 := decisionName(tmp48)
-//line decision.gom:87
-			testutil.AssertEq(t, tmp49 == "delete", strconv.Quote(tmp49), strconv.Quote("delete"), tmp49, "delete")
-//line decision.gom:86
+//line decision.gom:77
+			tmp45 := tmp42
+//line decision.gom:79
+			tmp46 := decisionName(tmp45)
+//line decision.gom:79
+			testutil.AssertEq(t, tmp46 == "delete", strconv.Quote(tmp46), strconv.Quote("delete"), tmp46, "delete")
+//line decision.gom:78
 		case decision_DecideSkip:
-//line decision.gom:85
-			tmp50 := tmp45
-//line decision.gom:87
-			tmp51 := decisionName(tmp50)
-//line decision.gom:87
-			testutil.AssertEq(t, tmp51 == "delete", strconv.Quote(tmp51), strconv.Quote("delete"), tmp51, "delete")
-//line decision.gom:86
+//line decision.gom:77
+			tmp47 := tmp42
+//line decision.gom:79
+			tmp48 := decisionName(tmp47)
+//line decision.gom:79
+			testutil.AssertEq(t, tmp48 == "delete", strconv.Quote(tmp48), strconv.Quote("delete"), tmp48, "delete")
+//line decision.gom:78
 		case decision_DecideDelete:
-//line decision.gom:86
+//line decision.gom:78
 			testutil.AssertEq(t, v2.V0.ID == "abc", strconv.Quote(v2.V0.ID), strconv.Quote("abc"), v2.V0.ID, "abc")
-//line decision.gom:86
+//line decision.gom:78
 		case decision_DecideDeleteMissing:
-//line decision.gom:85
-			tmp54 := tmp45
-//line decision.gom:87
-			tmp55 := decisionName(tmp54)
-//line decision.gom:87
-			testutil.AssertEq(t, tmp55 == "delete", strconv.Quote(tmp55), strconv.Quote("delete"), tmp55, "delete")
-//line decision.gom:87
+//line decision.gom:77
+			tmp51 := tmp42
+//line decision.gom:79
+			tmp52 := decisionName(tmp51)
+//line decision.gom:79
+			testutil.AssertEq(t, tmp52 == "delete", strconv.Quote(tmp52), strconv.Quote("delete"), tmp52, "delete")
+//line decision.gom:79
 		default:
-//line decision.gom:85
-			panic(rt.InvalidVariant("Decision", tmp45))
-//line decision.gom:86
+//line decision.gom:77
+			panic(rt.InvalidVariant("Decision", tmp42))
+//line decision.gom:78
 		}
-//line decision.gom:83
+//line decision.gom:75
 	}
-//line decision.gom:82
+//line decision.gom:74
 }
 
-//line decision.gom:92
+//line decision.gom:84
 func TestDecideMissingDeleteIsDistinct(t *testing.T) {
-//line decision.gom:93
-	tmp56 := option.Option[history.Commit](option.Option_None[history.Commit]{})
-//line decision.gom:93
-	input := decideTestInput(true, "demo", true, true, tmp56)
-//line decision.gom:94
-	tmp57 := decide(input)
-//line decision.gom:94
-	tmp58 := decisionName(tmp57)
-//line decision.gom:94
-	testutil.AssertEq(t, tmp58 == "delete-missing", strconv.Quote(tmp58), strconv.Quote("delete-missing"), tmp58, "delete-missing")
-//line decision.gom:92
+//line decision.gom:85
+	tmp53 := option.Option[history.Commit](option.Option_None[history.Commit]{})
+//line decision.gom:85
+	input := decideTestInput(true, "demo", true, tmp53)
+//line decision.gom:86
+	tmp54 := decide(input)
+//line decision.gom:86
+	tmp55 := decisionName(tmp54)
+//line decision.gom:86
+	testutil.AssertEq(t, tmp55 == "delete-missing", strconv.Quote(tmp55), strconv.Quote("delete-missing"), tmp55, "delete-missing")
+//line decision.gom:84
 }
 
-//line decision.gom:97
+//line decision.gom:89
 func TestDeleteFlagWithoutAliasFallsThroughToNormalOperation(t *testing.T) {
-//line decision.gom:98
-	tmp59 := option.Option[history.Commit](option.Option_None[history.Commit]{})
-//line decision.gom:98
-	input := decideTestInput(true, "", false, true, tmp59)
-//line decision.gom:99
-	tmp60 := decide(input)
-//line decision.gom:99
-	tmp61 := decisionName(tmp60)
-//line decision.gom:99
-	testutil.AssertEq(t, tmp61 == "create", strconv.Quote(tmp61), strconv.Quote("create"), tmp61, "create")
-//line decision.gom:97
+//line decision.gom:90
+	tmp56 := option.Option[history.Commit](option.Option_None[history.Commit]{})
+//line decision.gom:90
+	input := decideTestInput(true, "", false, tmp56)
+//line decision.gom:91
+	tmp57 := decide(input)
+//line decision.gom:91
+	tmp58 := decisionName(tmp57)
+//line decision.gom:91
+	testutil.AssertEq(t, tmp58 == "create", strconv.Quote(tmp58), strconv.Quote("create"), tmp58, "create")
+//line decision.gom:89
 }

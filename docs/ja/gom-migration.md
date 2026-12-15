@@ -89,7 +89,7 @@ Gom 側の挙動テスト:
 - `pkg/commithistory/history/save.gom`: 既存履歴を保持した prepend 保存
 - `pkg/commithistory/config.gom`: load/save が親ディレクトリを `0700` で作ること
 - `internal/model.gom`: valid/missing/empty file、README タイトル、secret/public
-- `decision.gom`: create/update/skip/delete/delete-missing、削除優先、text/binary 組み合わせ
+- `decision.gom`: create/update/skip/delete/delete-missing、削除優先、text 有無と履歴の組み合わせ
 
 残っている handwritten Go test はすべて検証専用として先頭コメントで区別している。
 
@@ -157,7 +157,7 @@ type Decision =
   | DecideDeleteMissing
 ```
 
-`run_after_scan` は履歴・text/binary 有無から `DecisionInput` を作り、`execute_decision` が網羅的な `match` で API 呼び出しへ振り分ける。削除優先、履歴なし、text なし、binary 有無、missing delete は I/O なしの Gom test で確認している。
+`run_after_scan` は履歴・text 有無から `DecisionInput` を作り、`execute_decision` が網羅的な `match` で API 呼び出しへ振り分ける。削除優先、履歴なし、text なし、missing delete は I/O なしの Gom test で確認している。binary 有無は判断そのものには影響せず、commit が決まった後の処理条件としてだけ使う。
 
 うまくいった点:
 

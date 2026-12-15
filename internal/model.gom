@@ -28,7 +28,7 @@ fn readme_title (filename: String) (content: String) -> Option String = if strin
   None
 }
 
-fn new_gist_file_result (filename: String) -> Result (Ptr github.CreateGistFile) GoError = match (os.Stat
+fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError = match (os.Stat
   filename) {
   Err stat_err -> Err (errors.Wrap (stat_err, "stat"))
   Ok finfo_opt -> {
@@ -46,10 +46,7 @@ fn new_gist_file_result (filename: String) -> Result (Ptr github.CreateGistFile)
   }
 }
 
-fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError =
-  new_gist_file_result filename
-
-fn new_gist_result (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError = {
+fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError = {
   let title = Ref.new ""
   let files: Go.Map github.GistFilename (Ptr github.CreateGistFile) = Go.Map.make ()
   for filename in filenames {
@@ -71,9 +68,6 @@ fn new_gist_result (filenames: Go.Slice String) (public: Bool) -> Result (Ptr gi
   gist.Description = Ptr.make (Ref.get title)
   Ok gist
 }
-
-fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError =
-  new_gist_result filenames public
 
 @test
 fn test_file_slice1 (filename: String) -> Go.Slice String = Go.Slice.append (Go.nil ()) filename
