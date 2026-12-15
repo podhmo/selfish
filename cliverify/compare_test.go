@@ -1,3 +1,4 @@
+// Verification-only CLI oracle: compares generated candidate behavior with the fixed Go baseline.
 package cliverify
 
 import (
