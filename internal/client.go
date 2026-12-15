@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/google/go-github/v68/github"
+	"github.com/google/go-github/v93/github"
 	"github.com/pkg/errors"
 )
 
@@ -25,7 +25,7 @@ func (c *Client) Create(ctx context.Context, filenames []string, public bool) (*
 	if err != nil {
 		return nil, errors.Wrapf(err, "invalid file name is found. %q", filenames)
 	}
-	g, _, err := c.Github.Gists.Create(ctx, gist)
+	g, _, err := c.Github.Gists.Create(ctx, *gist)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,20 @@ func (c *Client) Update(ctx context.Context, gistID string, filenames []string, 
 	if err != nil {
 		return nil, errors.Wrapf(err, "invalid file name is found. %q", filenames)
 	}
-	g, _, err := c.Github.Gists.Edit(ctx, gistID, gist)
+	update := github.UpdateGistRequest{
+		Description: gist.Description,
+		Files:       make(map[github.GistFilename]*github.UpdateGistFile, len(gist.Files)),
+	}
+	for filename, file := range gist.Files {
+		if file == nil {
+			update.Files[filename] = nil
+			continue
+		}
+		content := file.Content
+		update.Files[filename] = &github.UpdateGistFile{Content: &content}
+	}
+
+	g, _, err := c.Github.Gists.Update(ctx, gistID, update)
 	if err != nil {
 		return nil, err
 	}

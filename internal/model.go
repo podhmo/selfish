@@ -5,21 +5,20 @@ import (
 
 	"log"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 
-	"github.com/google/go-github/v68/github"
+	"github.com/google/go-github/v93/github"
 	"github.com/pkg/errors"
 	"github.com/podhmo/selfish/pkg/commithistory"
 )
 
 type Commit = commithistory.Commit
 
-// NewGist is shorthand of github.Gist object creation
-func NewGist(filenames []string, public bool) (*github.Gist, error) {
+// NewGist is shorthand of github.CreateGistRequest object creation
+func NewGist(filenames []string, public bool) (*github.CreateGistRequest, error) {
 	title := ""
-	files := make(map[github.GistFilename]github.GistFile)
+	files := make(map[github.GistFilename]*github.CreateGistFile)
 
 	for _, filename := range filenames {
 		gistfile, err := NewGistFile(filename)
@@ -29,8 +28,8 @@ func NewGist(filenames []string, public bool) (*github.Gist, error) {
 		}
 
 		// guess title, first heading of markdown. (This code using wasteful memory, but it's ok)
-		if (strings.ToLower(filepath.Base(filename))) == "readme.md" && gistfile.Content != nil {
-			text := strings.TrimLeft(*gistfile.Content, "\n\t  ")
+		if (strings.ToLower(filepath.Base(filename))) == "readme.md" {
+			text := strings.TrimLeft(gistfile.Content, "\n\t  ")
 			for line := range strings.SplitSeq(text, "\n") {
 				if after, ok := strings.CutPrefix(line, "# "); ok {
 					title = strings.TrimSpace(after)
@@ -40,10 +39,10 @@ func NewGist(filenames []string, public bool) (*github.Gist, error) {
 		}
 
 		k := github.GistFilename(filepath.Base(filename))
-		files[k] = *gistfile
+		files[k] = gistfile
 	}
 
-	gist := github.Gist{
+	gist := github.CreateGistRequest{
 		Public:      &public,
 		Files:       files,
 		Description: &title,
@@ -51,15 +50,13 @@ func NewGist(filenames []string, public bool) (*github.Gist, error) {
 	return &gist, nil
 }
 
-// NewGistFile is shorthand of github.GistFile object creation
-func NewGistFile(filename string) (*github.GistFile, error) {
-	basename := path.Base(filename)
+// NewGistFile is shorthand of github.CreateGistFile object creation
+func NewGistFile(filename string) (*github.CreateGistFile, error) {
 	finfo, err := os.Stat(filename)
 	if err != nil {
 		return nil, errors.Wrap(err, "stat")
 	}
-	size := int(finfo.Size())
-	if size == 0 {
+	if finfo.Size() == 0 {
 		return nil, fmt.Errorf("empty file")
 	}
 
@@ -69,10 +66,8 @@ func NewGistFile(filename string) (*github.GistFile, error) {
 	}
 	content := string(byte)
 
-	gistfile := github.GistFile{
-		Size:     &size,
-		Filename: &basename,
-		Content:  &content,
+	gistfile := github.CreateGistFile{
+		Content: content,
 	}
 	return &gistfile, nil
 }
