@@ -23,3 +23,5 @@ type Config = {
   files: Go.Slice String  `flag:"-"`,
   debug: Bool  `flag:"debug"`,
 }
+
+fn print_json (data: Go.Any) -> Unit

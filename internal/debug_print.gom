@@ -1,0 +1,17 @@
+package internal
+
+import go "encoding/json"
+import go "io"
+import go "log"
+import go "os"
+
+fn fprint_json (w: io.Writer) (data: Go.Any) -> Unit = {
+  let encoder = json.NewEncoder w
+  encoder.SetIndent ("", "  ")
+  match encoder.Encode data {
+    Ok _ -> ()
+    Err e -> log.Fatal e
+  }
+}
+
+fn print_json (data: Go.Any) -> Unit = fprint_json os.Stdout data

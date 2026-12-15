@@ -166,7 +166,7 @@ func (app *App) Update(ctx context.Context, latestCommit *Commit, filenames []st
 	}
 
 	if app.Config.Debug {
-		fprintJSON(os.Stderr, g)
+		fprintJson(os.Stderr, g)
 	}
 	return commit, nil
 }
