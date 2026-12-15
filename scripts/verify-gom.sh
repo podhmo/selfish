@@ -12,6 +12,13 @@ if [ -z "$gom_bin" ]; then
   fi
 fi
 
+if [[ "$gom_bin" != /* ]]; then
+  if resolved_gom=$(command -v "$gom_bin" 2>/dev/null); then
+    gom_bin="$resolved_gom"
+  fi
+fi
+gom_bin=$(readlink -f "$gom_bin")
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
