@@ -15,7 +15,7 @@
 
 1. `GOWORK=off go install ./...` と `"$tmp/bin/selfish" --help`
 2. 全対象 (`pkg/commithistory/timeutil`, `pkg/commithistory/history`, `pkg/commithistory`, `internal`, `.`) の `gom fmt --check`, `gom check`, `gom test`
-3. `go mod tidy`, `make test`, `go test ./...`
+3. `go mod tidy`, `make test`, `go test ./...`, `./scripts/compare-cli.sh`
 4. 再生成による tracked/untracked diff がないこと
 5. clean checkout で tracked な生成 Go を削除し、全対象を再生成して同じ成果物が復元されること
 

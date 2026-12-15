@@ -30,6 +30,7 @@ done
 go mod tidy
 make test
 go test ./...
+./scripts/compare-cli.sh
 git diff --exit-code HEAD
 test -z "$(git status --porcelain --untracked-files=all)"
 
