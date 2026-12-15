@@ -32,3 +32,18 @@ make test
 go test ./...
 git diff --exit-code HEAD
 test -z "$(git status --porcelain --untracked-files=all)"
+
+clone_dir="$tmp/clean-checkout"
+git clone --quiet . "$clone_dir"
+(
+  cd "$clone_dir"
+  git checkout --quiet HEAD
+  git ls-files '*.gom' | while read -r f; do
+    rm -f "${f%.gom}.go" "${f%.gom}__internal_test.go"
+  done
+  for pkg in "${packages[@]}"; do
+    "$gom_bin" test "$pkg" >/dev/null
+  done
+  git diff --exit-code HEAD
+  test -z "$(git status --porcelain --untracked-files=all)"
+)
