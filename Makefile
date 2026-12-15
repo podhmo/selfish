@@ -16,4 +16,7 @@ dry-run:
 compare:
 	./scripts/compare-cli.sh
 
-.PHONY: dry-run default build test compare
+verify-gom:
+	./scripts/verify-gom.sh
+
+.PHONY: dry-run default build test compare verify-gom
