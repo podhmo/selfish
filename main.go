@@ -303,219 +303,215 @@ func runAfterScan(app *internal.App, ctx context.Context, config internal.Config
 	tmp36 := rt.SliceLen[string](scan.TextFiles)
 //line main.gom:70
 	tmp37 := tmp36 > 0
-//line main.gom:71
-	tmp38 := rt.SliceLen[string](scan.BinaryFiles)
-//line main.gom:71
-	tmp39 := tmp38 > 0
 //line main.gom:67
-	tmp40 := decisionInput{IsDelete: config.IsDelete, Alias: config.Alias, HasText: tmp37, HasBinary: tmp39, LatestCommit: latestCommit}
+	tmp38 := decisionInput{IsDelete: config.IsDelete, Alias: config.Alias, HasText: tmp37, LatestCommit: latestCommit}
 //line main.gom:67
-	decision1 := decide(tmp40)
-//line main.gom:74
-	tmp41 := executeDecision(app, ctx, config, scan, decision1)
-//line main.gom:74
+	decision1 := decide(tmp38)
+//line main.gom:73
+	tmp39 := executeDecision(app, ctx, config, scan, decision1)
+//line main.gom:73
 	var commitOpt option.Option[history.Commit]
-//line main.gom:74
-	switch tmp41.Tag() {
-//line main.gom:74
+//line main.gom:73
+	switch tmp39.Tag() {
+//line main.gom:73
 	case result.ResultTagOk:
-//line main.gom:74
-		commitOpt = tmp41.Value
-//line main.gom:74
+//line main.gom:73
+		commitOpt = tmp39.Value
+//line main.gom:73
 	case result.ResultTagErr:
-//line main.gom:74
-		return result.Err[struct{}, error](tmp41.Error)
-//line main.gom:74
+//line main.gom:73
+		return result.Err[struct{}, error](tmp39.Error)
+//line main.gom:73
 	default:
-//line main.gom:74
-		panic(rt.InvalidVariant("result.Result", tmp41))
-//line main.gom:74
+//line main.gom:73
+		panic(rt.InvalidVariant("result.Result", tmp39))
+//line main.gom:73
 	}
-//line main.gom:76
+//line main.gom:75
 	switch v5 := commitOpt.(type) {
-//line main.gom:76
+//line main.gom:75
 	case option.Option_Some[history.Commit]:
+//line main.gom:76
+		tmp42 := rt.SliceLen[string](scan.BinaryFiles)
+//line main.gom:76
+		tmp43 := tmp42 > 0
+//line main.gom:76
+		if tmp43 {
 //line main.gom:77
-		tmp44 := rt.SliceLen[string](scan.BinaryFiles)
-//line main.gom:77
-		tmp45 := tmp44 > 0
-//line main.gom:77
-		if tmp45 {
-//line main.gom:78
 			if config.Debug {
+//line main.gom:78
+				tmp44 := io.Writer(os.Stderr)
+//line main.gom:78
+				tmp45 := any("----------------------------------------")
+//line main.gom:78
+				v6, err4 := fmt.Fprintln(tmp44, tmp45)
+//line main.gom:78
+				_ = result.FromGo(int64(v6), err4)
 //line main.gom:79
 				tmp46 := io.Writer(os.Stderr)
 //line main.gom:79
-				tmp47 := any("----------------------------------------")
+				tmp47 := any("binary files are detected")
 //line main.gom:79
-				v6, err4 := fmt.Fprintln(tmp46, tmp47)
+				v7, err5 := fmt.Fprintln(tmp46, tmp47, scan.BinaryFiles)
 //line main.gom:79
-				_ = result.FromGo(int64(v6), err4)
+				_ = result.FromGo(int64(v7), err5)
 //line main.gom:80
 				tmp48 := io.Writer(os.Stderr)
 //line main.gom:80
-				tmp49 := any("binary files are detected")
+				tmp49 := any("----------------------------------------")
 //line main.gom:80
-				v7, err5 := fmt.Fprintln(tmp48, tmp49, scan.BinaryFiles)
+				v8, err6 := fmt.Fprintln(tmp48, tmp49)
 //line main.gom:80
-				_ = result.FromGo(int64(v7), err5)
-//line main.gom:81
-				tmp50 := io.Writer(os.Stderr)
-//line main.gom:81
-				tmp51 := any("----------------------------------------")
-//line main.gom:81
-				v8, err6 := fmt.Fprintln(tmp50, tmp51)
-//line main.gom:81
 				_ = result.FromGo(int64(v8), err6)
-//line main.gom:81
+//line main.gom:80
 				_ = struct{}{}
-//line main.gom:78
-			}
-//line main.gom:83
-			tmp52 := handleBinaries(app, v5.V0.ID, scan.BinaryFiles)
-//line main.gom:84
-			switch tmp52.Tag() {
-//line main.gom:84
-			case result.ResultTagOk:
-//line main.gom:85
-				_ = struct{}{}
-//line main.gom:84
-			case result.ResultTagErr:
-//line main.gom:84
-				tmp54 := tmp52.Error
-//line main.gom:84
-				tmp55 := tmp54
-//line main.gom:84
-				log.Printf("WARN: handling binaries is failed. %+v\nignored.", tmp55)
-//line main.gom:84
-				_ = struct{}{}
-//line main.gom:84
-				_ = struct{}{}
-//line main.gom:84
-			default:
-//line main.gom:83
-				panic(rt.InvalidVariant("Result", tmp52))
-//line main.gom:84
-			}
 //line main.gom:77
+			}
+//line main.gom:82
+			tmp50 := handleBinaries(app, v5.V0.ID, scan.BinaryFiles)
+//line main.gom:83
+			switch tmp50.Tag() {
+//line main.gom:83
+			case result.ResultTagOk:
+//line main.gom:84
+				_ = struct{}{}
+//line main.gom:83
+			case result.ResultTagErr:
+//line main.gom:83
+				tmp52 := tmp50.Error
+//line main.gom:83
+				tmp53 := tmp52
+//line main.gom:83
+				log.Printf("WARN: handling binaries is failed. %+v\nignored.", tmp53)
+//line main.gom:83
+				_ = struct{}{}
+//line main.gom:83
+				_ = struct{}{}
+//line main.gom:83
+			default:
+//line main.gom:82
+				panic(rt.InvalidVariant("Result", tmp50))
+//line main.gom:83
+			}
+//line main.gom:76
 		}
-//line main.gom:76
-	case option.Option_None[history.Commit]:
-//line main.gom:76
-		_ = struct{}{}
-//line main.gom:76
-	default:
 //line main.gom:75
+	case option.Option_None[history.Commit]:
+//line main.gom:75
+		_ = struct{}{}
+//line main.gom:75
+	default:
+//line main.gom:74
 		panic(rt.InvalidVariant("Option", commitOpt))
-//line main.gom:76
+//line main.gom:75
 	}
-//line main.gom:89
+//line main.gom:88
 	return result.Ok[struct{}, error](struct{}{})
 //line main.gom:65
 }
 
-//line main.gom:92
+//line main.gom:91
 func runConfig(config *internal.Config) result.Result[struct{}, error] {
-//line main.gom:93
-	ctx := context.Background()
-//line main.gom:94
-	tmp56 := internal.NewApp(config)
-//line main.gom:95
-	switch tmp56.Tag() {
-//line main.gom:95
-	case result.ResultTagOk:
-//line main.gom:95
-		tmp57 := tmp56.Value
-//line main.gom:95
-		tmp58 := tmp57
-//line main.gom:101
-		configValue := internal.AppConfig(tmp58)
-//line main.gom:102
-		tmp59 := loadLatestCommit(tmp58, configValue)
-//line main.gom:102
-		var latestCommit option.Option[history.Commit]
-//line main.gom:102
-		switch tmp59.Tag() {
-//line main.gom:102
-		case result.ResultTagOk:
-//line main.gom:102
-			latestCommit = tmp59.Value
-//line main.gom:102
-		case result.ResultTagErr:
-//line main.gom:102
-			return result.Err[struct{}, error](tmp59.Error)
-//line main.gom:102
-		default:
-//line main.gom:102
-			panic(rt.InvalidVariant("result.Result", tmp59))
-//line main.gom:102
-		}
-//line main.gom:103
-		scan := scanFiles(configValue.Files)
-//line main.gom:104
-		debugScanResult(configValue, scan)
-//line main.gom:105
-		return runAfterScan(tmp58, ctx, configValue, latestCommit, scan)
-//line main.gom:95
-	case result.ResultTagErr:
-//line main.gom:95
-		tmp60 := tmp56.Error
-//line main.gom:95
-		tmp61 := tmp60
-//line main.gom:95
-		tmp62 := ((tmp61 == nil) == (internal.ErrAccessTokenNotfound == nil)) && ((tmp61 == nil) || tmp61.Error() == internal.ErrAccessTokenNotfound.Error())
-//line main.gom:95
-		if tmp62 {
-//line main.gom:96
-			printAccessTokenGuidance(struct{}{})
-//line main.gom:97
-			tmp63 := int(1)
-//line main.gom:97
-			os.Exit(tmp63)
-//line main.gom:98
-			return result.Ok[struct{}, error](struct{}{})
-//line main.gom:95
-		} else {
-//line main.gom:99
-			return result.Err[struct{}, error](tmp61)
-//line main.gom:95
-		}
-//line main.gom:95
-	default:
-//line main.gom:94
-		panic(rt.InvalidVariant("Result", tmp56))
-//line main.gom:95
-	}
 //line main.gom:92
+	ctx := context.Background()
+//line main.gom:93
+	tmp54 := internal.NewApp(config)
+//line main.gom:94
+	switch tmp54.Tag() {
+//line main.gom:94
+	case result.ResultTagOk:
+//line main.gom:94
+		tmp55 := tmp54.Value
+//line main.gom:94
+		tmp56 := tmp55
+//line main.gom:100
+		configValue := internal.AppConfig(tmp56)
+//line main.gom:101
+		tmp57 := loadLatestCommit(tmp56, configValue)
+//line main.gom:101
+		var latestCommit option.Option[history.Commit]
+//line main.gom:101
+		switch tmp57.Tag() {
+//line main.gom:101
+		case result.ResultTagOk:
+//line main.gom:101
+			latestCommit = tmp57.Value
+//line main.gom:101
+		case result.ResultTagErr:
+//line main.gom:101
+			return result.Err[struct{}, error](tmp57.Error)
+//line main.gom:101
+		default:
+//line main.gom:101
+			panic(rt.InvalidVariant("result.Result", tmp57))
+//line main.gom:101
+		}
+//line main.gom:102
+		scan := scanFiles(configValue.Files)
+//line main.gom:103
+		debugScanResult(configValue, scan)
+//line main.gom:104
+		return runAfterScan(tmp56, ctx, configValue, latestCommit, scan)
+//line main.gom:94
+	case result.ResultTagErr:
+//line main.gom:94
+		tmp58 := tmp54.Error
+//line main.gom:94
+		tmp59 := tmp58
+//line main.gom:94
+		tmp60 := ((tmp59 == nil) == (internal.ErrAccessTokenNotfound == nil)) && ((tmp59 == nil) || tmp59.Error() == internal.ErrAccessTokenNotfound.Error())
+//line main.gom:94
+		if tmp60 {
+//line main.gom:95
+			printAccessTokenGuidance(struct{}{})
+//line main.gom:96
+			tmp61 := int(1)
+//line main.gom:96
+			os.Exit(tmp61)
+//line main.gom:97
+			return result.Ok[struct{}, error](struct{}{})
+//line main.gom:94
+		} else {
+//line main.gom:98
+			return result.Err[struct{}, error](tmp59)
+//line main.gom:94
+		}
+//line main.gom:94
+	default:
+//line main.gom:93
+		panic(rt.InvalidVariant("Result", tmp54))
+//line main.gom:94
+	}
+//line main.gom:91
 }
 
-//line main.gom:110
+//line main.gom:109
 func main() {
-//line main.gom:111
-	config := parseConfigOrExit(struct{}{})
-//line main.gom:112
-	tmp64 := runConfig(config)
-//line main.gom:113
-	switch tmp64.Tag() {
-//line main.gom:113
-	case result.ResultTagOk:
-//line main.gom:113
-		_ = struct{}{}
-//line main.gom:113
-	case result.ResultTagErr:
-//line main.gom:113
-		tmp66 := tmp64.Error
-//line main.gom:113
-		tmp67 := tmp66
-//line main.gom:114
-		log.Fatalf("!!%+v", tmp67)
-//line main.gom:114
-		_ = struct{}{}
-//line main.gom:114
-	default:
-//line main.gom:112
-		panic(rt.InvalidVariant("Result", tmp64))
-//line main.gom:113
-	}
 //line main.gom:110
+	config := parseConfigOrExit(struct{}{})
+//line main.gom:111
+	tmp62 := runConfig(config)
+//line main.gom:112
+	switch tmp62.Tag() {
+//line main.gom:112
+	case result.ResultTagOk:
+//line main.gom:112
+		_ = struct{}{}
+//line main.gom:112
+	case result.ResultTagErr:
+//line main.gom:112
+		tmp64 := tmp62.Error
+//line main.gom:112
+		tmp65 := tmp64
+//line main.gom:113
+		log.Fatalf("!!%+v", tmp65)
+//line main.gom:113
+		_ = struct{}{}
+//line main.gom:113
+	default:
+//line main.gom:111
+		panic(rt.InvalidVariant("Result", tmp62))
+//line main.gom:112
+	}
+//line main.gom:109
 }
