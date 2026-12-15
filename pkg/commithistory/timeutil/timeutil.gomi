@@ -1,0 +1,5 @@
+package timeutil
+
+import go "time"
+
+fn must_parse (s: String) -> time.Time

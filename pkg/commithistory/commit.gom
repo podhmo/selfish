@@ -1,0 +1,5 @@
+package commithistory
+
+import "github.com/podhmo/selfish/pkg/commithistory/history"
+
+type alias Commit = history.Commit

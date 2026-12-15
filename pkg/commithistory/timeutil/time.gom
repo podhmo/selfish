@@ -1,0 +1,13 @@
+package timeutil
+
+import go "time"
+
+fn must_parse (s: String) -> time.Time = match time.Parse (time.RFC3339, s) {
+  Ok t -> t
+  Err e -> Result.get (Err e)
+}
+
+test "must parse RFC3339" {
+  let got = must_parse "2018-03-10T16:23:57+09:00"
+  assert_eq (got.Format time.RFC3339) "2018-03-10T16:23:57+09:00"
+}

@@ -35,11 +35,10 @@ func NewApp(c *Config) (*App, error) {
 	// 	fprintJSON(os.Stderr, c)
 	// }
 
-	var chOptions []func(*commithistory.API)
+	ch := commithistory.New("selfish")
 	if c.ClientType == ClientTypeFake {
-		chOptions = append(chOptions, commithistory.WithDryrun())
+		commithistory.WithDryrun(struct{}{})(ch)
 	}
-	ch := commithistory.New("selfish", chOptions...)
 	{
 		if err := ch.Load("config.json", &c.Profile); err != nil {
 			return nil, errors.Wrap(err, "load config")

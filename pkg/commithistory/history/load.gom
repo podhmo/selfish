@@ -1,0 +1,49 @@
+package history
+
+import go "encoding/csv"
+import go stderrors "errors"
+import go pkgerrors "github.com/pkg/errors"
+import go "io"
+import go "log"
+import go "os"
+
+extern go "github.com/pkg/errors" {
+  fn Wrap (err: GoError) (message: String) -> GoError
+}
+
+fn open_history_file (filename: String) -> Result (Ptr os.File) GoError = {
+  ignore log.Printf ("load. %q\n", filename)
+  match os.Open filename {
+    Ok fp -> Ok fp
+    Err open_err -> match os.Stat filename {
+      Ok _ -> Err (pkgerrors.Wrap open_err "open")
+      Err _ -> Err io.EOF
+    }
+  }
+}
+
+fn find_in (reader: Ptr csv.Reader) (ob: Ptr Commit) (alias: String) -> Result Unit GoError = match reader.Read () {
+  Ok record -> if match_commit ob record alias { parse_commit ob record } else {
+    find_in reader ob alias
+  }
+  Err err -> if stderrors.Is (err, io.EOF) { Err io.EOF } else {
+    Err (pkgerrors.Wrap err "csv readline")
+  }
+}
+
+fn load_file_result (filename: String) (ob: Ptr Commit) (alias: String) -> Result Unit GoError =
+  Scope.run_result
+  <| fn s -> {
+    let fp = try open_history_file filename
+    Scope.defer s (fn () -> ignore fp.Close ())
+    let reader = csv.NewReader fp
+    find_in reader ob alias
+  }
+
+fn load_file (filename: String) (ob: Ptr Commit) (alias: String) -> GoError = match (load_file_result
+  filename
+  ob
+  alias) {
+  Ok _ -> Go.nil ()
+  Err e -> e
+}

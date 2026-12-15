@@ -1,0 +1,30 @@
+package commithistory
+
+import "github.com/podhmo/selfish/pkg/commithistory/history"
+
+type alias Commit = history.Commit
+
+type Config = {
+  name: String,
+  profile: String,
+  dryrun: Bool,
+  join_path: Go.Func3 String String String String,
+  default_: Go.Func1 String GoError,
+  dir: Go.Func1 String String GoError,
+}
+
+type alias API = Config
+
+fn default_join_path (profile: String) (dirpath: String) (filename: String) -> String
+
+fn default_write_file (path: String) -> GoError
+
+fn default_config_dir (name: String) -> Result String GoError
+
+fn default_config () -> Ptr Config
+
+fn new (name: String) -> Ptr API
+
+fn with_profile (profile: String) -> Go.Func1 (Ptr API)
+
+fn with_dryrun () -> Go.Func1 (Ptr API)

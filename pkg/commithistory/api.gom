@@ -1,0 +1,54 @@
+package commithistory
+
+import "github.com/podhmo/selfish/pkg/commithistory/history"
+import go "log"
+
+type alias API = Config
+
+fn result_of_error (err: GoError) -> Result Unit GoError = if err == Go.nil () { Ok () } else {
+  Err err
+}
+
+fn config_of (api: Ptr API) -> Ptr Config = api
+
+fn new (name: String) -> Ptr API = {
+  let config = default_config ()
+  let cur = Ptr.get config
+  Ptr.set config { cur with name = name }
+  config
+}
+
+fn with_profile (profile: String) -> Go.Func1 (Ptr API) =
+  Go.func1 (fn api -> {
+    let config = config_of api
+    let cur = Ptr.get config
+    Ptr.set config { cur with profile = profile }
+  })
+
+fn with_dryrun () -> Go.Func1 (Ptr API) =
+  Go.func1 (fn api -> {
+    let config = config_of api
+    let cur = Ptr.get config
+    Ptr.set config { cur with dryrun = true }
+  })
+
+@method(LoadCommit)
+fn (api: Ptr Config) load_commit (filename: String) (alias: String) (ob: Ptr Commit) -> Result Unit GoError = {
+  let config = config_of api
+  let dirpath = try call_dir config
+  let path = call_join_path config dirpath filename
+  result_of_error (history.load_file path ob alias)
+}
+
+@method(SaveCommit)
+fn (api: Ptr Config) save_commit (filename: String) (ob: Ptr Commit) -> Result Unit GoError = {
+  let config = config_of api
+  let dirpath = try call_dir config
+  let path = call_join_path config dirpath filename
+  if (Ptr.get config).dryrun { ignore log.Printf ("save file: %q", path); Ok () } else {
+    result_of_error (history.save_file path ob)
+  }
+}
+
+@method(IsNotFound)
+fn (_: Ptr Config) is_not_found (err: GoError) -> Bool = history.is_not_found err
