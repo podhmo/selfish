@@ -120,6 +120,22 @@ func TestCompareCLI(t *testing.T) {
 			GitScript: "#!/bin/sh\nprintf 'cwd=%s args=%s\n' \"$PWD\" \"$*\" >> \"$GIT_LOG\"\ncase \"$*\" in reset*) exit 1;; esac\nexit 0\n",
 		},
 		{
+			Name: "binary git add failure warns and continues",
+			Args: []string{"--client", "fake", "--silent"},
+			Files: []fileSpec{
+				{Name: "image.bin", Content: []byte{0x89, 0x50, 0x4e, 0x47, 0x00, 0x01}, Arg: true},
+			},
+			GitScript: "#!/bin/sh\nprintf 'cwd=%s args=%s\n' \"$PWD\" \"$*\" >> \"$GIT_LOG\"\ncase \"$*\" in add*) exit 1;; esac\nexit 0\n",
+		},
+		{
+			Name: "binary git commit failure warns and continues",
+			Args: []string{"--client", "fake", "--silent"},
+			Files: []fileSpec{
+				{Name: "image.bin", Content: []byte{0x89, 0x50, 0x4e, 0x47, 0x00, 0x01}, Arg: true},
+			},
+			GitScript: "#!/bin/sh\nprintf 'cwd=%s args=%s\n' \"$PWD\" \"$*\" >> \"$GIT_LOG\"\ncase \"$*\" in commit*) exit 1;; esac\nexit 0\n",
+		},
+		{
 			Name: "binary git push failure warns and continues",
 			Args: []string{"--client", "fake", "--silent"},
 			Files: []fileSpec{
