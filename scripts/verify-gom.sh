@@ -17,7 +17,9 @@ if [[ "$gom_bin" != /* ]]; then
     gom_bin="$resolved_gom"
   fi
 fi
-gom_bin=$(readlink -f "$gom_bin")
+if [[ "$gom_bin" != /* ]]; then
+  gom_bin="$(cd "$(dirname "$gom_bin")" && pwd)/$(basename "$gom_bin")"
+fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
