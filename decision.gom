@@ -1,0 +1,100 @@
+package main
+
+import "github.com/podhmo/selfish/internal"
+
+type DecisionInput = {
+  is_delete: Bool,
+  alias: String,
+  has_text: Bool,
+  has_binary: Bool,
+  latest_commit: Option internal.Commit,
+}
+
+type Decision =
+  | DecideCreate
+  | DecideUpdate internal.Commit
+  | DecideSkip internal.Commit
+  | DecideDelete internal.Commit
+  | DecideDeleteMissing
+
+fn decide (input: DecisionInput) -> Decision = if input.is_delete && input.alias != "" {
+  match input.latest_commit {
+    Some commit -> DecideDelete commit
+    None -> DecideDeleteMissing
+  }
+} else {
+  match input.latest_commit {
+    None -> DecideCreate
+    Some commit -> if input.has_text { DecideUpdate commit } else { DecideSkip commit }
+  }
+}
+
+fn decision_name (decision: Decision) -> String = match decision {
+  DecideCreate -> "create"
+  DecideUpdate _ -> "update"
+  DecideSkip _ -> "skip"
+  DecideDelete _ -> "delete"
+  DecideDeleteMissing -> "delete-missing"
+}
+
+fn test_commit () -> internal.Commit = {
+  let c: Ptr internal.Commit = Ptr.new ()
+  let cur = Ptr.get c
+  Ptr.set c { cur with i_d = "abc", alias = "demo", action = "create" }
+  Ptr.get c
+}
+
+fn decide_test_input (is_delete: Bool) (alias: String) (has_text: Bool) (has_binary: Bool) (latest: Option internal.Commit) -> DecisionInput = {
+  is_delete = is_delete,
+  alias = alias,
+  has_text = has_text,
+  has_binary = has_binary,
+  latest_commit = latest,
+}
+
+test "decide create without history even when input is empty" {
+  for has_binary in [false, true] {
+    let input = decide_test_input false "" false has_binary None
+    assert_eq (decision_name (decide input)) "create"
+  }
+}
+
+test "decide update with history and text" {
+  for has_binary in [false, true] {
+    let input = decide_test_input false "demo" true has_binary (Some (test_commit ()))
+    match decide input {
+      DecideUpdate commit -> assert_eq commit.i_d "abc"
+      other -> assert_eq (decision_name other) "update"
+    }
+  }
+}
+
+test "decide skip with history and no text" {
+  for has_binary in [false, true] {
+    let input = decide_test_input false "demo" false has_binary (Some (test_commit ()))
+    match decide input {
+      DecideSkip commit -> assert_eq commit.alias "demo"
+      other -> assert_eq (decision_name other) "skip"
+    }
+  }
+}
+
+test "decide delete wins over text state" {
+  for has_text in [false, true] {
+    let input = decide_test_input true "demo" has_text true (Some (test_commit ()))
+    match decide input {
+      DecideDelete commit -> assert_eq commit.i_d "abc"
+      other -> assert_eq (decision_name other) "delete"
+    }
+  }
+}
+
+test "decide missing delete is distinct" {
+  let input = decide_test_input true "demo" true true None
+  assert_eq (decision_name (decide input)) "delete-missing"
+}
+
+test "delete flag without alias falls through to normal operation" {
+  let input = decide_test_input true "" false true None
+  assert_eq (decision_name (decide input)) "create"
+}

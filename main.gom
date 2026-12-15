@@ -55,29 +55,45 @@ fn debug_scan_result (config: internal.Config) (scan: ScanResult) -> Unit = if c
   ignore encoder.Encode scan
 }
 
-fn run_after_scan (app: Ptr internal.App) (ctx: context.Context) (config: internal.Config) (latest_commit: Ptr internal.Commit) (scan: ScanResult) -> Result Unit GoError = if config.is_delete
-&& config.alias != "" { internal.delete_commit app ctx latest_commit } else {
-  let commit_result = if Ptr.to_option latest_commit == None {
-    internal.create_commit app ctx latest_commit scan.text_files
-  } else {
-    if Go.Slice.length scan.text_files == 0 {
-      ignore log.Println "empty, skipped"
-      Ok latest_commit
-    } else { internal.update_commit app ctx latest_commit scan.text_files }
-  }
-  let commit = try commit_result
-  if Go.Slice.length scan.binary_files > 0 {
-    match Ptr.to_option commit {
-      None -> ()
-      Some commit_value -> {
-        if config.debug {
-          ignore fmt.Fprintln (os.Stderr, "----------------------------------------")
-          ignore fmt.Fprintln (os.Stderr, "binary files are detected", scan.binary_files)
-          ignore fmt.Fprintln (os.Stderr, "----------------------------------------")
-        }
-        match handle_binaries app commit_value.i_d scan.binary_files {
-          Err err -> ignore log.Printf ("WARN: handling binaries is failed. %+v\nignored.", err)
-          Ok _ -> ()
+fn execute_decision (app: Ptr internal.App) (ctx: context.Context) (latest_commit: Ptr internal.Commit) (scan: ScanResult) (decision: Decision) -> Result (Option (Ptr internal.Commit)) GoError = match decision {
+  DecideCreate ->
+    (Result.map
+      (fn commit -> Some commit)
+      (internal.create_commit app ctx latest_commit scan.text_files))
+  DecideUpdate commit -> (Result.map
+    (fn updated -> Some updated)
+    (internal.update_commit app ctx (Ptr.make commit) scan.text_files))
+  DecideSkip commit -> { ignore log.Println "empty, skipped"; Ok (Some (Ptr.make commit)) }
+  DecideDelete commit ->
+    Result.map (fn _ -> None) (internal.delete_commit app ctx (Ptr.make commit))
+  DecideDeleteMissing -> Result.map (fn _ -> None) (internal.delete_commit app ctx latest_commit)
+}
+
+fn run_after_scan (app: Ptr internal.App) (ctx: context.Context) (config: internal.Config) (latest_commit: Ptr internal.Commit) (scan: ScanResult) -> Result Unit GoError = {
+  let decision =
+    decide {
+      is_delete = config.is_delete,
+      alias = config.alias,
+      has_text = Go.Slice.length scan.text_files > 0,
+      has_binary = Go.Slice.length scan.binary_files > 0,
+      latest_commit = Ptr.to_option latest_commit,
+    }
+  let commit_opt = try execute_decision app ctx latest_commit scan decision
+  match commit_opt {
+    None -> ()
+    Some commit -> if Go.Slice.length scan.binary_files > 0 {
+      match Ptr.to_option commit {
+        None -> ()
+        Some commit_value -> {
+          if config.debug {
+            ignore fmt.Fprintln (os.Stderr, "----------------------------------------")
+            ignore fmt.Fprintln (os.Stderr, "binary files are detected", scan.binary_files)
+            ignore fmt.Fprintln (os.Stderr, "----------------------------------------")
+          }
+          match handle_binaries app commit_value.i_d scan.binary_files {
+            Err err -> ignore log.Printf ("WARN: handling binaries is failed. %+v\nignored.", err)
+            Ok _ -> ()
+          }
         }
       }
     }
