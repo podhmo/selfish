@@ -4,6 +4,7 @@ import go pkgerrors "github.com/pkg/errors"
 import go "io"
 import go "log"
 import go "os"
+import go "time"
 
 extern go "github.com/pkg/errors" {
   fn Wrap (err: GoError) (message: String) -> GoError
@@ -40,4 +41,22 @@ fn save_file_result (filename: String) (ob: Ptr Commit) -> Result Unit GoError =
 fn save_file (filename: String) (ob: Ptr Commit) -> GoError = match save_file_result filename ob {
   Ok _ -> Go.nil ()
   Err e -> e
+}
+
+test "save prepends commit and preserves existing rows" {
+  let row = "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create"
+  let filename = try write_temp_history "${row}\n"
+  let created_at = Result.get (time.Parse (time.RFC3339, "2018-03-10T16:23:57+09:00"))
+  let c =
+    Ptr.make {
+      i_d = "435048d99f77300e5c33dd7ab46dbca2",
+      alias = "head",
+      created_at = created_at,
+      action = "create",
+    }
+  try save_file_result filename c
+  let bytes = try os.ReadFile filename
+  assert_eq (Go.conv bytes : String) "${row}\n${row}\n"
+  ignore os.Remove filename
+  Ok ()
 }

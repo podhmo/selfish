@@ -74,3 +74,64 @@ fn new_gist_result (filenames: Go.Slice String) (public: Bool) -> Result (Ptr gi
 
 fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError =
   new_gist_result filenames public
+
+@test
+fn test_file_slice1 (filename: String) -> Go.Slice String = Go.Slice.append (Go.nil ()) filename
+
+@test
+fn test_file_slice2 (x: String) (y: String) -> Go.Slice String =
+  Go.Slice.append (test_file_slice1 x) y
+
+@test
+fn write_test_readme (basename: String) -> Result String GoError = {
+  let dir = try os.MkdirTemp ("", "readme")
+  let filename = filepath.Join (dir, basename)
+  let content = Go.conv "# Readme\n\nThis is readme" : Go.Slice Byte
+  try os.WriteFile (filename, content, 0o644)
+  Ok filename
+}
+
+test "new gist single valid file" {
+  let gist = try new_gist (test_file_slice1 "testdata/file1.txt") true
+  assert_eq (Ptr.get gist.Public) true
+  Ok ()
+}
+
+test "new gist multiple valid files" {
+  let gist = try new_gist (test_file_slice2 "testdata/file1.txt" "testdata/file2.txt") true
+  assert_eq (Ptr.get gist.Public) true
+  assert_eq (Go.Map.length gist.Files) 2
+  Ok ()
+}
+
+test "new gist ignores missing file" {
+  let gist = try new_gist (test_file_slice1 "testdata/nonexistent.txt") true
+  assert_eq (Go.Map.length gist.Files) 0
+  Ok ()
+}
+
+test "new gist ignores empty file" {
+  let gist = try new_gist (test_file_slice1 "testdata/empty.txt") true
+  assert_eq (Go.Map.length gist.Files) 0
+  Ok ()
+}
+
+test "new gist readme title" {
+  let filename = try write_test_readme "readme.md"
+  let gist = try new_gist (test_file_slice1 filename) true
+  assert_eq (Ptr.get gist.Description) "Readme"
+  Ok ()
+}
+
+test "new gist readme title case insensitive" {
+  let filename = try write_test_readme "README.md"
+  let gist = try new_gist (test_file_slice1 filename) true
+  assert_eq (Ptr.get gist.Description) "Readme"
+  Ok ()
+}
+
+test "new gist secret" {
+  let gist = try new_gist (test_file_slice1 "testdata/file1.txt") false
+  assert_eq (Ptr.get gist.Public) false
+  Ok ()
+}
