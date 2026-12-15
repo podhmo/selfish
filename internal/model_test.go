@@ -1,8 +1,8 @@
 package internal_test
 
 import (
-	"slices"
-	"strings"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/podhmo/selfish/internal"
@@ -10,9 +10,10 @@ import (
 
 func TestNewGist(t *testing.T) {
 	tests := []struct {
-		name      string
-		filenames []string
-		public    bool
+		name           string
+		filenames      []string
+		readmeBasename string
+		public         bool
 	}{
 		{
 			name:      "single valid file",
@@ -35,14 +36,14 @@ func TestNewGist(t *testing.T) {
 			public:    true,
 		},
 		{
-			name:      "readme with title",
-			filenames: []string{"testdata/readme.md"},
-			public:    true,
+			name:           "readme with title",
+			readmeBasename: "readme.md",
+			public:         true,
 		},
 		{
-			name:      "readme with title, case insensitive",
-			filenames: []string{"testdata/README.md"},
-			public:    true,
+			name:           "readme with title, case insensitive",
+			readmeBasename: "README.md",
+			public:         true,
 		},
 		{
 			name:      "secret gist",
@@ -53,7 +54,17 @@ func TestNewGist(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			gist, err := internal.NewGist(tt.filenames, tt.public)
+			filenames := tt.filenames
+			if tt.readmeBasename != "" {
+				dir := t.TempDir()
+				filename := filepath.Join(dir, tt.readmeBasename)
+				if err := os.WriteFile(filename, []byte("# Readme\n\nThis is readme"), 0644); err != nil {
+					t.Fatal(err)
+				}
+				filenames = []string{filename}
+			}
+
+			gist, err := internal.NewGist(filenames, tt.public)
 			if err != nil {
 				t.Errorf("NewGist() unexpected error = %v", err)
 				return
@@ -68,7 +79,7 @@ func TestNewGist(t *testing.T) {
 				return
 			}
 
-			if slices.ContainsFunc(tt.filenames, func(s string) bool { return strings.ToLower(s) == "testdata/readme.md" }) {
+			if tt.readmeBasename != "" {
 				if gist.Description == nil {
 					t.Errorf("NewGist() description is nil")
 					return
