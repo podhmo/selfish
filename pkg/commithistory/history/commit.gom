@@ -13,8 +13,12 @@ extern go "github.com/pkg/errors" {
 type Commit = { i_d: String, alias: String, created_at: time.Time, action: String }
 
 @method(Match)
-fn (c: Ptr Commit) match_commit (record: List String) (alias: String) -> Bool =
-  Option.get (List.get 1 record) == alias
+fn (c: Ptr Commit) match_commit (record: List String) (alias: String) -> Bool = match (List.get
+  1
+  record) {
+  Some record_alias -> record_alias == alias
+  None -> false
+}
 
 @method(Parse)
 fn (c: Ptr Commit) parse_commit (xs: List String) -> Result Unit GoError = if List.length xs < 4 {
@@ -81,4 +85,10 @@ test "parse commit csv record" {
     }
     Err e -> assert_eq (e.Error ()) "no error"
   }
+}
+
+test "match short csv record is false" {
+  let c: Ptr Commit = Ptr.new ()
+  assert_eq (match_commit c [] "head") false
+  assert_eq (match_commit c ["malformed"] "head") false
 }

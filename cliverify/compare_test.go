@@ -218,6 +218,28 @@ func TestCompareCLI(t *testing.T) {
 	}
 }
 
+func TestCandidateMalformedShortCSVRow(t *testing.T) {
+	candidate := os.Getenv("SELFISH_COMPARE_CANDIDATE")
+	if candidate == "" {
+		t.Skip("set SELFISH_COMPARE_CANDIDATE")
+	}
+
+	got := runCase(t, candidate, cliCase{
+		Name:    "malformed short csv row is an error",
+		Args:    []string{"--client", "fake", "--silent", "--alias", "demo"},
+		History: "malformed\n",
+	})
+	if got.ExitCode != 1 {
+		t.Fatalf("exit code: want 1, got %d\n%s", got.ExitCode, formatObservation(got))
+	}
+	if !strings.Contains(got.Stderr, "too few") {
+		t.Fatalf("stderr does not contain malformed row error:\n%s", got.Stderr)
+	}
+	if strings.Contains(got.Stderr, "panic") {
+		t.Fatalf("stderr contains panic:\n%s", got.Stderr)
+	}
+}
+
 func TestComparatorDetectsIntentionalDifference(t *testing.T) {
 	base := observation{ExitCode: 0, Stdout: "same", Stderr: "same", Files: map[string]string{"a": "aa"}}
 	mutated := base
