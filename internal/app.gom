@@ -11,8 +11,10 @@ import go "net/http"
 import go "os"
 import go "time"
 
-@extern
-fn new_github_client_with_http_client (client: Ptr http.Client) -> Result (Ptr github.Client) GoError
+fn new_github_client_with_http_client (client: Ptr http.Client) -> Result (Ptr github.Client) GoError = {
+  let opt = Go.conv (github.WithHTTPClient client) : github.ClientOptionsFunc
+  github.NewClient opt
+}
 
 extern go "github.com/pkg/errors" {
   fn Errorf (format: String) (args: List Go.Any) -> GoError
