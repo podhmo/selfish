@@ -1,0 +1,25 @@
+package internal
+
+type Profile = {
+  default_alias: String  `json:"default_alias"`,
+  access_token: String  `json:"access_token"`,
+  hist_file: String  `json:"hist_file"`,
+  repository_directory: String  `json:"repositoryDirectory"`,
+}
+
+type ClientType = { client_type: String }
+
+let client_type_github: ClientType
+
+let client_type_fake: ClientType
+
+type Config = {
+  profile: Profile  `flag:"-"`,
+  alias: String  `flag:"alias" help:"alias name of uploaded gists"`,
+  is_delete: Bool  `flag:"delete" help:"delete uploaded gists"`,
+  is_secret: Bool  `flag:"secret" help:"upload gist as secret (not public)"`,
+  is_silent: Bool  `flag:"silent" help:"don't open gist pages with browser, after uploading"`,
+  client_type: ClientType  `flag:"client" help:"if =fake, doesn't request {github, fake}"`,
+  files: Go.Slice String  `flag:"-"`,
+  debug: Bool  `flag:"debug"`,
+}

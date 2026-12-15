@@ -1,0 +1,52 @@
+package internal
+
+import go "fmt"
+
+type Profile = {
+  default_alias: String  `json:"default_alias"`,
+  access_token: String  `json:"access_token"`,
+  hist_file: String  `json:"hist_file"`,
+  repository_directory: String  `json:"repositoryDirectory"`,
+}
+
+type ClientType = { client_type: String }
+
+let client_type_github: ClientType = "github"
+
+let client_type_fake: ClientType = "fake"
+
+type Config = {
+  profile: Profile  `flag:"-"`,
+  alias: String  `flag:"alias" help:"alias name of uploaded gists"`,
+  is_delete: Bool  `flag:"delete" help:"delete uploaded gists"`,
+  is_secret: Bool  `flag:"secret" help:"upload gist as secret (not public)"`,
+  is_silent: Bool  `flag:"silent" help:"don't open gist pages with browser, after uploading"`,
+  client_type: ClientType  `flag:"client" help:"if =fake, doesn't request {github, fake}"`,
+  files: Go.Slice String  `flag:"-"`,
+  debug: Bool  `flag:"debug"`,
+}
+
+@method(ResolveAlias)
+fn (c: Ptr Config) resolve_alias (alias: String) -> String = if alias == "" {
+  (Ptr.get c).profile.default_alias
+} else { alias }
+
+fn is_valid_client_type (v: ClientType) -> Bool = v == client_type_github || v == client_type_fake
+
+@method(Validate)
+fn (v: ClientType) validate () -> Result Unit GoError = if is_valid_client_type v { Ok () } else {
+  Err (fmt.Errorf ("%v is an invalid value for %v", v, "internal.ClientType"))
+}
+
+@method(UnmarshalText)
+fn (v: Ptr ClientType) unmarshal_text (data: List Byte) -> Result Unit GoError = {
+  let parsed: ClientType = Go.conv data : ClientType
+  match validate parsed () {
+    Ok _ -> { Ptr.set v parsed; Ok () }
+    Err e -> Err e
+  }
+}
+
+@method(MarshalText)
+fn (value: ClientType) marshal_text () -> Result (List Byte) GoError =
+  Ok (Go.Slice.to_list (Go.conv (Go.conv value : String) : Go.Slice Byte))
