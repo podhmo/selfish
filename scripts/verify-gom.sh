@@ -42,6 +42,9 @@ git clone --quiet . "$clone_dir"
     rm -f "${f%.gom}.go" "${f%.gom}__internal_test.go"
   done
   for pkg in "${packages[@]}"; do
+    "$gom_bin" build "$pkg" >/dev/null
+  done
+  for pkg in "${packages[@]}"; do
     "$gom_bin" test "$pkg" >/dev/null
   done
   git diff --exit-code HEAD
