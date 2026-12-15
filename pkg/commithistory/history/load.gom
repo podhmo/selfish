@@ -6,8 +6,10 @@ import go pkgerrors "github.com/pkg/errors"
 import go "io"
 import go "log"
 import go "os"
+import go "strings"
 
 extern go "github.com/pkg/errors" {
+  fn Errorf (format: String) (args: List Go.Any) -> GoError
   fn Wrap (err: GoError) (message: String) -> GoError
 }
 
@@ -23,8 +25,8 @@ fn open_history_file (filename: String) -> Result (Ptr os.File) GoError = {
 }
 
 fn find_in (reader: Ptr csv.Reader) (ob: Ptr Commit) (alias: String) -> Result Unit GoError = match reader.Read () {
-  Ok record -> if match_commit ob record alias { parse_commit ob record } else {
-    find_in reader ob alias
+  Ok record -> if List.length record < 4 { Err (pkgerrors.Errorf ("too few %q", record)) } else {
+    if match_commit ob record alias { parse_commit ob record } else { find_in reader ob alias }
   }
   Err err -> if stderrors.Is (err, io.EOF) { Err io.EOF } else {
     Err (pkgerrors.Wrap err "csv readline")
@@ -89,6 +91,20 @@ test "load missing alias is not found" {
   match load_file_result filename ob "head" {
     Ok _ -> assert false
     Err err -> assert (is_not_found err)
+  }
+  ignore os.Remove filename
+  Ok ()
+}
+
+test "load malformed short row is an error" {
+  let filename = try write_temp_history "malformed\n"
+  let ob: Ptr Commit = Ptr.new ()
+  match load_file_result filename ob "head" {
+    Ok _ -> assert false
+    Err err -> {
+      assert (strings.Contains (err.Error (), "too few"))
+      assert_eq (is_not_found err) false
+    }
   }
   ignore os.Remove filename
   Ok ()

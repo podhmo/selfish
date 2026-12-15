@@ -279,28 +279,6 @@ func decideTestInput(isDelete bool, alias string, hasText, hasBinary bool, lates
 
 //line decision.gom:47
 var _ = rt.RegisterADTConstructors(
-	rt.TypeOf[option.Option[*history.Commit]](),
-	rt.ADTConstructor{
-		Name:      "None",
-		Type:      rt.TypeOf[option.Option_None[*history.Commit]](),
-		Construct: func(args ...any) any { return option.Option_None[*history.Commit]{} },
-	},
-	rt.ADTConstructor{
-		Name: "Some",
-		Type: rt.TypeOf[option.Option_Some[*history.Commit]](),
-		Fields: []rt.ADTFieldSchema{
-			{},
-		},
-		Construct: func(args ...any) any {
-			return option.Option_Some[*history.Commit]{
-				V0: args[0].(*history.Commit),
-			}
-		},
-	},
-)
-
-//line decision.gom:47
-var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[error]](),
 	rt.ADTConstructor{
 		Name:      "None",

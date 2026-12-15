@@ -11,6 +11,7 @@ import go "os"
 import go "path/filepath"
 
 extern go "github.com/pkg/errors" {
+  fn Errorf (format: String) (args: List Go.Any) -> GoError
   fn Wrap (err: GoError) (message: String) -> GoError
 }
 
@@ -33,21 +34,17 @@ fn handle_binaries (app: Ptr internal.App) (commit_id: String) (binary_files: Go
   Ok ()
 }
 
-fn load_latest_commit (app: Ptr internal.App) (config: internal.Config) -> Result (Ptr internal.Commit) GoError = {
-  let latest: Ref (Ptr internal.Commit) = Ref.new (Go.nil ())
-  if config.alias != "" {
-    let c: Ptr internal.Commit = Ptr.new ()
-    let ch = internal.app_commit_history app
-    let load_result = commithistory.load_commit_api ch config.profile.hist_file config.alias c
-    let outcome = match load_result {
-      Ok _ -> { Ref.set latest c; Ok () }
-      Err err -> if commithistory.is_not_found_api ch err { Ok () } else {
-        Err (errors.Wrap (err, "load commit"))
-      }
+fn load_latest_commit (app: Ptr internal.App) (config: internal.Config) -> Result (Option internal.Commit) GoError = if config.alias
+== "" { Ok None } else {
+  let c: Ptr internal.Commit = Ptr.new ()
+  let ch = internal.app_commit_history app
+  let load_result = commithistory.load_commit_api ch config.profile.hist_file config.alias c
+  match load_result {
+    Ok _ -> Ok (Some (Ptr.get c))
+    Err err -> if commithistory.is_not_found_api ch err { Ok None } else {
+      Err (errors.Wrap (err, "load commit"))
     }
-    try outcome
   }
-  Ok (Ref.get latest)
 }
 
 fn debug_scan_result (config: internal.Config) (scan: ScanResult) -> Unit = if config.debug {
@@ -55,46 +52,37 @@ fn debug_scan_result (config: internal.Config) (scan: ScanResult) -> Unit = if c
   ignore encoder.Encode scan
 }
 
-fn execute_decision (app: Ptr internal.App) (ctx: context.Context) (latest_commit: Ptr internal.Commit) (scan: ScanResult) (decision: Decision) -> Result (Option (Ptr internal.Commit)) GoError = match decision {
+fn execute_decision (app: Ptr internal.App) (ctx: context.Context) (config: internal.Config) (scan: ScanResult) (decision: Decision) -> Result (Option internal.Commit) GoError = match decision {
   DecideCreate ->
-    (Result.map
-      (fn commit -> Some commit)
-      (internal.create_commit app ctx latest_commit scan.text_files))
-  DecideUpdate commit -> (Result.map
-    (fn updated -> Some updated)
-    (internal.update_commit app ctx (Ptr.make commit) scan.text_files))
-  DecideSkip commit -> { ignore log.Println "empty, skipped"; Ok (Some (Ptr.make commit)) }
-  DecideDelete commit ->
-    Result.map (fn _ -> None) (internal.delete_commit app ctx (Ptr.make commit))
-  DecideDeleteMissing -> Result.map (fn _ -> None) (internal.delete_commit app ctx latest_commit)
+    Result.map (fn commit -> Some commit) (internal.create_commit app ctx scan.text_files)
+  DecideUpdate commit ->
+    Result.map (fn updated -> Some updated) (internal.update_commit app ctx commit scan.text_files)
+  DecideSkip commit -> { ignore log.Println "empty, skipped"; Ok (Some commit) }
+  DecideDelete commit -> Result.map (fn _ -> None) (internal.delete_commit app ctx commit)
+  DecideDeleteMissing -> Err (errors.Errorf ("alias=%q is not found", config.alias))
 }
 
-fn run_after_scan (app: Ptr internal.App) (ctx: context.Context) (config: internal.Config) (latest_commit: Ptr internal.Commit) (scan: ScanResult) -> Result Unit GoError = {
+fn run_after_scan (app: Ptr internal.App) (ctx: context.Context) (config: internal.Config) (latest_commit: Option internal.Commit) (scan: ScanResult) -> Result Unit GoError = {
   let decision =
     decide {
       is_delete = config.is_delete,
       alias = config.alias,
       has_text = Go.Slice.length scan.text_files > 0,
       has_binary = Go.Slice.length scan.binary_files > 0,
-      latest_commit = Ptr.to_option latest_commit,
+      latest_commit = latest_commit,
     }
-  let commit_opt = try execute_decision app ctx latest_commit scan decision
+  let commit_opt = try execute_decision app ctx config scan decision
   match commit_opt {
     None -> ()
     Some commit -> if Go.Slice.length scan.binary_files > 0 {
-      match Ptr.to_option commit {
-        None -> ()
-        Some commit_value -> {
-          if config.debug {
-            ignore fmt.Fprintln (os.Stderr, "----------------------------------------")
-            ignore fmt.Fprintln (os.Stderr, "binary files are detected", scan.binary_files)
-            ignore fmt.Fprintln (os.Stderr, "----------------------------------------")
-          }
-          match handle_binaries app commit_value.i_d scan.binary_files {
-            Err err -> ignore log.Printf ("WARN: handling binaries is failed. %+v\nignored.", err)
-            Ok _ -> ()
-          }
-        }
+      if config.debug {
+        ignore fmt.Fprintln (os.Stderr, "----------------------------------------")
+        ignore fmt.Fprintln (os.Stderr, "binary files are detected", scan.binary_files)
+        ignore fmt.Fprintln (os.Stderr, "----------------------------------------")
+      }
+      match handle_binaries app commit.i_d scan.binary_files {
+        Err err -> ignore log.Printf ("WARN: handling binaries is failed. %+v\nignored.", err)
+        Ok _ -> ()
       }
     }
   }

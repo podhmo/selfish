@@ -54,23 +54,24 @@ fn copy_binary_file (repo_dir: String) (fname: String) -> Result Unit GoError =
     Ok ()
   }
 
-fn copy_binary_files (repo_dir: String) (files: Go.Slice String) -> Go.Slice String = {
-  let copied: Ref (Go.Slice String) = Ref.new (Go.nil ())
-  for fname in files {
-    match copy_binary_file repo_dir fname {
-      Ok _ -> Ref.set copied (Go.Slice.append (Ref.get copied) (filepath.Base fname))
-      Err err -> ignore log.Printf ("ignored for %+v, in copy file (%q)", err, fname)
-    }
-  }
-  Ref.get copied
+fn copy_binary_file_step (repo_dir: String) (copied: Go.Slice String) (fname: String) -> Go.Slice String = match (copy_binary_file
+  repo_dir
+  fname) {
+  Ok _ -> Go.Slice.append copied (filepath.Base fname)
+  Err err -> { ignore log.Printf ("ignored for %+v, in copy file (%q)", err, fname); copied }
 }
+
+fn copy_binary_files (repo_dir: String) (files: Go.Slice String) -> Go.Slice String =
+  Go.Slice.fold files (copy_binary_file_step repo_dir) (Go.nil ())
+
+fn append_file_arg (args: Go.Slice String) (fname: String) -> Go.Slice String =
+  Go.Slice.append args fname
 
 fn push_copied_files (repo_dir: String) (copied: Go.Slice String) -> Result Unit GoError = {
   if Go.Slice.length copied > 0 {
     ignore log.Printf "git add && git push"
-    let add_args: Ref (Go.Slice String) = Ref.new (string_slice1 "add")
-    for fname in copied { Ref.set add_args (Go.Slice.append (Ref.get add_args) fname) }
-    let add_result = match git_command repo_dir (Ref.get add_args) {
+    let add_args = Go.Slice.fold copied append_file_arg (string_slice1 "add")
+    let add_result = match git_command repo_dir add_args {
       Err err -> Err (fmt.Errorf ("in git add. %+v", err))
       Ok _ -> Ok ()
     }
