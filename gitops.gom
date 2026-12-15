@@ -21,6 +21,9 @@ fn git_command (dir: String) (args: Go.Slice String) -> Result Unit GoError = {
   cmd.Run ()
 }
 
+fn git_step (action: String) (dir: String) (args: Go.Slice String) -> Result Unit GoError =
+  Result.map_err (fn err -> fmt.Errorf ("in git %s. %+v", action, err)) (git_command dir args)
+
 fn prepare_repository (root_dir: String) (repo_dir: String) (repo_url: String) -> Result Unit GoError = {
   let stat_outcome = match os.Stat repo_dir {
     Err stat_err -> if os.IsNotExist stat_err {
@@ -71,21 +74,9 @@ fn push_copied_files (repo_dir: String) (copied: Go.Slice String) -> Result Unit
   if Go.Slice.length copied > 0 {
     ignore log.Printf "git add && git push"
     let add_args = Go.Slice.fold copied append_file_arg (string_slice1 "add")
-    let add_result = match git_command repo_dir add_args {
-      Err err -> Err (fmt.Errorf ("in git add. %+v", err))
-      Ok _ -> Ok ()
-    }
-    try add_result
-    let commit_result = match git_command repo_dir (string_slice3 "commit" "-m" "from selfish") {
-      Err err -> Err (fmt.Errorf ("in git commit. %+v", err))
-      Ok _ -> Ok ()
-    }
-    try commit_result
-    let push_result = match git_command repo_dir (string_slice1 "push") {
-      Err err -> Err (fmt.Errorf ("in git push. %+v", err))
-      Ok _ -> Ok ()
-    }
-    try push_result
+    try git_step "add" repo_dir add_args
+    try git_step "commit" repo_dir (string_slice3 "commit" "-m" "from selfish")
+    try git_step "push" repo_dir (string_slice1 "push")
   }
   Ok ()
 }

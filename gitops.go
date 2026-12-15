@@ -53,478 +53,401 @@ func gitCommand(dir string, args []string) result.Result[struct{}, error] {
 //line gitops.gom:20
 	cmd.Stderr = tmp4
 //line gitops.gom:21
-	err := cmd.Run()
+	err1 := cmd.Run()
 //line gitops.gom:21
-	return result.FromErr(err)
+	return result.FromErr(err1)
 //line gitops.gom:17
 }
 
 //line gitops.gom:24
-func prepareRepository(rootDir, repoDir, repoUrl string) result.Result[struct{}, error] {
+func gitStep(action, dir string, args []string) result.Result[struct{}, error] {
 //line gitops.gom:25
-	var tmp5 result.Result[option.Option[fs.FileInfo], error]
+	tmp6 := func(err error) error {
 //line gitops.gom:25
-	v, err1 := os.Stat(repoDir)
+		tmp5 := any(action)
 //line gitops.gom:25
-	tmp5 = result.FromGo(option.FromGo(v, v != nil), err1)
+		v := fmt.Errorf("in git %s. %+v", tmp5, err)
 //line gitops.gom:25
-	var statOutcome result.Result[struct{}, error]
-//line gitops.gom:26
-	switch tmp5.Tag() {
-//line gitops.gom:26
-	case result.ResultTagOk:
-//line gitops.gom:30
-		statOutcome = result.Ok[struct{}, error](struct{}{})
-//line gitops.gom:26
-	case result.ResultTagErr:
-//line gitops.gom:26
-		tmp7 := tmp5.Error
-//line gitops.gom:26
-		tmp8 := tmp7
-//line gitops.gom:26
-		tmp9 := os.IsNotExist(tmp8)
-//line gitops.gom:26
-		if tmp9 {
-//line gitops.gom:27
-			tmp10 := any("clone repository; git clone")
-//line gitops.gom:27
-			tmp11 := any(repoUrl)
-//line gitops.gom:27
-			log.Println(tmp10, tmp11)
-//line gitops.gom:27
-			_ = struct{}{}
-//line gitops.gom:28
-			tmp12 := stringSlice2("clone", repoUrl)
-//line gitops.gom:28
-			statOutcome = gitCommand(rootDir, tmp12)
-//line gitops.gom:26
-		} else {
-//line gitops.gom:29
-			statOutcome = result.Err[struct{}, error](tmp8)
-//line gitops.gom:26
+		if v == nil {
+//line gitops.gom:25
+			panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
+//line gitops.gom:25
 		}
-//line gitops.gom:26
-	default:
 //line gitops.gom:25
-		panic(rt.InvalidVariant("Result", tmp5))
-//line gitops.gom:26
+		return v
+//line gitops.gom:25
 	}
-//line gitops.gom:32
-	switch statOutcome.Tag() {
-//line gitops.gom:32
-	case result.ResultTagOk:
-//line gitops.gom:32
-		_ = statOutcome.Value
-//line gitops.gom:32
-	case result.ResultTagErr:
-//line gitops.gom:32
-		return result.Err[struct{}, error](statOutcome.Error)
-//line gitops.gom:32
-	default:
-//line gitops.gom:32
-		panic(rt.InvalidVariant("result.Result", statOutcome))
-//line gitops.gom:32
-	}
-//line gitops.gom:33
-	tmp13 := any(repoDir)
-//line gitops.gom:33
-	log.Printf("remove dirty files; cd %s && git reset --hard HEAD", tmp13)
-//line gitops.gom:33
-	_ = struct{}{}
-//line gitops.gom:34
-	tmp14 := stringSlice3("reset", "--hard", "HEAD")
-//line gitops.gom:34
-	tmp15 := gitCommand(repoDir, tmp14)
-//line gitops.gom:35
-	switch tmp15.Tag() {
-//line gitops.gom:35
-	case result.ResultTagOk:
-//line gitops.gom:36
-		_ = struct{}{}
-//line gitops.gom:35
-	case result.ResultTagErr:
-//line gitops.gom:35
-		tmp17 := tmp15.Error
-//line gitops.gom:35
-		tmp18 := tmp17
-//line gitops.gom:35
-		log.Printf("git reset is failed. %+v (but continued)", tmp18)
-//line gitops.gom:35
-		_ = struct{}{}
-//line gitops.gom:35
-		_ = struct{}{}
-//line gitops.gom:35
-	default:
-//line gitops.gom:34
-		panic(rt.InvalidVariant("Result", tmp15))
-//line gitops.gom:35
-	}
-//line gitops.gom:38
-	tmp19 := any(repoDir)
-//line gitops.gom:38
-	log.Printf("sync repository; cd %s && git pull", tmp19)
-//line gitops.gom:38
-	_ = struct{}{}
-//line gitops.gom:39
-	tmp20 := stringSlice2("pull", "--rebase")
-//line gitops.gom:39
-	tmp21 := gitCommand(repoDir, tmp20)
-//line gitops.gom:40
-	switch tmp21.Tag() {
-//line gitops.gom:40
-	case result.ResultTagOk:
-//line gitops.gom:41
-		_ = struct{}{}
-//line gitops.gom:40
-	case result.ResultTagErr:
-//line gitops.gom:40
-		tmp23 := tmp21.Error
-//line gitops.gom:40
-		tmp24 := tmp23
-//line gitops.gom:40
-		log.Printf("git pull is failed. %+v (but continued)", tmp24)
-//line gitops.gom:40
-		_ = struct{}{}
-//line gitops.gom:40
-		_ = struct{}{}
-//line gitops.gom:40
-	default:
-//line gitops.gom:39
-		panic(rt.InvalidVariant("Result", tmp21))
-//line gitops.gom:40
-	}
-//line gitops.gom:43
-	return result.Ok[struct{}, error](struct{}{})
+//line gitops.gom:25
+	tmp7 := gitCommand(dir, args)
+//line gitops.gom:25
+	return result.MapErr[error, error, struct{}](tmp6, tmp7)
 //line gitops.gom:24
 }
 
-//line gitops.gom:46
-func copyBinaryFile(repoDir, fname string) result.Result[struct{}, error] {
-//line gitops.gom:48
-	tmp31 := func(s *rt.Scope) result.Result[struct{}, error] {
-//line gitops.gom:49
-		rf, err2 := os.Open(fname)
-//line gitops.gom:49
-		if err2 != nil {
-//line gitops.gom:49
-			return result.Err[struct{}, error](err2)
-//line gitops.gom:49
-		}
-//line gitops.gom:50
-		tmp25 := func(_ struct{}) struct{} {
-//line gitops.gom:50
-			err3 := rf.Close()
-//line gitops.gom:50
-			_ = result.FromErr(err3)
-//line gitops.gom:50
-			return struct{}{}
-//line gitops.gom:50
-		}
-//line gitops.gom:50
-		tmp65 := tmp25
-//line gitops.gom:50
-		defer tmp65(struct{}{})
-//line gitops.gom:51
-		tmp26 := filepath.Base(fname)
-//line gitops.gom:51
-		tmp27 := filepath.Join(repoDir, tmp26)
-//line gitops.gom:51
-		wf, err4 := os.Create(tmp27)
-//line gitops.gom:51
-		if err4 != nil {
-//line gitops.gom:51
-			return result.Err[struct{}, error](err4)
-//line gitops.gom:51
-		}
-//line gitops.gom:52
-		tmp28 := func(_ struct{}) struct{} {
-//line gitops.gom:52
-			err5 := wf.Close()
-//line gitops.gom:52
-			_ = result.FromErr(err5)
-//line gitops.gom:52
-			return struct{}{}
-//line gitops.gom:52
-		}
-//line gitops.gom:52
-		tmp64 := tmp28
-//line gitops.gom:52
-		defer tmp64(struct{}{})
-//line gitops.gom:53
-		tmp29 := io.Writer(wf)
-//line gitops.gom:53
-		tmp30 := io.Reader(rf)
-//line gitops.gom:53
-		v1, err6 := io.Copy(tmp29, tmp30)
-//line gitops.gom:53
-		if err6 != nil {
-//line gitops.gom:53
-			return result.Err[struct{}, error](err6)
-//line gitops.gom:53
-		}
-//line gitops.gom:53
-		_ = v1
-//line gitops.gom:54
-		return result.Ok[struct{}, error](struct{}{})
-//line gitops.gom:48
-	}
-//line gitops.gom:47
-	tmp66 := rt.NewScope()
-//line gitops.gom:47
-	return tmp31(tmp66)
-//line gitops.gom:46
-}
-
-//line gitops.gom:57
-func copyBinaryFileStep(repoDir string, copied []string, fname string) []string {
-//line gitops.gom:57
-	tmp32 := copyBinaryFile(repoDir, fname)
-//line gitops.gom:60
-	switch tmp32.Tag() {
-//line gitops.gom:60
+//line gitops.gom:27
+func prepareRepository(rootDir, repoDir, repoUrl string) result.Result[struct{}, error] {
+//line gitops.gom:28
+	var tmp8 result.Result[option.Option[fs.FileInfo], error]
+//line gitops.gom:28
+	v1, err2 := os.Stat(repoDir)
+//line gitops.gom:28
+	tmp8 = result.FromGo(option.FromGo(v1, v1 != nil), err2)
+//line gitops.gom:28
+	var statOutcome result.Result[struct{}, error]
+//line gitops.gom:29
+	switch tmp8.Tag() {
+//line gitops.gom:29
 	case result.ResultTagOk:
-//line gitops.gom:60
-		tmp34 := filepath.Base(fname)
-//line gitops.gom:60
-		return rt.SliceAppend[string](copied, tmp34)
-//line gitops.gom:60
+//line gitops.gom:33
+		statOutcome = result.Ok[struct{}, error](struct{}{})
+//line gitops.gom:29
 	case result.ResultTagErr:
-//line gitops.gom:60
-		tmp35 := tmp32.Error
-//line gitops.gom:60
-		tmp36 := tmp35
-//line gitops.gom:61
-		tmp37 := any(fname)
-//line gitops.gom:61
-		log.Printf("ignored for %+v, in copy file (%q)", tmp36, tmp37)
-//line gitops.gom:61
-		_ = struct{}{}
-//line gitops.gom:61
-		return copied
-//line gitops.gom:61
+//line gitops.gom:29
+		tmp10 := tmp8.Error
+//line gitops.gom:29
+		tmp11 := tmp10
+//line gitops.gom:29
+		tmp12 := os.IsNotExist(tmp11)
+//line gitops.gom:29
+		if tmp12 {
+//line gitops.gom:30
+			tmp13 := any("clone repository; git clone")
+//line gitops.gom:30
+			tmp14 := any(repoUrl)
+//line gitops.gom:30
+			log.Println(tmp13, tmp14)
+//line gitops.gom:30
+			_ = struct{}{}
+//line gitops.gom:31
+			tmp15 := stringSlice2("clone", repoUrl)
+//line gitops.gom:31
+			statOutcome = gitCommand(rootDir, tmp15)
+//line gitops.gom:29
+		} else {
+//line gitops.gom:32
+			statOutcome = result.Err[struct{}, error](tmp11)
+//line gitops.gom:29
+		}
+//line gitops.gom:29
 	default:
-//line gitops.gom:57
-		panic(rt.InvalidVariant("Result", tmp32))
-//line gitops.gom:60
+//line gitops.gom:28
+		panic(rt.InvalidVariant("Result", tmp8))
+//line gitops.gom:29
 	}
-//line gitops.gom:57
-}
-
-//line gitops.gom:64
-func copyBinaryFiles(repoDir string, files []string) []string {
-//line gitops.gom:65
-	tmp40 := func(tmp38 []string) func(string) []string {
-//line gitops.gom:65
-		return func(tmp39 string) []string {
-//line gitops.gom:65
-			return copyBinaryFileStep(repoDir, tmp38, tmp39)
-//line gitops.gom:65
-		}
-//line gitops.gom:65
+//line gitops.gom:35
+	switch statOutcome.Tag() {
+//line gitops.gom:35
+	case result.ResultTagOk:
+//line gitops.gom:35
+		_ = statOutcome.Value
+//line gitops.gom:35
+	case result.ResultTagErr:
+//line gitops.gom:35
+		return result.Err[struct{}, error](statOutcome.Error)
+//line gitops.gom:35
+	default:
+//line gitops.gom:35
+		panic(rt.InvalidVariant("result.Result", statOutcome))
+//line gitops.gom:35
 	}
-//line gitops.gom:65
-	tmp41 := func(p0 []string, p1 string) []string {
-//line gitops.gom:65
-		u0 := tmp40(p0)
-//line gitops.gom:65
-		return u0(p1)
-//line gitops.gom:65
-	}
-//line gitops.gom:65
-	tmp42 := rt.Nil[[]string]()
-//line gitops.gom:65
-	return rt.SliceFold[string, []string](files, tmp41, tmp42)
-//line gitops.gom:64
-}
-
-//line gitops.gom:67
-func appendFileArg(args []string, fname string) []string {
-//line gitops.gom:68
-	return rt.SliceAppend[string](args, fname)
-//line gitops.gom:67
-}
-
-//line gitops.gom:70
-func pushCopiedFiles(repoDir string, copied []string) result.Result[struct{}, error] {
-//line gitops.gom:71
-	tmp43 := rt.SliceLen[string](copied)
-//line gitops.gom:71
-	tmp44 := tmp43 > 0
-//line gitops.gom:71
-	if tmp44 {
-//line gitops.gom:72
-		log.Printf("git add && git push")
-//line gitops.gom:72
+//line gitops.gom:36
+	tmp16 := any(repoDir)
+//line gitops.gom:36
+	log.Printf("remove dirty files; cd %s && git reset --hard HEAD", tmp16)
+//line gitops.gom:36
+	_ = struct{}{}
+//line gitops.gom:37
+	tmp17 := stringSlice3("reset", "--hard", "HEAD")
+//line gitops.gom:37
+	tmp18 := gitCommand(repoDir, tmp17)
+//line gitops.gom:38
+	switch tmp18.Tag() {
+//line gitops.gom:38
+	case result.ResultTagOk:
+//line gitops.gom:39
 		_ = struct{}{}
-//line gitops.gom:73
-		tmp45 := appendFileArg
-//line gitops.gom:73
-		tmp46 := stringSlice1("add")
-//line gitops.gom:73
-		addArgs := rt.SliceFold[string, []string](copied, tmp45, tmp46)
-//line gitops.gom:74
-		tmp47 := gitCommand(repoDir, addArgs)
-//line gitops.gom:74
-		var addResult result.Result[struct{}, error]
-//line gitops.gom:75
-		switch tmp47.Tag() {
-//line gitops.gom:75
-		case result.ResultTagOk:
-//line gitops.gom:76
-			addResult = result.Ok[struct{}, error](struct{}{})
-//line gitops.gom:75
-		case result.ResultTagErr:
-//line gitops.gom:75
-			tmp49 := tmp47.Error
-//line gitops.gom:75
-			tmp50 := tmp49
-//line gitops.gom:75
-			var tmp51 error
-//line gitops.gom:75
-			v2 := fmt.Errorf("in git add. %+v", tmp50)
-//line gitops.gom:75
-			if v2 == nil {
-//line gitops.gom:75
-				panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
-//line gitops.gom:75
-			}
-//line gitops.gom:75
-			tmp51 = v2
-//line gitops.gom:75
-			addResult = result.Err[struct{}, error](tmp51)
-//line gitops.gom:75
-		default:
-//line gitops.gom:74
-			panic(rt.InvalidVariant("Result", tmp47))
-//line gitops.gom:75
-		}
-//line gitops.gom:78
-		switch addResult.Tag() {
-//line gitops.gom:78
-		case result.ResultTagOk:
-//line gitops.gom:78
-			_ = addResult.Value
-//line gitops.gom:78
-		case result.ResultTagErr:
-//line gitops.gom:78
-			return result.Err[struct{}, error](addResult.Error)
-//line gitops.gom:78
-		default:
-//line gitops.gom:78
-			panic(rt.InvalidVariant("result.Result", addResult))
-//line gitops.gom:78
-		}
-//line gitops.gom:79
-		tmp52 := stringSlice3("commit", "-m", "from selfish")
-//line gitops.gom:79
-		tmp53 := gitCommand(repoDir, tmp52)
-//line gitops.gom:79
-		var commitResult result.Result[struct{}, error]
-//line gitops.gom:80
-		switch tmp53.Tag() {
-//line gitops.gom:80
-		case result.ResultTagOk:
-//line gitops.gom:81
-			commitResult = result.Ok[struct{}, error](struct{}{})
-//line gitops.gom:80
-		case result.ResultTagErr:
-//line gitops.gom:80
-			tmp55 := tmp53.Error
-//line gitops.gom:80
-			tmp56 := tmp55
-//line gitops.gom:80
-			var tmp57 error
-//line gitops.gom:80
-			v3 := fmt.Errorf("in git commit. %+v", tmp56)
-//line gitops.gom:80
-			if v3 == nil {
-//line gitops.gom:80
-				panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
-//line gitops.gom:80
-			}
-//line gitops.gom:80
-			tmp57 = v3
-//line gitops.gom:80
-			commitResult = result.Err[struct{}, error](tmp57)
-//line gitops.gom:80
-		default:
-//line gitops.gom:79
-			panic(rt.InvalidVariant("Result", tmp53))
-//line gitops.gom:80
-		}
-//line gitops.gom:83
-		switch commitResult.Tag() {
-//line gitops.gom:83
-		case result.ResultTagOk:
-//line gitops.gom:83
-			_ = commitResult.Value
-//line gitops.gom:83
-		case result.ResultTagErr:
-//line gitops.gom:83
-			return result.Err[struct{}, error](commitResult.Error)
-//line gitops.gom:83
-		default:
-//line gitops.gom:83
-			panic(rt.InvalidVariant("result.Result", commitResult))
-//line gitops.gom:83
-		}
-//line gitops.gom:84
-		tmp58 := stringSlice1("push")
-//line gitops.gom:84
-		tmp59 := gitCommand(repoDir, tmp58)
-//line gitops.gom:84
-		var pushResult result.Result[struct{}, error]
-//line gitops.gom:85
-		switch tmp59.Tag() {
-//line gitops.gom:85
-		case result.ResultTagOk:
-//line gitops.gom:86
-			pushResult = result.Ok[struct{}, error](struct{}{})
-//line gitops.gom:85
-		case result.ResultTagErr:
-//line gitops.gom:85
-			tmp61 := tmp59.Error
-//line gitops.gom:85
-			tmp62 := tmp61
-//line gitops.gom:85
-			var tmp63 error
-//line gitops.gom:85
-			v4 := fmt.Errorf("in git push. %+v", tmp62)
-//line gitops.gom:85
-			if v4 == nil {
-//line gitops.gom:85
-				panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
-//line gitops.gom:85
-			}
-//line gitops.gom:85
-			tmp63 = v4
-//line gitops.gom:85
-			pushResult = result.Err[struct{}, error](tmp63)
-//line gitops.gom:85
-		default:
-//line gitops.gom:84
-			panic(rt.InvalidVariant("Result", tmp59))
-//line gitops.gom:85
-		}
-//line gitops.gom:88
-		switch pushResult.Tag() {
-//line gitops.gom:88
-		case result.ResultTagOk:
-//line gitops.gom:88
-			_ = pushResult.Value
-//line gitops.gom:88
-		case result.ResultTagErr:
-//line gitops.gom:88
-			return result.Err[struct{}, error](pushResult.Error)
-//line gitops.gom:88
-		default:
-//line gitops.gom:88
-			panic(rt.InvalidVariant("result.Result", pushResult))
-//line gitops.gom:88
-		}
-//line gitops.gom:71
+//line gitops.gom:38
+	case result.ResultTagErr:
+//line gitops.gom:38
+		tmp20 := tmp18.Error
+//line gitops.gom:38
+		tmp21 := tmp20
+//line gitops.gom:38
+		log.Printf("git reset is failed. %+v (but continued)", tmp21)
+//line gitops.gom:38
+		_ = struct{}{}
+//line gitops.gom:38
+		_ = struct{}{}
+//line gitops.gom:38
+	default:
+//line gitops.gom:37
+		panic(rt.InvalidVariant("Result", tmp18))
+//line gitops.gom:38
 	}
-//line gitops.gom:90
+//line gitops.gom:41
+	tmp22 := any(repoDir)
+//line gitops.gom:41
+	log.Printf("sync repository; cd %s && git pull", tmp22)
+//line gitops.gom:41
+	_ = struct{}{}
+//line gitops.gom:42
+	tmp23 := stringSlice2("pull", "--rebase")
+//line gitops.gom:42
+	tmp24 := gitCommand(repoDir, tmp23)
+//line gitops.gom:43
+	switch tmp24.Tag() {
+//line gitops.gom:43
+	case result.ResultTagOk:
+//line gitops.gom:44
+		_ = struct{}{}
+//line gitops.gom:43
+	case result.ResultTagErr:
+//line gitops.gom:43
+		tmp26 := tmp24.Error
+//line gitops.gom:43
+		tmp27 := tmp26
+//line gitops.gom:43
+		log.Printf("git pull is failed. %+v (but continued)", tmp27)
+//line gitops.gom:43
+		_ = struct{}{}
+//line gitops.gom:43
+		_ = struct{}{}
+//line gitops.gom:43
+	default:
+//line gitops.gom:42
+		panic(rt.InvalidVariant("Result", tmp24))
+//line gitops.gom:43
+	}
+//line gitops.gom:46
 	return result.Ok[struct{}, error](struct{}{})
+//line gitops.gom:27
+}
+
+//line gitops.gom:49
+func copyBinaryFile(repoDir, fname string) result.Result[struct{}, error] {
+//line gitops.gom:51
+	tmp34 := func(s *rt.Scope) result.Result[struct{}, error] {
+//line gitops.gom:52
+		rf, err3 := os.Open(fname)
+//line gitops.gom:52
+		if err3 != nil {
+//line gitops.gom:52
+			return result.Err[struct{}, error](err3)
+//line gitops.gom:52
+		}
+//line gitops.gom:53
+		tmp28 := func(_ struct{}) struct{} {
+//line gitops.gom:53
+			err4 := rf.Close()
+//line gitops.gom:53
+			_ = result.FromErr(err4)
+//line gitops.gom:53
+			return struct{}{}
+//line gitops.gom:53
+		}
+//line gitops.gom:53
+		tmp56 := tmp28
+//line gitops.gom:53
+		defer tmp56(struct{}{})
+//line gitops.gom:54
+		tmp29 := filepath.Base(fname)
+//line gitops.gom:54
+		tmp30 := filepath.Join(repoDir, tmp29)
+//line gitops.gom:54
+		wf, err5 := os.Create(tmp30)
+//line gitops.gom:54
+		if err5 != nil {
+//line gitops.gom:54
+			return result.Err[struct{}, error](err5)
+//line gitops.gom:54
+		}
+//line gitops.gom:55
+		tmp31 := func(_ struct{}) struct{} {
+//line gitops.gom:55
+			err6 := wf.Close()
+//line gitops.gom:55
+			_ = result.FromErr(err6)
+//line gitops.gom:55
+			return struct{}{}
+//line gitops.gom:55
+		}
+//line gitops.gom:55
+		tmp55 := tmp31
+//line gitops.gom:55
+		defer tmp55(struct{}{})
+//line gitops.gom:56
+		tmp32 := io.Writer(wf)
+//line gitops.gom:56
+		tmp33 := io.Reader(rf)
+//line gitops.gom:56
+		v2, err7 := io.Copy(tmp32, tmp33)
+//line gitops.gom:56
+		if err7 != nil {
+//line gitops.gom:56
+			return result.Err[struct{}, error](err7)
+//line gitops.gom:56
+		}
+//line gitops.gom:56
+		_ = v2
+//line gitops.gom:57
+		return result.Ok[struct{}, error](struct{}{})
+//line gitops.gom:51
+	}
+//line gitops.gom:50
+	tmp57 := rt.NewScope()
+//line gitops.gom:50
+	return tmp34(tmp57)
+//line gitops.gom:49
+}
+
+//line gitops.gom:60
+func copyBinaryFileStep(repoDir string, copied []string, fname string) []string {
+//line gitops.gom:60
+	tmp35 := copyBinaryFile(repoDir, fname)
+//line gitops.gom:63
+	switch tmp35.Tag() {
+//line gitops.gom:63
+	case result.ResultTagOk:
+//line gitops.gom:63
+		tmp37 := filepath.Base(fname)
+//line gitops.gom:63
+		return rt.SliceAppend[string](copied, tmp37)
+//line gitops.gom:63
+	case result.ResultTagErr:
+//line gitops.gom:63
+		tmp38 := tmp35.Error
+//line gitops.gom:63
+		tmp39 := tmp38
+//line gitops.gom:64
+		tmp40 := any(fname)
+//line gitops.gom:64
+		log.Printf("ignored for %+v, in copy file (%q)", tmp39, tmp40)
+//line gitops.gom:64
+		_ = struct{}{}
+//line gitops.gom:64
+		return copied
+//line gitops.gom:64
+	default:
+//line gitops.gom:60
+		panic(rt.InvalidVariant("Result", tmp35))
+//line gitops.gom:63
+	}
+//line gitops.gom:60
+}
+
+//line gitops.gom:67
+func copyBinaryFiles(repoDir string, files []string) []string {
+//line gitops.gom:68
+	tmp43 := func(tmp41 []string) func(string) []string {
+//line gitops.gom:68
+		return func(tmp42 string) []string {
+//line gitops.gom:68
+			return copyBinaryFileStep(repoDir, tmp41, tmp42)
+//line gitops.gom:68
+		}
+//line gitops.gom:68
+	}
+//line gitops.gom:68
+	tmp44 := func(p0 []string, p1 string) []string {
+//line gitops.gom:68
+		u0 := tmp43(p0)
+//line gitops.gom:68
+		return u0(p1)
+//line gitops.gom:68
+	}
+//line gitops.gom:68
+	tmp45 := rt.Nil[[]string]()
+//line gitops.gom:68
+	return rt.SliceFold[string, []string](files, tmp44, tmp45)
+//line gitops.gom:67
+}
+
 //line gitops.gom:70
+func appendFileArg(args []string, fname string) []string {
+//line gitops.gom:71
+	return rt.SliceAppend[string](args, fname)
+//line gitops.gom:70
+}
+
+//line gitops.gom:73
+func pushCopiedFiles(repoDir string, copied []string) result.Result[struct{}, error] {
+//line gitops.gom:74
+	tmp46 := rt.SliceLen[string](copied)
+//line gitops.gom:74
+	tmp47 := tmp46 > 0
+//line gitops.gom:74
+	if tmp47 {
+//line gitops.gom:75
+		log.Printf("git add && git push")
+//line gitops.gom:75
+		_ = struct{}{}
+//line gitops.gom:76
+		tmp48 := appendFileArg
+//line gitops.gom:76
+		tmp49 := stringSlice1("add")
+//line gitops.gom:76
+		addArgs := rt.SliceFold[string, []string](copied, tmp48, tmp49)
+//line gitops.gom:77
+		tmp50 := gitStep("add", repoDir, addArgs)
+//line gitops.gom:77
+		switch tmp50.Tag() {
+//line gitops.gom:77
+		case result.ResultTagOk:
+//line gitops.gom:77
+			_ = tmp50.Value
+//line gitops.gom:77
+		case result.ResultTagErr:
+//line gitops.gom:77
+			return result.Err[struct{}, error](tmp50.Error)
+//line gitops.gom:77
+		default:
+//line gitops.gom:77
+			panic(rt.InvalidVariant("result.Result", tmp50))
+//line gitops.gom:77
+		}
+//line gitops.gom:78
+		tmp51 := stringSlice3("commit", "-m", "from selfish")
+//line gitops.gom:78
+		tmp52 := gitStep("commit", repoDir, tmp51)
+//line gitops.gom:78
+		switch tmp52.Tag() {
+//line gitops.gom:78
+		case result.ResultTagOk:
+//line gitops.gom:78
+			_ = tmp52.Value
+//line gitops.gom:78
+		case result.ResultTagErr:
+//line gitops.gom:78
+			return result.Err[struct{}, error](tmp52.Error)
+//line gitops.gom:78
+		default:
+//line gitops.gom:78
+			panic(rt.InvalidVariant("result.Result", tmp52))
+//line gitops.gom:78
+		}
+//line gitops.gom:79
+		tmp53 := stringSlice1("push")
+//line gitops.gom:79
+		tmp54 := gitStep("push", repoDir, tmp53)
+//line gitops.gom:79
+		switch tmp54.Tag() {
+//line gitops.gom:79
+		case result.ResultTagOk:
+//line gitops.gom:79
+			_ = tmp54.Value
+//line gitops.gom:79
+		case result.ResultTagErr:
+//line gitops.gom:79
+			return result.Err[struct{}, error](tmp54.Error)
+//line gitops.gom:79
+		default:
+//line gitops.gom:79
+			panic(rt.InvalidVariant("result.Result", tmp54))
+//line gitops.gom:79
+		}
+//line gitops.gom:74
+	}
+//line gitops.gom:81
+	return result.Ok[struct{}, error](struct{}{})
+//line gitops.gom:73
 }
