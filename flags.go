@@ -10,7 +10,6 @@ import (
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	internal "github.com/podhmo/selfish/internal"
-	history "github.com/podhmo/selfish/pkg/commithistory/history"
 	flag "github.com/spf13/pflag"
 	io "io"
 	os "os"
@@ -392,47 +391,3 @@ func parseConfigOrExit(_ struct{}) *internal.Config {
 	return config
 //line flags.gom:47
 }
-
-//line flags.gom:47
-var _ = rt.RegisterADTConstructors(
-	rt.TypeOf[option.Option[error]](),
-	rt.ADTConstructor{
-		Name:      "None",
-		Type:      rt.TypeOf[option.Option_None[error]](),
-		Construct: func(args ...any) any { return option.Option_None[error]{} },
-	},
-	rt.ADTConstructor{
-		Name: "Some",
-		Type: rt.TypeOf[option.Option_Some[error]](),
-		Fields: []rt.ADTFieldSchema{
-			{},
-		},
-		Construct: func(args ...any) any {
-			return option.Option_Some[error]{
-				V0: args[0].(error),
-			}
-		},
-	},
-)
-
-//line flags.gom:47
-var _ = rt.RegisterADTConstructors(
-	rt.TypeOf[option.Option[history.Commit]](),
-	rt.ADTConstructor{
-		Name:      "None",
-		Type:      rt.TypeOf[option.Option_None[history.Commit]](),
-		Construct: func(args ...any) any { return option.Option_None[history.Commit]{} },
-	},
-	rt.ADTConstructor{
-		Name: "Some",
-		Type: rt.TypeOf[option.Option_Some[history.Commit]](),
-		Fields: []rt.ADTFieldSchema{
-			{},
-		},
-		Construct: func(args ...any) any {
-			return option.Option_Some[history.Commit]{
-				V0: args[0].(history.Commit),
-			}
-		},
-	},
-)
