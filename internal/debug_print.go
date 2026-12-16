@@ -11,48 +11,48 @@ import (
 	os "os"
 )
 
-//line internal/debug_print.gom:8
+//line debug_print.gom:8
 func fprintJson(w io.Writer, data any) struct{} {
-//line internal/debug_print.gom:9
+//line debug_print.gom:9
 	encoder := json.NewEncoder(w)
-//line internal/debug_print.gom:10
+//line debug_print.gom:10
 	encoder.SetIndent("", "  ")
-//line internal/debug_print.gom:11
+//line debug_print.gom:11
 	var tmp1 result.Result[struct{}, error]
-//line internal/debug_print.gom:11
+//line debug_print.gom:11
 	err := encoder.Encode(data)
-//line internal/debug_print.gom:11
+//line debug_print.gom:11
 	tmp1 = result.FromErr(err)
-//line internal/debug_print.gom:12
+//line debug_print.gom:12
 	switch tmp1.Tag() {
-//line internal/debug_print.gom:12
+//line debug_print.gom:12
 	case result.ResultTagOk:
-//line internal/debug_print.gom:12
+//line debug_print.gom:12
 		return struct{}{}
-//line internal/debug_print.gom:12
+//line debug_print.gom:12
 	case result.ResultTagErr:
-//line internal/debug_print.gom:12
+//line debug_print.gom:12
 		tmp3 := tmp1.Error
-//line internal/debug_print.gom:12
+//line debug_print.gom:12
 		tmp4 := tmp3
-//line internal/debug_print.gom:13
+//line debug_print.gom:13
 		log.Fatal(tmp4)
-//line internal/debug_print.gom:13
+//line debug_print.gom:13
 		return struct{}{}
-//line internal/debug_print.gom:13
+//line debug_print.gom:13
 	default:
-//line internal/debug_print.gom:11
+//line debug_print.gom:11
 		panic(rt.InvalidVariant("Result", tmp1))
-//line internal/debug_print.gom:12
+//line debug_print.gom:12
 	}
-//line internal/debug_print.gom:8
+//line debug_print.gom:8
 }
 
-//line internal/debug_print.gom:17
+//line debug_print.gom:17
 func PrintJson(data any) struct{} {
-//line internal/debug_print.gom:17
+//line debug_print.gom:17
 	tmp5 := io.Writer(os.Stdout)
-//line internal/debug_print.gom:17
+//line debug_print.gom:17
 	return fprintJson(tmp5, data)
-//line internal/debug_print.gom:17
+//line debug_print.gom:17
 }

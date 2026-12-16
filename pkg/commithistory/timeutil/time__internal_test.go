@@ -9,13 +9,13 @@ import (
 	time "time"
 )
 
-//line pkg/commithistory/timeutil/time.gom:10
+//line time.gom:10
 func TestMustParseRFC3339(t *testing.T) {
-//line pkg/commithistory/timeutil/time.gom:11
+//line time.gom:11
 	got := MustParse("2018-03-10T16:23:57+09:00")
-//line pkg/commithistory/timeutil/time.gom:12
+//line time.gom:12
 	tmp7 := got.Format(time.RFC3339)
-//line pkg/commithistory/timeutil/time.gom:12
+//line time.gom:12
 	testutil.AssertEq(t, tmp7 == "2018-03-10T16:23:57+09:00", strconv.Quote(tmp7), strconv.Quote("2018-03-10T16:23:57+09:00"), tmp7, "2018-03-10T16:23:57+09:00")
-//line pkg/commithistory/timeutil/time.gom:10
+//line time.gom:10
 }

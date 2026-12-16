@@ -15,3 +15,5 @@ require (
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/go-querystring v1.2.0 // indirect
 )
+
+replace github.com/podhmo/gom => ../gom

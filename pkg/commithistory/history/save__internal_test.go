@@ -13,99 +13,99 @@ import (
 	time "time"
 )
 
-//line pkg/commithistory/history/save.gom:46
+//line save.gom:46
 func TestSavePrependsCommitAndPreservesExistingRows(t *testing.T) {
-//line pkg/commithistory/history/save.gom:46
+//line save.gom:46
 	var r result.Result[struct{}, error]
-//line pkg/commithistory/history/save.gom:47
+//line save.gom:47
 	row := "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create"
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	tmp28 := row
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	tmp29 := tmp28 + "\n"
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	tmp30 := writeTempHistory(tmp29)
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	var filename string
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	switch tmp30.Tag() {
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	case result.ResultTagOk:
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 		filename = tmp30.Value
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	case result.ResultTagErr:
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 		t.Errorf("%v", tmp30.Error)
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 		return
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	default:
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 		panic(rt.InvalidVariant("result.Result", tmp30))
-//line pkg/commithistory/history/save.gom:48
+//line save.gom:48
 	}
-//line pkg/commithistory/history/save.gom:49
+//line save.gom:49
 	var tmp31 result.Result[time.Time, error]
-//line pkg/commithistory/history/save.gom:49
+//line save.gom:49
 	v, err := time.Parse(time.RFC3339, "2018-03-10T16:23:57+09:00")
-//line pkg/commithistory/history/save.gom:49
+//line save.gom:49
 	tmp31 = result.FromGo(v, err)
-//line pkg/commithistory/history/save.gom:49
+//line save.gom:49
 	createdAt := result.Get[time.Time, error](tmp31)
-//line pkg/commithistory/history/save.gom:51
+//line save.gom:51
 	tmp32 := Commit{ID: "435048d99f77300e5c33dd7ab46dbca2", Alias: "head", CreatedAt: createdAt, Action: "create"}
-//line pkg/commithistory/history/save.gom:51
+//line save.gom:51
 	c := rt.PtrMake[Commit](tmp32)
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 	tmp33 := saveFileResult(filename, c)
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 	switch tmp33.Tag() {
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 	case result.ResultTagOk:
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 		_ = tmp33.Value
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 	case result.ResultTagErr:
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 		t.Errorf("%v", tmp33.Error)
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 		return
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 	default:
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 		panic(rt.InvalidVariant("result.Result", tmp33))
-//line pkg/commithistory/history/save.gom:57
+//line save.gom:57
 	}
-//line pkg/commithistory/history/save.gom:58
+//line save.gom:58
 	tmp34, err1 := os.ReadFile(filename)
-//line pkg/commithistory/history/save.gom:58
+//line save.gom:58
 	if err1 != nil {
-//line pkg/commithistory/history/save.gom:58
+//line save.gom:58
 		t.Errorf("%v", err1)
-//line pkg/commithistory/history/save.gom:58
+//line save.gom:58
 		return
-//line pkg/commithistory/history/save.gom:58
+//line save.gom:58
 	}
-//line pkg/commithistory/history/save.gom:58
+//line save.gom:58
 	bytes := list.FromSlice(tmp34)
-//line pkg/commithistory/history/save.gom:59
+//line save.gom:59
 	tmp35 := string(bytes)
-//line pkg/commithistory/history/save.gom:59
+//line save.gom:59
 	tmp36 := row
-//line pkg/commithistory/history/save.gom:59
+//line save.gom:59
 	tmp37 := row
-//line pkg/commithistory/history/save.gom:59
+//line save.gom:59
 	tmp38 := tmp36 + "\n" + tmp37 + "\n"
-//line pkg/commithistory/history/save.gom:59
+//line save.gom:59
 	testutil.AssertEq(t, tmp35 == tmp38, strconv.Quote(tmp35), strconv.Quote(tmp38), tmp35, tmp38)
-//line pkg/commithistory/history/save.gom:60
+//line save.gom:60
 	err2 := os.Remove(filename)
-//line pkg/commithistory/history/save.gom:60
+//line save.gom:60
 	_ = result.FromErr(err2)
-//line pkg/commithistory/history/save.gom:61
+//line save.gom:61
 	r = result.Ok[struct{}, error](struct{}{})
-//line pkg/commithistory/history/save.gom:46
+//line save.gom:46
 	result.AssertOk(t, r)
-//line pkg/commithistory/history/save.gom:46
+//line save.gom:46
 }

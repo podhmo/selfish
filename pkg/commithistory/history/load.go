@@ -16,252 +16,252 @@ import (
 	os "os"
 )
 
-//line pkg/commithistory/history/load.gom:16
+//line load.gom:16
 func openHistoryFile(filename string) result.Result[*os.File, error] {
-//line pkg/commithistory/history/load.gom:17
+//line load.gom:17
 	tmp1 := any(filename)
-//line pkg/commithistory/history/load.gom:17
+//line load.gom:17
 	log.Printf("load. %q\n", tmp1)
-//line pkg/commithistory/history/load.gom:17
+//line load.gom:17
 	_ = struct{}{}
-//line pkg/commithistory/history/load.gom:18
+//line load.gom:18
 	var tmp2 result.Result[*os.File, error]
-//line pkg/commithistory/history/load.gom:18
+//line load.gom:18
 	v, err := os.Open(filename)
-//line pkg/commithistory/history/load.gom:18
+//line load.gom:18
 	tmp2 = result.FromGo(v, err)
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 	switch tmp2.Tag() {
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 	case result.ResultTagOk:
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 		tmp3 := tmp2.Value
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 		tmp4 := tmp3
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 		return result.Ok[*os.File, error](tmp4)
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 	case result.ResultTagErr:
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 		tmp5 := tmp2.Error
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 		tmp6 := tmp5
-//line pkg/commithistory/history/load.gom:20
+//line load.gom:20
 		var tmp7 result.Result[option.Option[fs.FileInfo], error]
-//line pkg/commithistory/history/load.gom:20
+//line load.gom:20
 		v1, err1 := os.Stat(filename)
-//line pkg/commithistory/history/load.gom:20
+//line load.gom:20
 		tmp7 = result.FromGo(option.FromGo(v1, v1 != nil), err1)
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 		switch tmp7.Tag() {
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 		case result.ResultTagOk:
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 			var tmp9 error
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 			v2 := pkgerrors.Wrap(tmp6, "open")
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 			if v2 == nil {
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 				panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 			}
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 			tmp9 = v2
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 			return result.Err[*os.File, error](tmp9)
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 		case result.ResultTagErr:
-//line pkg/commithistory/history/load.gom:22
+//line load.gom:22
 			return result.Err[*os.File, error](io.EOF)
-//line pkg/commithistory/history/load.gom:22
+//line load.gom:22
 		default:
-//line pkg/commithistory/history/load.gom:20
+//line load.gom:20
 			panic(rt.InvalidVariant("Result", tmp7))
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 		}
-//line pkg/commithistory/history/load.gom:21
+//line load.gom:21
 	default:
-//line pkg/commithistory/history/load.gom:18
+//line load.gom:18
 		panic(rt.InvalidVariant("Result", tmp2))
-//line pkg/commithistory/history/load.gom:19
+//line load.gom:19
 	}
-//line pkg/commithistory/history/load.gom:16
+//line load.gom:16
 }
 
-//line pkg/commithistory/history/load.gom:27
+//line load.gom:27
 func findIn(reader *csv.Reader, ob *Commit, alias string) result.Result[struct{}, error] {
-//line pkg/commithistory/history/load.gom:27
+//line load.gom:27
 	for {
-//line pkg/commithistory/history/load.gom:27
+//line load.gom:27
 		var tmp11 result.Result[list.List[string], error]
-//line pkg/commithistory/history/load.gom:27
+//line load.gom:27
 		v3, err2 := reader.Read()
-//line pkg/commithistory/history/load.gom:27
+//line load.gom:27
 		tmp11 = result.FromGo(list.FromSlice(v3), err2)
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 		switch tmp11.Tag() {
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 		case result.ResultTagOk:
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			tmp12 := tmp11.Value
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			tmp13 := tmp12
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			tmp15 := list.Length[string](tmp13)
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			tmp16 := tmp15 < 4
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			if tmp16 {
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 				tmp17 := any(tmp13)
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 				var tmp18 error
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 				v4 := pkgerrors.Errorf("too few %q", tmp17)
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 				if v4 == nil {
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 					panic("gom: errors.Errorf returned nil error — its binding declares a never-nil GoError result")
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 				}
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 				tmp18 = v4
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 				return result.Err[struct{}, error](tmp18)
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			} else {
-//line pkg/commithistory/history/load.gom:29
+//line load.gom:29
 				tmp14 := matchCommit(ob, tmp13, alias)
-//line pkg/commithistory/history/load.gom:29
+//line load.gom:29
 				if tmp14 {
-//line pkg/commithistory/history/load.gom:29
+//line load.gom:29
 					return parseCommit(ob, tmp13)
-//line pkg/commithistory/history/load.gom:29
+//line load.gom:29
 				} else {
-//line pkg/commithistory/history/load.gom:29
+//line load.gom:29
 					continue
-//line pkg/commithistory/history/load.gom:29
+//line load.gom:29
 				}
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			}
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 		case result.ResultTagErr:
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			tmp19 := tmp11.Error
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 			tmp20 := tmp19
-//line pkg/commithistory/history/load.gom:31
+//line load.gom:31
 			tmp22 := stderrors.Is(tmp20, io.EOF)
-//line pkg/commithistory/history/load.gom:31
+//line load.gom:31
 			if tmp22 {
-//line pkg/commithistory/history/load.gom:31
+//line load.gom:31
 				return result.Err[struct{}, error](io.EOF)
-//line pkg/commithistory/history/load.gom:31
+//line load.gom:31
 			} else {
-//line pkg/commithistory/history/load.gom:32
+//line load.gom:32
 				var tmp21 error
-//line pkg/commithistory/history/load.gom:32
+//line load.gom:32
 				v5 := pkgerrors.Wrap(tmp20, "csv readline")
-//line pkg/commithistory/history/load.gom:32
+//line load.gom:32
 				if v5 == nil {
-//line pkg/commithistory/history/load.gom:32
+//line load.gom:32
 					panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
-//line pkg/commithistory/history/load.gom:32
+//line load.gom:32
 				}
-//line pkg/commithistory/history/load.gom:32
+//line load.gom:32
 				tmp21 = v5
-//line pkg/commithistory/history/load.gom:32
+//line load.gom:32
 				return result.Err[struct{}, error](tmp21)
-//line pkg/commithistory/history/load.gom:31
+//line load.gom:31
 			}
-//line pkg/commithistory/history/load.gom:31
+//line load.gom:31
 		default:
-//line pkg/commithistory/history/load.gom:27
+//line load.gom:27
 			panic(rt.InvalidVariant("Result", tmp11))
-//line pkg/commithistory/history/load.gom:28
+//line load.gom:28
 		}
-//line pkg/commithistory/history/load.gom:27
+//line load.gom:27
 	}
-//line pkg/commithistory/history/load.gom:27
+//line load.gom:27
 }
 
-//line pkg/commithistory/history/load.gom:36
+//line load.gom:36
 func loadFileResult(filename string, ob *Commit, alias string) result.Result[struct{}, error] {
-//line pkg/commithistory/history/load.gom:38
+//line load.gom:38
 	tmp26 := func(s *rt.Scope) result.Result[struct{}, error] {
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 		tmp23 := openHistoryFile(filename)
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 		var fp *os.File
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 		switch tmp23.Tag() {
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 		case result.ResultTagOk:
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 			fp = tmp23.Value
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 		case result.ResultTagErr:
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 			return result.Err[struct{}, error](tmp23.Error)
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 		default:
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 			panic(rt.InvalidVariant("result.Result", tmp23))
-//line pkg/commithistory/history/load.gom:39
+//line load.gom:39
 		}
-//line pkg/commithistory/history/load.gom:40
+//line load.gom:40
 		tmp24 := func(_ struct{}) struct{} {
-//line pkg/commithistory/history/load.gom:40
+//line load.gom:40
 			err3 := fp.Close()
-//line pkg/commithistory/history/load.gom:40
+//line load.gom:40
 			_ = result.FromErr(err3)
-//line pkg/commithistory/history/load.gom:40
+//line load.gom:40
 			return struct{}{}
-//line pkg/commithistory/history/load.gom:40
+//line load.gom:40
 		}
-//line pkg/commithistory/history/load.gom:40
+//line load.gom:40
 		tmp56 := tmp24
-//line pkg/commithistory/history/load.gom:40
+//line load.gom:40
 		defer tmp56(struct{}{})
-//line pkg/commithistory/history/load.gom:41
+//line load.gom:41
 		tmp25 := io.Reader(fp)
-//line pkg/commithistory/history/load.gom:41
+//line load.gom:41
 		reader := csv.NewReader(tmp25)
-//line pkg/commithistory/history/load.gom:42
+//line load.gom:42
 		return findIn(reader, ob, alias)
-//line pkg/commithistory/history/load.gom:38
+//line load.gom:38
 	}
-//line pkg/commithistory/history/load.gom:37
+//line load.gom:37
 	tmp57 := rt.NewScope()
-//line pkg/commithistory/history/load.gom:37
+//line load.gom:37
 	return tmp26(tmp57)
-//line pkg/commithistory/history/load.gom:36
+//line load.gom:36
 }
 
-//line pkg/commithistory/history/load.gom:45
+//line load.gom:45
 func LoadFile(filename string, ob *Commit, alias string) error {
-//line pkg/commithistory/history/load.gom:45
+//line load.gom:45
 	tmp27 := loadFileResult(filename, ob, alias)
-//line pkg/commithistory/history/load.gom:49
+//line load.gom:49
 	switch tmp27.Tag() {
-//line pkg/commithistory/history/load.gom:49
+//line load.gom:49
 	case result.ResultTagOk:
-//line pkg/commithistory/history/load.gom:49
+//line load.gom:49
 		return rt.Nil[error]()
-//line pkg/commithistory/history/load.gom:49
+//line load.gom:49
 	case result.ResultTagErr:
-//line pkg/commithistory/history/load.gom:49
+//line load.gom:49
 		tmp29 := tmp27.Error
-//line pkg/commithistory/history/load.gom:49
+//line load.gom:49
 		tmp30 := tmp29
-//line pkg/commithistory/history/load.gom:50
+//line load.gom:50
 		return tmp30
-//line pkg/commithistory/history/load.gom:50
+//line load.gom:50
 	default:
-//line pkg/commithistory/history/load.gom:45
+//line load.gom:45
 		panic(rt.InvalidVariant("Result", tmp27))
-//line pkg/commithistory/history/load.gom:49
+//line load.gom:49
 	}
-//line pkg/commithistory/history/load.gom:45
+//line load.gom:45
 }

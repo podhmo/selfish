@@ -8,39 +8,39 @@ import (
 	time "time"
 )
 
-//line pkg/commithistory/timeutil/time.gom:5
+//line time.gom:5
 func MustParse(s string) time.Time {
-//line pkg/commithistory/timeutil/time.gom:5
+//line time.gom:5
 	var tmp1 result.Result[time.Time, error]
-//line pkg/commithistory/timeutil/time.gom:5
+//line time.gom:5
 	v, err := time.Parse(time.RFC3339, s)
-//line pkg/commithistory/timeutil/time.gom:5
+//line time.gom:5
 	tmp1 = result.FromGo(v, err)
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 	switch tmp1.Tag() {
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 	case result.ResultTagOk:
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 		tmp2 := tmp1.Value
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 		tmp3 := tmp2
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 		return tmp3
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 	case result.ResultTagErr:
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 		tmp4 := tmp1.Error
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 		tmp5 := tmp4
-//line pkg/commithistory/timeutil/time.gom:7
+//line time.gom:7
 		tmp6 := result.Err[time.Time, error](tmp5)
-//line pkg/commithistory/timeutil/time.gom:7
+//line time.gom:7
 		return result.Get[time.Time, error](tmp6)
-//line pkg/commithistory/timeutil/time.gom:7
+//line time.gom:7
 	default:
-//line pkg/commithistory/timeutil/time.gom:5
+//line time.gom:5
 		panic(rt.InvalidVariant("Result", tmp1))
-//line pkg/commithistory/timeutil/time.gom:6
+//line time.gom:6
 	}
-//line pkg/commithistory/timeutil/time.gom:5
+//line time.gom:5
 }

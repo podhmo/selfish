@@ -6,5 +6,5 @@ import (
 	history "github.com/podhmo/selfish/pkg/commithistory/history"
 )
 
-//line pkg/commithistory/commit.gom:5
+//line commit.gom:5
 type Commit = history.Commit

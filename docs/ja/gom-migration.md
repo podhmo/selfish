@@ -7,7 +7,7 @@
 - 調査基準 SHA: `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`
 - 最終検証コミット: `02fc2de`
 - Go: `go1.27.1 linux/amd64`
-- Gom: `github.com/podhmo/gom v0.1.0` (`go install github.com/podhmo/gom/cmd/gom@v0.1.0`)
+- Gom: commit `9da7be243ad8ef46325fd0c2f71c517f2fc3fd9c` を sibling clone `../gom` に置き、`replace github.com/podhmo/gom => ../gom` で参照する。compiler は `(cd ../gom && go install ./cmd/gom)` で入れる
 - CLI oracle: `scripts/compare-cli.sh`。基準 SHA を一時ディレクトリへ `git archive` で展開してビルドし、候補から再ビルドしない
 - 再生成・インストール検査: `make verify-gom` / `scripts/verify-gom.sh`
 
@@ -123,12 +123,7 @@ Gom 側の挙動テスト:
 ### 3. 外部連携を移す
 
 - `internal` の Config / ClientType、debug JSON、fake transport、gist model、client、App を Gom 化した
-- `github.NewClient(github.WithHTTPClient(client))` は最初 core invariant `E0901 invalid conversion kind 0` になった。`WithHTTPClient` の戻り値は Gom からは raw func type に見え、variadic parameter の defined func type `github.ClientOptionsFunc` へ暗黙変換できないためだった。手書き shim を一度置いたが、最終的には次で表現できたため shim は削除した
-
-```gom
-let opt = Go.conv (github.WithHTTPClient client) : github.ClientOptionsFunc
-github.NewClient opt
-```
+- `github.NewClient(github.WithHTTPClient(client))` は最初 core invariant `E0901 invalid conversion kind 0` になった。`WithHTTPClient` の戻り値は Gom からは raw func type に見え、variadic parameter の defined func type `github.ClientOptionsFunc` へ暗黙変換できないためだった。移行時は `Go.conv` で explicit conversion を書いたが、wave102 の implicit conversion 以降は直接 `github.NewClient (github.WithHTTPClient client)` と書ける
 
 残件:
 
