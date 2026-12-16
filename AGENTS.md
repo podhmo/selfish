@@ -1,6 +1,6 @@
 # AGENTS.md
 
-このリポジトリでは selfish を Go から Gom へ段階的に移行する。対象 Issue: <https://github.com/podhmo/selfish/issues/42>
+selfish の production code は Gom で書く。`.gom` / `.gomi` が編集元で、生成された `.go` と `*_test.go` はコミットするが直接編集しない。
 
 ## Gom を読み書きするとき
 
@@ -16,9 +16,7 @@ export PATH="$(go env GOPATH)/bin:$PATH"
 gom version
 ```
 
-## 生成物と検証
+## 検証
 
-- `.gom` / `.gomi` が編集元。生成された `.go` と `*_test.go` はコミットするが、直接編集しない。
-- 生成・検査対象と再生成手順は `docs/ja/gom-migration.md` の対応表に合わせる。
-- 変更後は `make test` と `./scripts/compare-cli.sh` を実行する。Gom 対象が増えたら `gom fmt --check`、`gom check`、`gom test`、クリーンな checkout での `go install ./...` も確認する。
-- 比較基準は Issue に固定された SHA `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`。比較元は候補から再ビルドしない。
+- Gom 関連の変更後は `make verify-gom` を実行する。生成・検査対象と再生成手順は `scripts/verify-gom.sh` に合わせる。
+- CLI oracle の比較基準は `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`。比較元は候補から再ビルドしない。
