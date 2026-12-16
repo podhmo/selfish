@@ -9,10 +9,6 @@ import go "os"
 import go "path/filepath"
 import go "strings"
 
-extern go "github.com/pkg/errors" {
-  fn Wrap (err: GoError) (message: String) -> GoError
-}
-
 type alias Commit = commithistory.Commit
 
 fn heading_title (lines: List String) -> Option String = match lines {

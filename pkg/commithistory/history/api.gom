@@ -3,4 +3,9 @@ package history
 import go stderrors "errors"
 import go "io"
 
+extern go "github.com/pkg/errors" {
+  fn Errorf (format: String) (args: List Go.Any) -> GoError
+  fn Wrap (err: GoError) (message: String) -> GoError
+}
+
 fn is_not_found (err: GoError) -> Bool = stderrors.Is (err, io.EOF)

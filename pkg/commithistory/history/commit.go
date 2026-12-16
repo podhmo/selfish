@@ -13,195 +13,195 @@ import (
 	time "time"
 )
 
-//line commit.gom:13
+//line commit.gom:9
 type Commit struct {
-//line commit.gom:13
+//line commit.gom:9
 	ID string
-//line commit.gom:13
+//line commit.gom:9
 	Alias string
-//line commit.gom:13
+//line commit.gom:9
 	CreatedAt time.Time
-//line commit.gom:13
+//line commit.gom:9
 	Action string
-//line commit.gom:13
+//line commit.gom:9
 }
 
-//line commit.gom:13
+//line commit.gom:9
 func gomShowInit_Commit() {
-//line commit.gom:13
+//line commit.gom:9
 	_ = rt.RegisterShowRecord(rt.TypeOf[Commit](), false, "i_d", "alias", "created_at", "action")
-//line commit.gom:13
+//line commit.gom:9
 }
 
-//line commit.gom:13
+//line commit.gom:9
 var _ = func() bool { gomShowInit_Commit(); return true }()
 
-//line commit.gom:16
+//line commit.gom:12
 func matchCommit(c *Commit, record list.List[string], alias string) bool {
-//line commit.gom:16
+//line commit.gom:12
 	tmp1 := list.Get[string](1, record)
-//line commit.gom:19
+//line commit.gom:15
 	switch v := tmp1.(type) {
-//line commit.gom:19
+//line commit.gom:15
 	case option.Option_Some[string]:
-//line commit.gom:19
+//line commit.gom:15
 		return v.V0 == alias
-//line commit.gom:19
+//line commit.gom:15
 	case option.Option_None[string]:
-//line commit.gom:20
+//line commit.gom:16
 		return false
-//line commit.gom:20
+//line commit.gom:16
 	default:
-//line commit.gom:16
+//line commit.gom:12
 		panic(rt.InvalidVariant("Option", tmp1))
-//line commit.gom:19
+//line commit.gom:15
 	}
-//line commit.gom:16
+//line commit.gom:12
 }
 
-//line commit.gom:16
+//line commit.gom:12
 func (c *Commit) Match(record []string, alias string) bool {
-//line commit.gom:16
+//line commit.gom:12
 	return matchCommit(c, list.List[string](append([]string{}, record...)), alias)
-//line commit.gom:16
+//line commit.gom:12
 }
 
-//line commit.gom:24
+//line commit.gom:20
 func parseCommit(c *Commit, xs list.List[string]) result.Result[struct{}, error] {
-//line commit.gom:24
+//line commit.gom:20
 	tmp17 := list.Length[string](xs)
-//line commit.gom:24
+//line commit.gom:20
 	tmp18 := tmp17 < 4
-//line commit.gom:24
+//line commit.gom:20
 	if tmp18 {
-//line commit.gom:25
+//line commit.gom:21
 		tmp19 := any(xs)
-//line commit.gom:25
+//line commit.gom:21
 		var tmp20 error
-//line commit.gom:25
+//line commit.gom:21
 		v1 := pkgerrors.Errorf("too few %q", tmp19)
-//line commit.gom:25
+//line commit.gom:21
 		if v1 == nil {
-//line commit.gom:25
+//line commit.gom:21
 			panic("gom: errors.Errorf returned nil error — its binding declares a never-nil GoError result")
-//line commit.gom:25
+//line commit.gom:21
 		}
-//line commit.gom:25
+//line commit.gom:21
 		tmp20 = v1
-//line commit.gom:25
+//line commit.gom:21
 		return result.Err[struct{}, error](tmp20)
-//line commit.gom:24
+//line commit.gom:20
 	} else {
-//line commit.gom:27
+//line commit.gom:23
 		tmp4 := list.Get[string](2, xs)
-//line commit.gom:27
+//line commit.gom:23
 		createdText := option.Get[string](tmp4)
-//line commit.gom:28
+//line commit.gom:24
 		var tmp5 result.Result[time.Time, error]
-//line commit.gom:28
+//line commit.gom:24
 		v2, err := time.Parse(time.RFC3339, createdText)
-//line commit.gom:28
+//line commit.gom:24
 		tmp5 = result.FromGo(v2, err)
-//line commit.gom:29
+//line commit.gom:25
 		switch tmp5.Tag() {
-//line commit.gom:29
+//line commit.gom:25
 		case result.ResultTagOk:
-//line commit.gom:29
+//line commit.gom:25
 			tmp6 := tmp5.Value
-//line commit.gom:29
+//line commit.gom:25
 			tmp7 := tmp6
-//line commit.gom:30
+//line commit.gom:26
 			cur := rt.PtrGet[Commit](c)
-//line commit.gom:34
+//line commit.gom:30
 			tmp8 := list.Get[string](0, xs)
-//line commit.gom:34
+//line commit.gom:30
 			tmp9 := option.Get[string](tmp8)
-//line commit.gom:35
-			tmp10 := list.Get[string](1, xs)
-//line commit.gom:35
-			tmp11 := option.Get[string](tmp10)
-//line commit.gom:37
-			tmp12 := list.Get[string](3, xs)
-//line commit.gom:37
-			tmp13 := option.Get[string](tmp12)
-//line commit.gom:33
-			var tmp14 Commit
-//line commit.gom:33
-			u := cur
-//line commit.gom:34
-			u.ID = tmp9
-//line commit.gom:35
-			u.Alias = tmp11
-//line commit.gom:36
-			u.CreatedAt = tmp7
-//line commit.gom:37
-			u.Action = tmp13
-//line commit.gom:37
-			tmp14 = u
 //line commit.gom:31
+			tmp10 := list.Get[string](1, xs)
+//line commit.gom:31
+			tmp11 := option.Get[string](tmp10)
+//line commit.gom:33
+			tmp12 := list.Get[string](3, xs)
+//line commit.gom:33
+			tmp13 := option.Get[string](tmp12)
+//line commit.gom:29
+			var tmp14 Commit
+//line commit.gom:29
+			u := cur
+//line commit.gom:30
+			u.ID = tmp9
+//line commit.gom:31
+			u.Alias = tmp11
+//line commit.gom:32
+			u.CreatedAt = tmp7
+//line commit.gom:33
+			u.Action = tmp13
+//line commit.gom:33
+			tmp14 = u
+//line commit.gom:27
 			rt.PtrSet[Commit](c, tmp14)
-//line commit.gom:39
+//line commit.gom:35
 			return result.Ok[struct{}, error](struct{}{})
-//line commit.gom:29
+//line commit.gom:25
 		case result.ResultTagErr:
-//line commit.gom:29
+//line commit.gom:25
 			tmp15 := tmp5.Error
-//line commit.gom:29
+//line commit.gom:25
 			tmp16 := tmp15
-//line commit.gom:41
+//line commit.gom:37
 			return result.Err[struct{}, error](tmp16)
-//line commit.gom:41
+//line commit.gom:37
 		default:
-//line commit.gom:28
+//line commit.gom:24
 			panic(rt.InvalidVariant("Result", tmp5))
-//line commit.gom:29
+//line commit.gom:25
 		}
-//line commit.gom:24
+//line commit.gom:20
 	}
-//line commit.gom:24
+//line commit.gom:20
 }
 
-//line commit.gom:24
+//line commit.gom:20
 func (c *Commit) Parse(xs []string) error {
-//line commit.gom:24
+//line commit.gom:20
 	_, err := result.ToGo(parseCommit(c, list.List[string](append([]string{}, xs...))))
-//line commit.gom:24
+//line commit.gom:20
 	return err
-//line commit.gom:24
+//line commit.gom:20
 }
 
-//line commit.gom:46
+//line commit.gom:42
 func unparseCommit(c *Commit, w io.Writer) result.Result[struct{}, error] {
-//line commit.gom:47
+//line commit.gom:43
 	cur := rt.PtrGet[Commit](c)
-//line commit.gom:48
+//line commit.gom:44
 	csvwriter := csv.NewWriter(w)
-//line commit.gom:49
+//line commit.gom:45
 	tmp21 := cur.CreatedAt.Format(time.RFC3339)
-//line commit.gom:49
+//line commit.gom:45
 	row := list.List[string]{cur.ID, cur.Alias, tmp21, cur.Action}
-//line commit.gom:50
-	tmp22 := row.ToSlice()
-//line commit.gom:50
-	err1 := csvwriter.Write(tmp22)
-//line commit.gom:50
-	if err1 != nil {
-//line commit.gom:50
-		return result.Err[struct{}, error](err1)
-//line commit.gom:50
-	}
-//line commit.gom:51
-	csvwriter.Flush()
-//line commit.gom:52
-	return result.Ok[struct{}, error](struct{}{})
 //line commit.gom:46
+	tmp22 := row.ToSlice()
+//line commit.gom:46
+	err1 := csvwriter.Write(tmp22)
+//line commit.gom:46
+	if err1 != nil {
+//line commit.gom:46
+		return result.Err[struct{}, error](err1)
+//line commit.gom:46
+	}
+//line commit.gom:47
+	csvwriter.Flush()
+//line commit.gom:48
+	return result.Ok[struct{}, error](struct{}{})
+//line commit.gom:42
 }
 
-//line commit.gom:46
+//line commit.gom:42
 func (c *Commit) Unparse(w io.Writer) error {
-//line commit.gom:46
+//line commit.gom:42
 	_, err := result.ToGo(unparseCommit(c, w))
-//line commit.gom:46
+//line commit.gom:42
 	return err
-//line commit.gom:46
+//line commit.gom:42
 }

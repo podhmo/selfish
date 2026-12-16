@@ -4,16 +4,14 @@
 
 ## Gom を読み書きするとき
 
-- Go 1.27 以上、Gom commit `9da7be243ad8ef46325fd0c2f71c517f2fc3fd9c` を sibling clone `../gom` から使う。
+- Go 1.27 以上、Gom v0.1.1 を使う。
 - `.gom` / `.gomi` を読む・書く前に `gom guide gom-agent-guide/SKILL.md` を読む。設計・レビュー時は `gom guide idiomatic-gom/SKILL.md` も読む。
 - API は `gom list` と `gom info <標準ライブラリ名>`、診断は `gom explain <コード>` で確認する。記憶だけで構文を書かない。
 
 セットアップ:
 
 ```sh
-if [ ! -d ../gom ]; then git clone https://github.com/podhmo/gom.git ../gom; fi
-git -C ../gom checkout 9da7be243ad8ef46325fd0c2f71c517f2fc3fd9c
-(cd ../gom && go install ./cmd/gom)
+go install github.com/podhmo/gom/cmd/gom@v0.1.1
 export PATH="$(go env GOPATH)/bin:$PATH"
 gom version
 ```

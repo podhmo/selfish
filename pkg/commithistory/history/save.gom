@@ -6,10 +6,6 @@ import go "log"
 import go "os"
 import go "time"
 
-extern go "github.com/pkg/errors" {
-  fn Wrap (err: GoError) (message: String) -> GoError
-}
-
 fn open_copy_source (filename: String) -> Result (Ptr os.File) GoError = match os.Open filename {
   Ok rp -> Ok rp
   Err open_err -> match os.Stat filename {

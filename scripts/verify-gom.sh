@@ -3,13 +3,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if [ ! -d ../gom/.git ]; then
-  echo "missing sibling gom clone: clone https://github.com/podhmo/gom.git as ../gom" >&2
-  exit 1
-fi
-gom_repo=$(cd ../gom && pwd)
-gom_commit=$(git -C "$gom_repo" rev-parse HEAD)
-
 gom_bin="${GOM:-}"
 if [ -z "$gom_bin" ]; then
   if command -v gom >/dev/null 2>&1; then
@@ -49,9 +42,6 @@ go test ./...
 ./scripts/compare-cli.sh
 git diff --exit-code HEAD
 test -z "$(git status --porcelain --untracked-files=all)"
-
-git clone --quiet "$gom_repo" "$tmp/gom"
-git -C "$tmp/gom" checkout --quiet "$gom_commit"
 
 clone_dir="$tmp/clean-checkout"
 git clone --quiet . "$clone_dir"

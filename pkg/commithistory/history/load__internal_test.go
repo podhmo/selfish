@@ -14,336 +14,336 @@ import (
 	testing "testing"
 )
 
-//line load.gom:54
+//line load.gom:49
 func writeTempHistory(content string) result.Result[string, error] {
-//line load.gom:55
+//line load.gom:50
 	fp, err := os.CreateTemp(".", "load")
-//line load.gom:55
+//line load.gom:50
 	if err != nil {
-//line load.gom:55
+//line load.gom:50
 		return result.Err[string, error](err)
-//line load.gom:55
+//line load.gom:50
 	}
-//line load.gom:56
+//line load.gom:51
 	filename := fp.Name()
-//line load.gom:57
+//line load.gom:52
 	err1 := fp.Close()
-//line load.gom:57
+//line load.gom:52
 	_ = result.FromErr(err1)
-//line load.gom:58
+//line load.gom:53
 	bytes := []byte(content)
-//line load.gom:59
-	tmp31 := list.FromSlice(bytes)
-//line load.gom:59
-	tmp32 := tmp31.ToSlice()
-//line load.gom:59
-	err2 := os.WriteFile(filename, tmp32, fs.FileMode(0o644))
-//line load.gom:59
-	if err2 != nil {
-//line load.gom:59
-		return result.Err[string, error](err2)
-//line load.gom:59
-	}
-//line load.gom:60
-	return result.Ok[string, error](filename)
 //line load.gom:54
+	tmp31 := list.FromSlice(bytes)
+//line load.gom:54
+	tmp32 := tmp31.ToSlice()
+//line load.gom:54
+	err2 := os.WriteFile(filename, tmp32, fs.FileMode(0o644))
+//line load.gom:54
+	if err2 != nil {
+//line load.gom:54
+		return result.Err[string, error](err2)
+//line load.gom:54
+	}
+//line load.gom:55
+	return result.Ok[string, error](filename)
+//line load.gom:49
 }
 
-//line load.gom:63
+//line load.gom:58
 func TestLoadMissingHistoryIsNotFound(t *testing.T) {
-//line load.gom:63
+//line load.gom:58
 	var r result.Result[struct{}, error]
-//line load.gom:64
+//line load.gom:59
 	ob := rt.PtrNew[Commit]()
-//line load.gom:65
+//line load.gom:60
 	tmp33 := loadFileResult("./notfound.history", ob, "head")
-//line load.gom:66
+//line load.gom:61
 	switch tmp33.Tag() {
-//line load.gom:66
+//line load.gom:61
 	case result.ResultTagOk:
-//line load.gom:66
+//line load.gom:61
 		rt.Assert(t, false)
-//line load.gom:66
+//line load.gom:61
 	case result.ResultTagErr:
-//line load.gom:66
+//line load.gom:61
 		tmp35 := tmp33.Error
-//line load.gom:66
+//line load.gom:61
 		tmp36 := tmp35
-//line load.gom:67
+//line load.gom:62
 		tmp37 := IsNotFound(tmp36)
-//line load.gom:67
+//line load.gom:62
 		rt.Assert(t, tmp37)
-//line load.gom:67
+//line load.gom:62
 	default:
-//line load.gom:65
+//line load.gom:60
 		panic(rt.InvalidVariant("Result", tmp33))
-//line load.gom:66
+//line load.gom:61
 	}
-//line load.gom:69
+//line load.gom:64
 	r = result.Ok[struct{}, error](struct{}{})
-//line load.gom:63
+//line load.gom:58
 	result.AssertOk(t, r)
-//line load.gom:63
+//line load.gom:58
 }
 
-//line load.gom:72
+//line load.gom:67
 func TestLoadFindsCommitByAlias(t *testing.T) {
-//line load.gom:72
+//line load.gom:67
 	var r1 result.Result[struct{}, error]
-//line load.gom:74
+//line load.gom:69
 	tmp38 := writeTempHistory("435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n")
-//line load.gom:74
+//line load.gom:69
 	var filename string
-//line load.gom:74
+//line load.gom:69
 	switch tmp38.Tag() {
-//line load.gom:74
+//line load.gom:69
 	case result.ResultTagOk:
-//line load.gom:74
+//line load.gom:69
 		filename = tmp38.Value
-//line load.gom:74
+//line load.gom:69
 	case result.ResultTagErr:
-//line load.gom:74
+//line load.gom:69
 		t.Errorf("%v", tmp38.Error)
-//line load.gom:74
+//line load.gom:69
 		return
-//line load.gom:74
+//line load.gom:69
 	default:
-//line load.gom:74
+//line load.gom:69
 		panic(rt.InvalidVariant("result.Result", tmp38))
-//line load.gom:74
+//line load.gom:69
 	}
-//line load.gom:76
+//line load.gom:71
 	ob := rt.PtrNew[Commit]()
-//line load.gom:77
+//line load.gom:72
 	tmp39 := loadFileResult(filename, ob, "head")
-//line load.gom:77
+//line load.gom:72
 	switch tmp39.Tag() {
-//line load.gom:77
+//line load.gom:72
 	case result.ResultTagOk:
-//line load.gom:77
+//line load.gom:72
 		_ = tmp39.Value
-//line load.gom:77
+//line load.gom:72
 	case result.ResultTagErr:
-//line load.gom:77
+//line load.gom:72
 		t.Errorf("%v", tmp39.Error)
-//line load.gom:77
+//line load.gom:72
 		return
-//line load.gom:77
+//line load.gom:72
 	default:
-//line load.gom:77
+//line load.gom:72
 		panic(rt.InvalidVariant("result.Result", tmp39))
-//line load.gom:77
+//line load.gom:72
 	}
-//line load.gom:78
+//line load.gom:73
 	got := rt.PtrGet[Commit](ob)
-//line load.gom:79
+//line load.gom:74
 	testutil.AssertEq(t, got.ID == "435048d99f77300e5c33dd7ab46dbca2", strconv.Quote(got.ID), strconv.Quote("435048d99f77300e5c33dd7ab46dbca2"), got.ID, "435048d99f77300e5c33dd7ab46dbca2")
-//line load.gom:80
+//line load.gom:75
 	testutil.AssertEq(t, got.Alias == "head", strconv.Quote(got.Alias), strconv.Quote("head"), got.Alias, "head")
-//line load.gom:81
+//line load.gom:76
 	testutil.AssertEq(t, got.Action == "create", strconv.Quote(got.Action), strconv.Quote("create"), got.Action, "create")
-//line load.gom:82
+//line load.gom:77
 	err3 := os.Remove(filename)
-//line load.gom:82
+//line load.gom:77
 	_ = result.FromErr(err3)
-//line load.gom:83
+//line load.gom:78
 	r1 = result.Ok[struct{}, error](struct{}{})
-//line load.gom:72
+//line load.gom:67
 	result.AssertOk(t, r1)
-//line load.gom:72
+//line load.gom:67
 }
 
-//line load.gom:86
+//line load.gom:81
 func TestLoadMissingAliasIsNotFound(t *testing.T) {
-//line load.gom:86
+//line load.gom:81
 	var r2 result.Result[struct{}, error]
-//line load.gom:88
+//line load.gom:83
 	tmp40 := writeTempHistory("435048d99f77300e5c33dd7ab46dbca2,todo,2018-03-10T16:23:57+09:00,create\n")
-//line load.gom:88
+//line load.gom:83
 	var filename string
-//line load.gom:88
+//line load.gom:83
 	switch tmp40.Tag() {
-//line load.gom:88
+//line load.gom:83
 	case result.ResultTagOk:
-//line load.gom:88
+//line load.gom:83
 		filename = tmp40.Value
-//line load.gom:88
+//line load.gom:83
 	case result.ResultTagErr:
-//line load.gom:88
+//line load.gom:83
 		t.Errorf("%v", tmp40.Error)
-//line load.gom:88
+//line load.gom:83
 		return
+//line load.gom:83
+	default:
+//line load.gom:83
+		panic(rt.InvalidVariant("result.Result", tmp40))
+//line load.gom:83
+	}
+//line load.gom:85
+	ob := rt.PtrNew[Commit]()
+//line load.gom:86
+	tmp41 := loadFileResult(filename, ob, "head")
+//line load.gom:87
+	switch tmp41.Tag() {
+//line load.gom:87
+	case result.ResultTagOk:
+//line load.gom:87
+		rt.Assert(t, false)
+//line load.gom:87
+	case result.ResultTagErr:
+//line load.gom:87
+		tmp43 := tmp41.Error
+//line load.gom:87
+		tmp44 := tmp43
+//line load.gom:88
+		tmp45 := IsNotFound(tmp44)
+//line load.gom:88
+		rt.Assert(t, tmp45)
 //line load.gom:88
 	default:
-//line load.gom:88
-		panic(rt.InvalidVariant("result.Result", tmp40))
-//line load.gom:88
+//line load.gom:86
+		panic(rt.InvalidVariant("Result", tmp41))
+//line load.gom:87
 	}
 //line load.gom:90
-	ob := rt.PtrNew[Commit]()
-//line load.gom:91
-	tmp41 := loadFileResult(filename, ob, "head")
-//line load.gom:92
-	switch tmp41.Tag() {
-//line load.gom:92
-	case result.ResultTagOk:
-//line load.gom:92
-		rt.Assert(t, false)
-//line load.gom:92
-	case result.ResultTagErr:
-//line load.gom:92
-		tmp43 := tmp41.Error
-//line load.gom:92
-		tmp44 := tmp43
-//line load.gom:93
-		tmp45 := IsNotFound(tmp44)
-//line load.gom:93
-		rt.Assert(t, tmp45)
-//line load.gom:93
-	default:
-//line load.gom:91
-		panic(rt.InvalidVariant("Result", tmp41))
-//line load.gom:92
-	}
-//line load.gom:95
 	err4 := os.Remove(filename)
-//line load.gom:95
+//line load.gom:90
 	_ = result.FromErr(err4)
-//line load.gom:96
+//line load.gom:91
 	r2 = result.Ok[struct{}, error](struct{}{})
-//line load.gom:86
+//line load.gom:81
 	result.AssertOk(t, r2)
-//line load.gom:86
+//line load.gom:81
 }
 
-//line load.gom:99
+//line load.gom:94
 func TestLoadMalformedShortRowIsAnError(t *testing.T) {
-//line load.gom:99
+//line load.gom:94
 	var r3 result.Result[struct{}, error]
-//line load.gom:100
+//line load.gom:95
 	tmp46 := writeTempHistory("malformed\n")
-//line load.gom:100
+//line load.gom:95
 	var filename string
-//line load.gom:100
+//line load.gom:95
 	switch tmp46.Tag() {
-//line load.gom:100
+//line load.gom:95
 	case result.ResultTagOk:
-//line load.gom:100
+//line load.gom:95
 		filename = tmp46.Value
-//line load.gom:100
+//line load.gom:95
 	case result.ResultTagErr:
-//line load.gom:100
+//line load.gom:95
 		t.Errorf("%v", tmp46.Error)
-//line load.gom:100
+//line load.gom:95
 		return
-//line load.gom:100
+//line load.gom:95
 	default:
-//line load.gom:100
+//line load.gom:95
 		panic(rt.InvalidVariant("result.Result", tmp46))
-//line load.gom:100
+//line load.gom:95
 	}
-//line load.gom:101
+//line load.gom:96
 	ob := rt.PtrNew[Commit]()
-//line load.gom:102
+//line load.gom:97
 	tmp47 := loadFileResult(filename, ob, "head")
-//line load.gom:103
+//line load.gom:98
 	switch tmp47.Tag() {
-//line load.gom:103
+//line load.gom:98
 	case result.ResultTagOk:
-//line load.gom:103
+//line load.gom:98
 		rt.Assert(t, false)
-//line load.gom:103
+//line load.gom:98
 	case result.ResultTagErr:
-//line load.gom:103
+//line load.gom:98
 		tmp49 := tmp47.Error
-//line load.gom:103
+//line load.gom:98
 		tmp50 := tmp49
-//line load.gom:105
+//line load.gom:100
 		tmp51 := tmp50.Error()
-//line load.gom:105
+//line load.gom:100
 		tmp52 := strings.Contains(tmp51, "too few")
-//line load.gom:105
+//line load.gom:100
 		rt.Assert(t, tmp52)
-//line load.gom:106
+//line load.gom:101
 		tmp53 := IsNotFound(tmp50)
-//line load.gom:106
+//line load.gom:101
 		testutil.AssertEq(t, tmp53 == false, strconv.FormatBool(tmp53), strconv.FormatBool(false), tmp53, false)
-//line load.gom:106
+//line load.gom:101
 	default:
-//line load.gom:102
+//line load.gom:97
 		panic(rt.InvalidVariant("Result", tmp47))
-//line load.gom:103
+//line load.gom:98
 	}
-//line load.gom:109
+//line load.gom:104
 	err5 := os.Remove(filename)
-//line load.gom:109
+//line load.gom:104
 	_ = result.FromErr(err5)
-//line load.gom:110
+//line load.gom:105
 	r3 = result.Ok[struct{}, error](struct{}{})
-//line load.gom:99
+//line load.gom:94
 	result.AssertOk(t, r3)
-//line load.gom:99
+//line load.gom:94
 }
 
-//line load.gom:113
+//line load.gom:108
 func TestLoadScansLaterRows(t *testing.T) {
-//line load.gom:113
+//line load.gom:108
 	var r4 result.Result[struct{}, error]
-//line load.gom:115
+//line load.gom:110
 	tmp54 := writeTempHistory("435048d99f77300e5c33dd7ab46dbca3,todo,2018-03-10T16:23:57+09:00,create\n435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n")
-//line load.gom:115
+//line load.gom:110
 	var filename string
-//line load.gom:115
+//line load.gom:110
 	switch tmp54.Tag() {
-//line load.gom:115
+//line load.gom:110
 	case result.ResultTagOk:
-//line load.gom:115
+//line load.gom:110
 		filename = tmp54.Value
-//line load.gom:115
+//line load.gom:110
 	case result.ResultTagErr:
-//line load.gom:115
+//line load.gom:110
 		t.Errorf("%v", tmp54.Error)
-//line load.gom:115
+//line load.gom:110
 		return
-//line load.gom:115
+//line load.gom:110
 	default:
-//line load.gom:115
+//line load.gom:110
 		panic(rt.InvalidVariant("result.Result", tmp54))
-//line load.gom:115
+//line load.gom:110
 	}
-//line load.gom:117
+//line load.gom:112
 	ob := rt.PtrNew[Commit]()
-//line load.gom:118
+//line load.gom:113
 	tmp55 := loadFileResult(filename, ob, "head")
-//line load.gom:118
+//line load.gom:113
 	switch tmp55.Tag() {
-//line load.gom:118
+//line load.gom:113
 	case result.ResultTagOk:
-//line load.gom:118
+//line load.gom:113
 		_ = tmp55.Value
-//line load.gom:118
+//line load.gom:113
 	case result.ResultTagErr:
-//line load.gom:118
+//line load.gom:113
 		t.Errorf("%v", tmp55.Error)
-//line load.gom:118
+//line load.gom:113
 		return
-//line load.gom:118
+//line load.gom:113
 	default:
-//line load.gom:118
+//line load.gom:113
 		panic(rt.InvalidVariant("result.Result", tmp55))
-//line load.gom:118
+//line load.gom:113
 	}
-//line load.gom:119
+//line load.gom:114
 	got := rt.PtrGet[Commit](ob)
-//line load.gom:120
+//line load.gom:115
 	testutil.AssertEq(t, got.ID == "435048d99f77300e5c33dd7ab46dbca2", strconv.Quote(got.ID), strconv.Quote("435048d99f77300e5c33dd7ab46dbca2"), got.ID, "435048d99f77300e5c33dd7ab46dbca2")
-//line load.gom:121
+//line load.gom:116
 	err6 := os.Remove(filename)
-//line load.gom:121
+//line load.gom:116
 	_ = result.FromErr(err6)
-//line load.gom:122
+//line load.gom:117
 	r4 = result.Ok[struct{}, error](struct{}{})
-//line load.gom:113
+//line load.gom:108
 	result.AssertOk(t, r4)
-//line load.gom:113
+//line load.gom:108
 }

@@ -6,10 +6,6 @@ import go "github.com/pkg/errors"
 import go "log"
 import go "time"
 
-extern go "github.com/pkg/errors" {
-  fn Wrapf (err: GoError) (format: String) (args: List Go.Any) -> GoError
-}
-
 type Client = { github: Ptr github.Client, marker: Bool }
 
 type CreateResult = {

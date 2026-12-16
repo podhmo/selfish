@@ -15,7 +15,6 @@ fn new_github_client_with_http_client (client: Ptr http.Client) -> Result (Ptr g
   github.NewClient (github.WithHTTPClient client)
 
 extern go "github.com/pkg/errors" {
-  fn Errorf (format: String) (args: List Go.Any) -> GoError
   fn Wrap (err: GoError) (message: String) -> GoError
   fn Wrapf (err: GoError) (format: String) (args: List Go.Any) -> GoError
 }

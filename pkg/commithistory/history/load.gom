@@ -8,11 +8,6 @@ import go "log"
 import go "os"
 import go "strings"
 
-extern go "github.com/pkg/errors" {
-  fn Errorf (format: String) (args: List Go.Any) -> GoError
-  fn Wrap (err: GoError) (message: String) -> GoError
-}
-
 fn open_history_file (filename: String) -> Result (Ptr os.File) GoError = {
   ignore log.Printf ("load. %q\n", filename)
   match os.Open filename {
