@@ -129,11 +129,12 @@ fn test_config (root: String) -> Ptr Config = {
 }
 
 @test
-fn config_dir_has_owner_mode (root: String) -> Result Bool GoError = {
+fn assert_config_dir_has_owner_mode (root: String) -> Result Unit GoError = {
   let info_opt = try os.Stat (filepath.Join (root, ".config", "selfish"))
   let info = Option.get info_opt
   let mode = info.Mode ()
-  Ok (mode.Perm () == 0o700)
+  assert_eq (mode.Perm ()) 0o700
+  Ok ()
 }
 
 test "config load creates parent directory with owner permissions" {
@@ -141,7 +142,7 @@ test "config load creates parent directory with owner permissions" {
   let c = test_config root
   let ob: Ptr (Go.Map String Go.Any) = Ptr.new ()
   try load c "config.json" ob
-  assert (try config_dir_has_owner_mode root)
+  try assert_config_dir_has_owner_mode root
   ignore os.RemoveAll root
   Ok ()
 }
@@ -151,7 +152,7 @@ test "config save creates parent directory with owner permissions" {
   let c = test_config root
   let ob: Go.Map String Go.Any = Go.Map.make ()
   try save c "config.json" ob
-  assert (try config_dir_has_owner_mode root)
+  try assert_config_dir_has_owner_mode root
   ignore os.RemoveAll root
   Ok ()
 }

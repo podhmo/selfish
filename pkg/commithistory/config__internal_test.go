@@ -4,11 +4,13 @@ package commithistory
 
 import (
 	rt "github.com/podhmo/gom/rt"
+	testutil "github.com/podhmo/gom/rt/testutil"
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	fs "io/fs"
 	os "os"
 	filepath "path/filepath"
+	strconv "strconv"
 	testing "testing"
 )
 
@@ -67,7 +69,7 @@ func testConfig(root string) *Config {
 }
 
 //line config.gom:132
-func configDirHasOwnerMode(root string) result.Result[bool, error] {
+func assertConfigDirHasOwnerMode(gomTestT *testing.T, root string) result.Result[struct{}, error] {
 //line config.gom:133
 	tmp75 := filepath.Join(root, ".config", "selfish")
 //line config.gom:133
@@ -75,7 +77,7 @@ func configDirHasOwnerMode(root string) result.Result[bool, error] {
 //line config.gom:133
 	if err1 != nil {
 //line config.gom:133
-		return result.Err[bool, error](err1)
+		return result.Err[struct{}, error](err1)
 //line config.gom:133
 	}
 //line config.gom:133
@@ -87,154 +89,146 @@ func configDirHasOwnerMode(root string) result.Result[bool, error] {
 //line config.gom:136
 	tmp77 := mode.Perm()
 //line config.gom:136
-	tmp78 := tmp77 == fs.FileMode(0o700)
-//line config.gom:136
-	return result.Ok[bool, error](tmp78)
+	testutil.AssertEq(gomTestT, tmp77 == fs.FileMode(0o700), strconv.FormatUint(uint64(tmp77), 10), strconv.FormatUint(uint64(fs.FileMode(0o700)), 10), tmp77, fs.FileMode(0o700))
+//line config.gom:137
+	return result.Ok[struct{}, error](struct{}{})
 //line config.gom:132
 }
 
-//line config.gom:139
+//line config.gom:140
 func TestConfigLoadCreatesParentDirectoryWithOwnerPermissions(t *testing.T) {
-//line config.gom:139
+//line config.gom:140
 	var r result.Result[struct{}, error]
-//line config.gom:140
-	root, err2 := os.MkdirTemp("", "configload")
-//line config.gom:140
-	if err2 != nil {
-//line config.gom:140
-		t.Errorf("%v", err2)
-//line config.gom:140
-		return
-//line config.gom:140
-	}
 //line config.gom:141
-	c := testConfig(root)
+	root, err2 := os.MkdirTemp("", "configload")
+//line config.gom:141
+	if err2 != nil {
+//line config.gom:141
+		t.Errorf("%v", err2)
+//line config.gom:141
+		return
+//line config.gom:141
+	}
 //line config.gom:142
+	c := testConfig(root)
+//line config.gom:143
 	ob := rt.PtrNew[map[string]any]()
-//line config.gom:143
-	tmp79 := Load(c, "config.json", ob)
-//line config.gom:143
+//line config.gom:144
+	tmp78 := Load(c, "config.json", ob)
+//line config.gom:144
+	switch tmp78.Tag() {
+//line config.gom:144
+	case result.ResultTagOk:
+//line config.gom:144
+		_ = tmp78.Value
+//line config.gom:144
+	case result.ResultTagErr:
+//line config.gom:144
+		t.Errorf("%v", tmp78.Error)
+//line config.gom:144
+		return
+//line config.gom:144
+	default:
+//line config.gom:144
+		panic(rt.InvalidVariant("result.Result", tmp78))
+//line config.gom:144
+	}
+//line config.gom:145
+	tmp79 := assertConfigDirHasOwnerMode(t, root)
+//line config.gom:145
 	switch tmp79.Tag() {
-//line config.gom:143
+//line config.gom:145
 	case result.ResultTagOk:
-//line config.gom:143
+//line config.gom:145
 		_ = tmp79.Value
-//line config.gom:143
+//line config.gom:145
 	case result.ResultTagErr:
-//line config.gom:143
+//line config.gom:145
 		t.Errorf("%v", tmp79.Error)
-//line config.gom:143
+//line config.gom:145
 		return
-//line config.gom:143
+//line config.gom:145
 	default:
-//line config.gom:143
+//line config.gom:145
 		panic(rt.InvalidVariant("result.Result", tmp79))
-//line config.gom:143
-	}
-//line config.gom:144
-	tmp80 := configDirHasOwnerMode(root)
-//line config.gom:144
-	var tmp81 bool
-//line config.gom:144
-	switch tmp80.Tag() {
-//line config.gom:144
-	case result.ResultTagOk:
-//line config.gom:144
-		tmp81 = tmp80.Value
-//line config.gom:144
-	case result.ResultTagErr:
-//line config.gom:144
-		t.Errorf("%v", tmp80.Error)
-//line config.gom:144
-		return
-//line config.gom:144
-	default:
-//line config.gom:144
-		panic(rt.InvalidVariant("result.Result", tmp80))
-//line config.gom:144
-	}
-//line config.gom:144
-	rt.Assert(t, tmp81)
 //line config.gom:145
-	err3 := os.RemoveAll(root)
-//line config.gom:145
-	_ = result.FromErr(err3)
+	}
 //line config.gom:146
+	err3 := os.RemoveAll(root)
+//line config.gom:146
+	_ = result.FromErr(err3)
+//line config.gom:147
 	r = result.Ok[struct{}, error](struct{}{})
-//line config.gom:139
+//line config.gom:140
 	result.AssertOk(t, r)
-//line config.gom:139
+//line config.gom:140
 }
 
-//line config.gom:149
+//line config.gom:150
 func TestConfigSaveCreatesParentDirectoryWithOwnerPermissions(t *testing.T) {
-//line config.gom:149
+//line config.gom:150
 	var r1 result.Result[struct{}, error]
-//line config.gom:150
-	root, err4 := os.MkdirTemp("", "configsave")
-//line config.gom:150
-	if err4 != nil {
-//line config.gom:150
-		t.Errorf("%v", err4)
-//line config.gom:150
-		return
-//line config.gom:150
-	}
 //line config.gom:151
-	c := testConfig(root)
+	root, err4 := os.MkdirTemp("", "configsave")
+//line config.gom:151
+	if err4 != nil {
+//line config.gom:151
+		t.Errorf("%v", err4)
+//line config.gom:151
+		return
+//line config.gom:151
+	}
 //line config.gom:152
+	c := testConfig(root)
+//line config.gom:153
 	ob := rt.MapMake[string, any]()
-//line config.gom:153
-	tmp82 := Save(c, "config.json", ob)
-//line config.gom:153
-	switch tmp82.Tag() {
-//line config.gom:153
-	case result.ResultTagOk:
-//line config.gom:153
-		_ = tmp82.Value
-//line config.gom:153
-	case result.ResultTagErr:
-//line config.gom:153
-		t.Errorf("%v", tmp82.Error)
-//line config.gom:153
-		return
-//line config.gom:153
-	default:
-//line config.gom:153
-		panic(rt.InvalidVariant("result.Result", tmp82))
-//line config.gom:153
-	}
 //line config.gom:154
-	tmp83 := configDirHasOwnerMode(root)
+	tmp80 := Save(c, "config.json", ob)
 //line config.gom:154
-	var tmp84 bool
-//line config.gom:154
-	switch tmp83.Tag() {
+	switch tmp80.Tag() {
 //line config.gom:154
 	case result.ResultTagOk:
 //line config.gom:154
-		tmp84 = tmp83.Value
+		_ = tmp80.Value
 //line config.gom:154
 	case result.ResultTagErr:
 //line config.gom:154
-		t.Errorf("%v", tmp83.Error)
+		t.Errorf("%v", tmp80.Error)
 //line config.gom:154
 		return
 //line config.gom:154
 	default:
 //line config.gom:154
-		panic(rt.InvalidVariant("result.Result", tmp83))
+		panic(rt.InvalidVariant("result.Result", tmp80))
 //line config.gom:154
 	}
-//line config.gom:154
-	rt.Assert(t, tmp84)
 //line config.gom:155
-	err5 := os.RemoveAll(root)
+	tmp81 := assertConfigDirHasOwnerMode(t, root)
 //line config.gom:155
-	_ = result.FromErr(err5)
+	switch tmp81.Tag() {
+//line config.gom:155
+	case result.ResultTagOk:
+//line config.gom:155
+		_ = tmp81.Value
+//line config.gom:155
+	case result.ResultTagErr:
+//line config.gom:155
+		t.Errorf("%v", tmp81.Error)
+//line config.gom:155
+		return
+//line config.gom:155
+	default:
+//line config.gom:155
+		panic(rt.InvalidVariant("result.Result", tmp81))
+//line config.gom:155
+	}
 //line config.gom:156
+	err5 := os.RemoveAll(root)
+//line config.gom:156
+	_ = result.FromErr(err5)
+//line config.gom:157
 	r1 = result.Ok[struct{}, error](struct{}{})
-//line config.gom:149
+//line config.gom:150
 	result.AssertOk(t, r1)
-//line config.gom:149
+//line config.gom:150
 }

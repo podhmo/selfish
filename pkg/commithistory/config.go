@@ -93,9 +93,9 @@ func writeDefaultFile(path string) result.Result[struct{}, error] {
 //line config.gom:28
 		}
 //line config.gom:28
-		tmp85 := tmp6
+		tmp82 := tmp6
 //line config.gom:28
-		defer tmp85(struct{}{})
+		defer tmp82(struct{}{})
 //line config.gom:29
 		tmp7 := io.Writer(fp)
 //line config.gom:29
@@ -115,9 +115,9 @@ func writeDefaultFile(path string) result.Result[struct{}, error] {
 //line config.gom:25
 	}
 //line config.gom:24
-	tmp86 := rt.NewScope()
+	tmp83 := rt.NewScope()
 //line config.gom:24
-	return tmp10(tmp86)
+	return tmp10(tmp83)
 //line config.gom:23
 }
 
@@ -519,17 +519,17 @@ func Load(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line config.gom:101
 		}
 //line config.gom:101
-		tmp87 := tmp62
+		tmp84 := tmp62
 //line config.gom:101
-		defer tmp87(struct{}{})
+		defer tmp84(struct{}{})
 //line config.gom:102
 		return decodeJsonFile(fp, ob)
 //line config.gom:97
 	}
 //line config.gom:96
-	tmp88 := rt.NewScope()
+	tmp85 := rt.NewScope()
 //line config.gom:96
-	return tmp63(tmp88)
+	return tmp63(tmp85)
 //line config.gom:95
 }
 
@@ -601,9 +601,9 @@ func Save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line config.gom:113
 		}
 //line config.gom:113
-		tmp89 := tmp67
+		tmp86 := tmp67
 //line config.gom:113
-		defer tmp89(struct{}{})
+		defer tmp86(struct{}{})
 //line config.gom:114
 		tmp68 := io.Writer(fp)
 //line config.gom:114
@@ -615,9 +615,9 @@ func Save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line config.gom:108
 	}
 //line config.gom:107
-	tmp90 := rt.NewScope()
+	tmp87 := rt.NewScope()
 //line config.gom:107
-	return tmp69(tmp90)
+	return tmp69(tmp87)
 //line config.gom:106
 }
 
