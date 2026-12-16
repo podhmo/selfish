@@ -98,7 +98,7 @@ func readmeTitle(filename, content string) option.Option[string] {
 }
 
 //line model.gom:27
-func NewGistFile(filename string) result.Result[*github.CreateGistFile, error] {
+func newGistFile(filename string) result.Result[*github.CreateGistFile, error] {
 //line model.gom:27
 	var tmp14 result.Result[option.Option[fs.FileInfo], error]
 //line model.gom:27
@@ -217,7 +217,7 @@ func NewGistFile(filename string) result.Result[*github.CreateGistFile, error] {
 }
 
 //line model.gom:45
-func NewGist(filenames []string, public bool) result.Result[*github.CreateGistRequest, error] {
+func newGist(filenames []string, public bool) result.Result[*github.CreateGistRequest, error] {
 //line model.gom:46
 	title := rt.RefNew[string]("")
 //line model.gom:47
@@ -225,7 +225,7 @@ func NewGist(filenames []string, public bool) result.Result[*github.CreateGistRe
 //line model.gom:48
 	for _, filename := range filenames {
 //line model.gom:49
-		tmp30 := NewGistFile(filename)
+		tmp30 := newGistFile(filename)
 //line model.gom:50
 		switch tmp30.Tag() {
 //line model.gom:50

@@ -24,7 +24,7 @@ fn print_access_token_guidance () -> Unit = {
 fn handle_binaries (app: Ptr internal.App) (commit_id: String) (binary_files: Go.Slice String) -> Result Unit GoError = {
   let config = internal.app_config app
   let ch = internal.app_commit_history app
-  let root_dir = try commithistory.file_path_api ch config.profile.repository_directory
+  let root_dir = try commithistory.file_path ch config.profile.repository_directory
   try os.MkdirAll (root_dir, 0o744)
   let repo_dir = filepath.Join (root_dir, commit_id)
   let repo_url = "git@github.com:${commit_id}.git"
@@ -38,10 +38,10 @@ fn load_latest_commit (app: Ptr internal.App) (config: internal.Config) -> Resul
 == "" { Ok None } else {
   let c: Ptr internal.Commit = Ptr.new ()
   let ch = internal.app_commit_history app
-  let load_result = commithistory.load_commit_api ch config.profile.hist_file config.alias c
+  let load_result = commithistory.load_commit ch config.profile.hist_file config.alias c
   match load_result {
     Ok _ -> Ok (Some (Ptr.get c))
-    Err err -> if commithistory.is_not_found_api ch err { Ok None } else {
+    Err err -> if commithistory.is_not_found ch err { Ok None } else {
       Err (errors.Wrap (err, "load commit"))
     }
   }
@@ -54,11 +54,11 @@ fn debug_scan_result (config: internal.Config) (scan: ScanResult) -> Unit = if c
 
 fn execute_decision (app: Ptr internal.App) (ctx: context.Context) (config: internal.Config) (scan: ScanResult) (decision: Decision) -> Result (Option internal.Commit) GoError = match decision {
   DecideCreate ->
-    Result.map (fn commit -> Some commit) (internal.create_commit app ctx scan.text_files)
+    Result.map (fn commit -> Some commit) (internal.app_create app ctx scan.text_files)
   DecideUpdate commit ->
-    Result.map (fn updated -> Some updated) (internal.update_commit app ctx commit scan.text_files)
+    Result.map (fn updated -> Some updated) (internal.app_update app ctx commit scan.text_files)
   DecideSkip commit -> { ignore log.Println "empty, skipped"; Ok (Some commit) }
-  DecideDelete commit -> Result.map (fn _ -> None) (internal.delete_commit app ctx commit)
+  DecideDelete commit -> Result.map (fn _ -> None) (internal.app_delete app ctx commit)
   DecideDeleteMissing -> Err (errors.Errorf ("alias=%q is not found", config.alias))
 }
 

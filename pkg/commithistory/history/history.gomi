@@ -1,12 +1,24 @@
 package history
 
+import go "encoding/csv"
 import go "io"
+import go "os"
 import go "time"
+
+//gom:private fn find_in (reader: Ptr csv.Reader) (ob: Ptr Commit) (alias: String) -> Result Unit GoError
+//gom:private fn load_file_result (filename: String) (ob: Ptr Commit) (alias: String) -> Result Unit GoError
+//gom:private fn match_commit (c: Ptr Commit) (record: List String) (alias: String) -> Bool
+//gom:private fn open_copy_source (filename: String) -> Result (Ptr os.File) GoError
+//gom:private fn open_history_file (filename: String) -> Result (Ptr os.File) GoError
+//gom:private fn parse_commit (c: Ptr Commit) (xs: List String) -> Result Unit GoError
+//gom:private fn save_file_result (filename: String) (ob: Ptr Commit) -> Result Unit GoError
+//gom:private fn unparse_commit (c: Ptr Commit) (w: io.Writer) -> Result Unit GoError
+
+fn is_not_found (err: GoError) -> Bool
 
 type Commit = { i_d: String, alias: String, created_at: time.Time, action: String }
 
 fn load_file (filename: String) (ob: Ptr Commit) (alias: String) -> GoError
 
+//gom:result-notaint save_file 0 1
 fn save_file (filename: String) (ob: Ptr Commit) -> GoError
-
-fn is_not_found (err: GoError) -> Bool

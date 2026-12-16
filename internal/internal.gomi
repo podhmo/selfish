@@ -3,7 +3,60 @@ package internal
 import go "context"
 import go "github.com/google/go-github/v93/github"
 import "github.com/podhmo/selfish/pkg/commithistory"
+import "github.com/podhmo/selfish/pkg/commithistory/history"
+import go "io"
+import go "net/http"
 import go "time"
+
+//gom:private @method(RoundTrip) fn (t: Ptr FakeTransport) round_trip (req: Ptr http.Request) -> Result (Ptr http.Response) GoError
+//gom:private fn app_client (app: Ptr App) -> Ptr Client
+//gom:private fn app_config_ptr (app: Ptr App) -> Ptr Config
+//gom:private fn apply_profile_defaults (profile: Ptr Profile) -> Unit
+//gom:private fn client_create (c: Ptr Client) (ctx: context.Context) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr CreateResult) GoError
+//gom:private fn client_delete (c: Ptr Client) (ctx: context.Context) (gist_id: String) -> Result Unit GoError
+//gom:private fn client_update (c: Ptr Client) (ctx: context.Context) (gist_id: String) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr UpdateResult) GoError
+//gom:private fn fprint_json (w: io.Writer) (data: Go.Any) -> Unit
+//gom:private fn gist_created_at (g: Ptr github.Gist) -> time.Time
+//gom:private fn gist_id_or_empty (g: Ptr github.Gist) -> String
+//gom:private fn heading_title (lines: List String) -> Option String
+//gom:private fn is_valid_client_type (v: ClientType) -> Bool
+//gom:private fn new_fake_client () -> Result (Ptr Client) GoError
+//gom:private fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError
+//gom:private fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError
+//gom:private fn new_github_client (access_token: String) -> Result (Ptr Client) GoError
+//gom:private fn new_github_client_with_http_client (client: Ptr http.Client) -> Result (Ptr github.Client) GoError
+//gom:private fn print_json (data: Go.Any) -> Unit
+//gom:private fn ptr_string_or_empty (p: Ptr String) -> String
+//gom:private fn readme_title (filename: String) (content: String) -> Option String
+//gom:private fn resolve_alias (c: Ptr Config) (alias: String) -> String
+//gom:private fn update_request_of (gist: Ptr github.CreateGistRequest) -> Ptr github.UpdateGistRequest
+//gom:private fn zero_time () -> time.Time
+//gom:private let client_type_fake: ClientType
+//gom:private let default_alias: String
+//gom:private let default_hist_file: String
+//gom:private let default_repository_directory: String
+//gom:private type Client
+//gom:private type CreateResult
+//gom:private type FakeTransport
+//gom:private type UpdateResult
+
+let err_access_token_notfound: GoError
+
+//gom:abstract App
+type App
+
+fn app_config (app: Ptr App) -> Config
+
+fn app_commit_history (app: Ptr App) -> Ptr commithistory.Config
+
+fn new_app (c: Ptr Config) -> Result (Ptr App) GoError
+
+//gom:result-notaint app_delete 0 1 2
+fn app_delete (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError
+
+fn app_create (app: Ptr App) (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError
+
+fn app_update (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError
 
 type Profile = {
   default_alias: String  `json:"default_alias"`,
@@ -16,17 +69,6 @@ type ClientType = { client_type: String }
 
 let client_type_github: ClientType
 
-let client_type_fake: ClientType
-
-@method(Validate)
-fn (v: ClientType) validate () -> Result Unit GoError
-
-@method(UnmarshalText)
-fn (v: Ptr ClientType) unmarshal_text (data: List Byte) -> Result Unit GoError
-
-@method(MarshalText)
-fn (v: ClientType) marshal_text () -> Result (List Byte) GoError
-
 type Config = {
   profile: Profile  `flag:"-"`,
   alias: String  `flag:"alias" help:"alias name of uploaded gists"`,
@@ -38,63 +80,16 @@ type Config = {
   debug: Bool  `flag:"debug"`,
 }
 
-fn print_json (data: Go.Any) -> Unit
+//gom:result-notaint validate 1
+@method(Validate)
+fn (v: ClientType) validate () -> Result Unit GoError
 
-type alias Commit = commithistory.Commit
+//gom:result-notaint unmarshal_text 0
+@method(UnmarshalText)
+fn (v: Ptr ClientType) unmarshal_text (data: List Byte) -> Result Unit GoError
 
-fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError
+//gom:result-notaint marshal_text 1
+@method(MarshalText)
+fn (value: ClientType) marshal_text () -> Result (List Byte) GoError
 
-fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError
-
-type Client = { github: Ptr github.Client, marker: Bool }
-
-type CreateResult = {
-  gist_id: String,
-  created_at: time.Time,
-  h_t_m_l_u_r_l: String,
-  raw: Ptr github.Gist,
-}
-
-type UpdateResult = {
-  gist_id: String,
-  created_at: time.Time,
-  h_t_m_l_u_r_l: String,
-  raw: Ptr github.Gist,
-}
-
-type App = { commit_history: Ptr commithistory.API, client: Ptr Client, config: Ptr Config }
-
-let err_access_token_notfound: GoError
-
-fn new_app (c: Ptr Config) -> Result (Ptr App) GoError
-
-@method(ResolveAlias)
-fn (c: Ptr Config) resolve_alias (alias: String) -> String
-
-@method(Create)
-fn (c: Ptr Client) client_create (ctx: context.Context) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr CreateResult) GoError
-
-@method(Update)
-fn (c: Ptr Client) client_update (ctx: context.Context) (gist_id: String) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr UpdateResult) GoError
-
-@method(Delete)
-fn (c: Ptr Client) client_delete (ctx: context.Context) (gist_id: String) -> Result Unit GoError
-
-@method(Delete)
-fn (app: Ptr App) app_delete (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError
-
-@method(Create)
-fn (app: Ptr App) app_create (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError
-
-@method(Update)
-fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError
-
-fn app_config (app: Ptr App) -> Config
-
-fn app_commit_history (app: Ptr App) -> Ptr commithistory.API
-
-fn delete_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError
-
-fn create_commit (app: Ptr App) (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError
-
-fn update_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError
+type alias Commit = history.Commit

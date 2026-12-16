@@ -52,16 +52,3 @@ fn (api: Ptr Config) save_commit (filename: String) (ob: Ptr Commit) -> Result U
 
 @method(IsNotFound)
 fn (_: Ptr Config) is_not_found (err: GoError) -> Bool = history.is_not_found err
-
-fn load_config_api (api: Ptr API) (name: String) (ob: Go.Any) -> Result Unit GoError =
-  load api name ob
-
-fn save_commit_api (api: Ptr API) (filename: String) (ob: Ptr Commit) -> Result Unit GoError =
-  save_commit api filename ob
-
-fn load_commit_api (api: Ptr API) (filename: String) (alias: String) (ob: Ptr Commit) -> Result Unit GoError =
-  load_commit api filename alias ob
-
-fn file_path_api (api: Ptr API) (name: String) -> Result String GoError = file_path api name
-
-fn is_not_found_api (api: Ptr API) (err: GoError) -> Bool = is_not_found api err

@@ -8,16 +8,14 @@ import go "time"
 
 type Commit = { i_d: String, alias: String, created_at: time.Time, action: String }
 
-@method(Match)
-fn (c: Ptr Commit) match_commit (record: List String) (alias: String) -> Bool = match (List.get
+fn match_commit (c: Ptr Commit) (record: List String) (alias: String) -> Bool = match (List.get
   1
   record) {
   Some record_alias -> record_alias == alias
   None -> false
 }
 
-@method(Parse)
-fn (c: Ptr Commit) parse_commit (xs: List String) -> Result Unit GoError = if List.length xs < 4 {
+fn parse_commit (c: Ptr Commit) (xs: List String) -> Result Unit GoError = if List.length xs < 4 {
   Err (pkgerrors.Errorf ("too few %q", xs))
 } else {
   let created_text = Option.get (List.get 2 xs)
@@ -38,8 +36,7 @@ fn (c: Ptr Commit) parse_commit (xs: List String) -> Result Unit GoError = if Li
   }
 }
 
-@method(Unparse)
-fn (c: Ptr Commit) unparse_commit (w: io.Writer) -> Result Unit GoError = {
+fn unparse_commit (c: Ptr Commit) (w: io.Writer) -> Result Unit GoError = {
   let cur = Ptr.get c
   let csvwriter = csv.NewWriter w
   let row = [cur.i_d, cur.alias, cur.created_at.Format time.RFC3339, cur.action]

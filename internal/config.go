@@ -82,153 +82,146 @@ var _ = func() bool { gomShowInit_Config(); return true }()
 var ClientTypeGithub ClientType = ClientType("github")
 
 //line config.gom:16
-var ClientTypeFake ClientType = ClientType("fake")
+var clientTypeFake ClientType = ClientType("fake")
 
-//line config.gom:30
-func ResolveAlias(c *Config, alias string) string {
-//line config.gom:30
+//line config.gom:29
+func resolveAlias(c *Config, alias string) string {
+//line config.gom:29
 	tmp1 := alias == ""
-//line config.gom:30
+//line config.gom:29
 	if tmp1 {
-//line config.gom:31
+//line config.gom:30
 		tmp2 := rt.PtrGet[Config](c)
-//line config.gom:31
+//line config.gom:30
 		return tmp2.Profile.DefaultAlias
-//line config.gom:30
+//line config.gom:29
 	} else {
-//line config.gom:32
+//line config.gom:31
 		return alias
-//line config.gom:30
+//line config.gom:29
 	}
-//line config.gom:30
+//line config.gom:29
 }
 
-//line config.gom:30
-func (c *Config) ResolveAlias(alias string) string {
-//line config.gom:30
-	return ResolveAlias(c, alias)
-//line config.gom:30
-}
-
-//line config.gom:34
+//line config.gom:33
 func isValidClientType(v ClientType) bool {
-//line config.gom:34
+//line config.gom:33
 	tmp3 := v == ClientTypeGithub
-//line config.gom:34
+//line config.gom:33
 	if tmp3 {
-//line config.gom:34
+//line config.gom:33
 		return true
-//line config.gom:34
+//line config.gom:33
 	} else {
-//line config.gom:34
-		return v == ClientTypeFake
-//line config.gom:34
+//line config.gom:33
+		return v == clientTypeFake
+//line config.gom:33
 	}
-//line config.gom:34
+//line config.gom:33
 }
 
-//line config.gom:37
+//line config.gom:36
 func Validate(v ClientType, _ struct{}) result.Result[struct{}, error] {
-//line config.gom:37
+//line config.gom:36
 	tmp7 := isValidClientType(v)
-//line config.gom:37
+//line config.gom:36
 	if tmp7 {
-//line config.gom:37
+//line config.gom:36
 		return result.Ok[struct{}, error](struct{}{})
-//line config.gom:37
+//line config.gom:36
 	} else {
-//line config.gom:38
+//line config.gom:37
 		tmp4 := any(v)
-//line config.gom:38
+//line config.gom:37
 		tmp5 := any("internal.ClientType")
-//line config.gom:38
+//line config.gom:37
 		var tmp6 error
-//line config.gom:38
+//line config.gom:37
 		v1 := fmt.Errorf("%v is an invalid value for %v", tmp4, tmp5)
-//line config.gom:38
+//line config.gom:37
 		if v1 == nil {
-//line config.gom:38
+//line config.gom:37
 			panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
-//line config.gom:38
+//line config.gom:37
 		}
-//line config.gom:38
+//line config.gom:37
 		tmp6 = v1
-//line config.gom:38
+//line config.gom:37
 		return result.Err[struct{}, error](tmp6)
-//line config.gom:37
+//line config.gom:36
 	}
-//line config.gom:37
+//line config.gom:36
 }
 
-//line config.gom:37
+//line config.gom:36
 func (v ClientType) Validate() error {
-//line config.gom:37
+//line config.gom:36
 	_, err := result.ToGo(Validate(v, struct{}{}))
-//line config.gom:37
+//line config.gom:36
 	return err
-//line config.gom:37
+//line config.gom:36
 }
 
-//line config.gom:42
+//line config.gom:41
 func UnmarshalText(v *ClientType, data list.List[byte]) result.Result[struct{}, error] {
-//line config.gom:43
+//line config.gom:42
 	parsed := ClientType(data)
-//line config.gom:44
+//line config.gom:43
 	tmp8 := Validate(parsed, struct{}{})
-//line config.gom:45
-	switch tmp8.Tag() {
-//line config.gom:45
-	case result.ResultTagOk:
-//line config.gom:45
-		rt.PtrSet[ClientType](v, parsed)
-//line config.gom:45
-		return result.Ok[struct{}, error](struct{}{})
-//line config.gom:45
-	case result.ResultTagErr:
-//line config.gom:45
-		tmp10 := tmp8.Error
-//line config.gom:45
-		tmp11 := tmp10
-//line config.gom:46
-		return result.Err[struct{}, error](tmp11)
-//line config.gom:46
-	default:
 //line config.gom:44
-		panic(rt.InvalidVariant("Result", tmp8))
+	switch tmp8.Tag() {
+//line config.gom:44
+	case result.ResultTagOk:
+//line config.gom:44
+		rt.PtrSet[ClientType](v, parsed)
+//line config.gom:44
+		return result.Ok[struct{}, error](struct{}{})
+//line config.gom:44
+	case result.ResultTagErr:
+//line config.gom:44
+		tmp10 := tmp8.Error
+//line config.gom:44
+		tmp11 := tmp10
 //line config.gom:45
+		return result.Err[struct{}, error](tmp11)
+//line config.gom:45
+	default:
+//line config.gom:43
+		panic(rt.InvalidVariant("Result", tmp8))
+//line config.gom:44
 	}
-//line config.gom:42
+//line config.gom:41
 }
 
-//line config.gom:42
+//line config.gom:41
 func (v *ClientType) UnmarshalText(data []byte) error {
-//line config.gom:42
+//line config.gom:41
 	_, err := result.ToGo(UnmarshalText(v, list.List[byte](append([]byte{}, data...))))
-//line config.gom:42
+//line config.gom:41
 	return err
-//line config.gom:42
+//line config.gom:41
 }
 
-//line config.gom:51
+//line config.gom:50
 func MarshalText(value ClientType, _ struct{}) result.Result[list.List[byte], error] {
-//line config.gom:52
-	tmp12 := string(value)
-//line config.gom:52
-	tmp13 := []byte(tmp12)
-//line config.gom:52
-	tmp14 := rt.SliceToList[byte](tmp13)
-//line config.gom:52
-	tmp15 := list.FromSlice(tmp14)
-//line config.gom:52
-	return result.Ok[list.List[byte], error](tmp15)
 //line config.gom:51
+	tmp12 := string(value)
+//line config.gom:51
+	tmp13 := []byte(tmp12)
+//line config.gom:51
+	tmp14 := rt.SliceToList[byte](tmp13)
+//line config.gom:51
+	tmp15 := list.FromSlice(tmp14)
+//line config.gom:51
+	return result.Ok[list.List[byte], error](tmp15)
+//line config.gom:50
 }
 
-//line config.gom:51
+//line config.gom:50
 func (value ClientType) MarshalText() ([]byte, error) {
-//line config.gom:51
+//line config.gom:50
 	v, err := result.ToGo(MarshalText(value, struct{}{}))
-//line config.gom:51
+//line config.gom:50
 	return append([]byte{}, v...), err
-//line config.gom:51
+//line config.gom:50
 }
