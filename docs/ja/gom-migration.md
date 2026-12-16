@@ -7,7 +7,7 @@
 - 調査基準 SHA: `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40`
 - 最終検証コミット: `02fc2de`
 - Go: `go1.27.1 linux/amd64`
-- Gom: commit `9da7be243ad8ef46325fd0c2f71c517f2fc3fd9c` を sibling clone `../gom` に置き、`replace github.com/podhmo/gom => ../gom` で参照する。compiler は `(cd ../gom && go install ./cmd/gom)` で入れる
+- Gom: v0.1.1。compiler は `go install github.com/podhmo/gom/cmd/gom@v0.1.1` で入れる
 - CLI oracle: `scripts/compare-cli.sh`。基準 SHA を一時ディレクトリへ `git archive` で展開してビルドし、候補から再ビルドしない
 - 再生成・インストール検査: `make verify-gom` / `scripts/verify-gom.sh`
 
@@ -167,30 +167,50 @@ Issue #47 では、移行直後の互換優先で残した安全性上の残件�
 - 列数不足の CSV row は `Commit.Match` では false を返し、履歴 load では `too few` error を返す。panic による終了ではなく、CLI では終了 1 の通常の失敗経路になる
 - `load_latest_commit` は nil sentinel の `Ptr Commit` ではなく `Option internal.Commit` を返す。update/delete は `Decision` の payload に入っている commit だけを使い、create には使われない commit を渡さない
 - `DecideDeleteMissing` は nil pointer を internal API へ渡さず、実行境界で `alias=%q is not found` error を作る。create/update の戻り値も `Ptr Commit` ではなく `Commit` に寄せた
-- `scan_files`、binary file copy、git add args の `Ref` accumulator は `Go.Slice.fold` へ置き換えた。空で非 nil な slice が必要な scan 初期値だけは、CLI 互換のため既存の `empty_string_slice` を残す
+- `scan_files`、binary file copy、git add args の `Ref` accumulator は `Go.Slice.fold` へ置き換えた。当時は空で非 nil な slice が必要な scan 初期値だけ既存の `empty_string_slice` を残したが、#50 で `Go.Slice.empty ()` へ置き換えた
+
+### 7. gom v0.1.1（wave100〜106）の機能を使う
+
+Issue #50 で v0.1.1 の機能を調査し、selfish で効果のあるものだけを適用した。
+
+適用したもの:
+
+- toolchain は tagged v0.1.1 を `go install github.com/podhmo/gom/cmd/gom@v0.1.1` で入れる。sibling clone と `replace` は不要になった
+- wave102 E1: debug JSON で nil slice が `null` にならないよう、`scan_files` の初期値は `Go.Slice.empty ()` を使う
+- wave102 D1: `github.WithHTTPClient client` を `github.ClientOptionsFunc` へ implicit conversion させ、`Go.conv` を外した
+- wave102 F1: `pkg/commithistory/config.gom` の permission test で、`@test` helper 内に `assert_eq` を置いた
+- wave103 A1: `github.com/pkg/errors` の extern override を package unit で共有する。`internal` は `app.gom`、`pkg/commithistory/history` は `api.gom` に集約し、sibling `.gom` の重複 override を消した
+
+調査したが適用しなかったもの:
+
+- named Go collection conversion: 使っている Go API の collection は `[]string` / `[]byte` / raw map が中心で、backing shared に変えたい named Go collection type を持つ境界がなかった
+- 複数名 top-level `let` の exact private claim: selfish に複数名を一度に束縛する top-level `let` がなかった
+- string escape の修正: `\$` / `\0` / `\u{...}` を含む literal がなかった
+- `_test.gom` extern override の scope 限定: `_test.gom` がなかった
+- ordinary code の assertion 禁止: production code に寄せる変更はしていない
 
 ## 不備・落とし穴と迂回方法
 
 | 事象 | 最小例 / 症状 | 迂回策 | 残る制約 |
 | --- | --- | --- | --- |
-| variadic option の defined func type | `github.NewClient opt` が `E0901 invalid conversion kind 0` | `Go.conv ... : github.ClientOptionsFunc` を明示 | variadic の型推論だけでは通らない。zero/multiple option の一般的な書き方は未検証 |
+| variadic option の defined func type（v0.1.1で selfish 分は解消） | `github.NewClient opt` が `E0901 invalid conversion kind 0` | `Go.conv ... : github.ClientOptionsFunc` を明示 | wave102 D1 で implicit conversion が効く。zero/multiple option の一般的な書き方は未検証 |
 | 1 フィールド record | interface/pointer underlying では `@method` receiver に使えない (`E0420`) | dummy `marker: Bool` を足す、または alias に倒す | 不要な field が generated API に出る |
 | cross-package method | Gom method 相当を別 package から package function 名で呼ぶと生成名が合わない | exported wrapper function を用意 | wrapper 分だけ API が増える |
-| empty Go slice | nil slice は JSON で `null` になり、Go 版の `[]` と違う | 1 要素 append した slice の `0..0` を使う | 空で非 nil な slice を直接作る構文/操作がほしい |
+| empty Go slice（v0.1.1で解消） | nil slice は JSON で `null` になり、Go 版の `[]` と違う | 1 要素 append した slice の `0..0` を使う | wave102 E1 の `Go.Slice.empty ()` を使う |
 | mixed initialism | `gist_id` → `GistId`、`g_i_s_t_i_d` → `GISTID` | なし | `GistID` を再現できない |
 | `@method` receiver | receiver を型名の前に置く Go 風の書き方は invalid | `fn (recv: Type) name` | 文書どおりだが Go 習慣で誤りやすい |
 | Go func adapter | `(Go.fn1 f) x` と adapter 適用を分ける必要がある | 一度 `let` に置く | 直接適用は意図通りに推論されないことがある |
 | file 単位と package 単位の再生成 | file 単位で生成すると ADT registration の配置が package 単位と変わることがある | 配布物は常に package 単位で再生成する | file 単位出力を確認用途に使うと差分が出る |
-| test helper | `assert` / `assert_eq` は `@test` helper の中では使えない (`E0803`) | bool や Result を返し、test block 内で assert する | helper 内で直接 assertion できない |
+| test helper（v0.1.1で解消） | `assert` / `assert_eq` は `@test` helper の中では使えない (`E0803`) | bool や Result を返し、test block 内で assert する | wave102 F1 で helper 内 assertion が使える |
 | Go func field | `pflag.FlagSet.Usage` は func field | `(Go.fn0 fs.Usage) ()` | method 呼び出しとの見分けが必要 |
 
-## Gom への提案
+## Gom への提案（移行時点）
 
-1. **defined func type への変換診断を改善する** — variadic option で raw func type から defined func type への変換が必要な場合、core invariant ではなく型検査段階で「`Go.conv` を書く」ことを示せるとよい。利用頻度は Go interop 境界で高い
-2. **空で非 nil な `Go.Slice` を作る操作** — JSON や Go API では nil slice と empty slice の意味が違う。`Go.Slice.make` 相当、または empty literal があると hack が要らない
+1. **defined func type への変換診断を改善する** — v0.1.1 で implicit conversion 自体は入った。variadic option で変換が必要な場合に、core invariant ではなく型検査段階で意図を示せるとさらによい。利用頻度は Go interop 境界で高い
+2. **空で非 nil な `Go.Slice` を作る操作** — v0.1.1 の `Go.Slice.empty ()` で解消した
 3. **Go exact API compatibility の段階的な出口** — Go interface 宣言、variadic constructor、ゼロ引数関数、package-level multi-return、embedded field 相当、initialism 指定は別々に検討したい。新規 idiomatic code では不要でも移行境界では頻出する
 4. **1 フィールド record の receiver 制約の解消** — underlying が pointer/interface でも named record wrapper を emit する選択肢があると dummy field を避けられる
-5. **test helper 内 assertion** — `@test` helper で `assert_eq` を使えないと table-driven test の共通化が難しい。許可するか、代わりの assertion helper パターンを文書化するとよい
+5. **test helper 内 assertion** — v0.1.1 で解消した
 6. **再生成単位の明確化** — file 単位と package 単位で出力が変わるなら、配布物は package 単位という注意を診断または guide に出すとよい
 
 ## 最終評価
@@ -199,6 +219,6 @@ Issue #47 では、移行直後の互換優先で残した安全性上の残件�
 - **生成 Go の配布と install**: 達成。`02fc2de` で `make verify-gom` が通り、`GOWORK=off go install ./...`、install した binary の `--help`、clean checkout での生成 Go 削除 → 再生成 → diff なしを確認した
 - **単体テスト**: 主要な behavior test は Gom へ移した。残る handwritten Go test は CLI oracle または公開 Go API 互換性の検証専用として区別した
 - **CLI 比較**: 代表ケースは baseline `ef055d0fe6e586e1bbcd1ce8a37ae1616c686d40` と一致。列数不足だけの malformed CSV は #47 で意図的に error へ変えたため candidate-only oracle で確認する。保存失敗、非空の GitHub 応答、実外部サービスは未カバー
-- **公開 Go API 互換**: 完全ではない。`history.Parsable` / `Unparsable`、variadic `New`、ゼロ引数/multi-return surface、`GistID`、unexported `raw` などに差がある。これらは Gom v0.1.0 の表現力または命名規則の制約として残す
+- **公開 Go API 互換**: 完全ではない。`history.Parsable` / `Unparsable`、variadic `New`、ゼロ引数/multi-return surface、`GistID`、unexported `raw` などに差がある。これらは Gom v0.1.1 でも残る表現力または命名規則の制約として残す
 
 結論として、**selfish 本体の全面 Gom 化と生成 Go のみでの install は達成した**。一方で、厳密な旧 Go API / 全異常入力の挙動一致まで含めた完全互換は未達で、残件は上記のとおりである。
