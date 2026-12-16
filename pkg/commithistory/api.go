@@ -9,263 +9,263 @@ import (
 	log "log"
 )
 
-//line pkg/commithistory/api.gom:6
+//line api.gom:6
 type API = Config
 
-//line pkg/commithistory/api.gom:8
+//line api.gom:8
 func resultOfError(err error) result.Result[struct{}, error] {
-//line pkg/commithistory/api.gom:8
+//line api.gom:8
 	tmp1 := rt.Nil[error]()
-//line pkg/commithistory/api.gom:8
+//line api.gom:8
 	tmp2 := ((err == nil) == (tmp1 == nil)) && ((err == nil) || err.Error() == tmp1.Error())
-//line pkg/commithistory/api.gom:8
+//line api.gom:8
 	if tmp2 {
-//line pkg/commithistory/api.gom:8
+//line api.gom:8
 		return result.Ok[struct{}, error](struct{}{})
-//line pkg/commithistory/api.gom:8
+//line api.gom:8
 	} else {
-//line pkg/commithistory/api.gom:9
+//line api.gom:9
 		return result.Err[struct{}, error](err)
-//line pkg/commithistory/api.gom:8
+//line api.gom:8
 	}
-//line pkg/commithistory/api.gom:8
+//line api.gom:8
 }
 
-//line pkg/commithistory/api.gom:12
+//line api.gom:12
 func configOf(api *Config) *Config {
-//line pkg/commithistory/api.gom:12
+//line api.gom:12
 	return api
-//line pkg/commithistory/api.gom:12
+//line api.gom:12
 }
 
-//line pkg/commithistory/api.gom:14
+//line api.gom:14
 func New(name string) *Config {
-//line pkg/commithistory/api.gom:15
+//line api.gom:15
 	config := DefaultConfig(struct{}{})
-//line pkg/commithistory/api.gom:16
+//line api.gom:16
 	cur := rt.PtrGet[Config](config)
-//line pkg/commithistory/api.gom:17
+//line api.gom:17
 	var tmp3 Config
-//line pkg/commithistory/api.gom:17
+//line api.gom:17
 	u := cur
-//line pkg/commithistory/api.gom:17
+//line api.gom:17
 	u.Name = name
-//line pkg/commithistory/api.gom:17
+//line api.gom:17
 	tmp3 = u
-//line pkg/commithistory/api.gom:17
+//line api.gom:17
 	rt.PtrSet[Config](config, tmp3)
-//line pkg/commithistory/api.gom:18
+//line api.gom:18
 	return config
-//line pkg/commithistory/api.gom:14
+//line api.gom:14
 }
 
-//line pkg/commithistory/api.gom:21
+//line api.gom:21
 func WithProfile(profile string) func(*Config) {
-//line pkg/commithistory/api.gom:22
+//line api.gom:22
 	tmp5 := func(api *Config) struct{} {
-//line pkg/commithistory/api.gom:23
+//line api.gom:23
 		config := configOf(api)
-//line pkg/commithistory/api.gom:24
+//line api.gom:24
 		cur := rt.PtrGet[Config](config)
-//line pkg/commithistory/api.gom:25
+//line api.gom:25
 		var tmp4 Config
-//line pkg/commithistory/api.gom:25
+//line api.gom:25
 		u1 := cur
-//line pkg/commithistory/api.gom:25
+//line api.gom:25
 		u1.Profile = profile
-//line pkg/commithistory/api.gom:25
+//line api.gom:25
 		tmp4 = u1
-//line pkg/commithistory/api.gom:25
+//line api.gom:25
 		rt.PtrSet[Config](config, tmp4)
-//line pkg/commithistory/api.gom:25
+//line api.gom:25
 		return struct{}{}
-//line pkg/commithistory/api.gom:22
+//line api.gom:22
 	}
-//line pkg/commithistory/api.gom:22
+//line api.gom:22
 	return func(tmp6 *Config) {
-//line pkg/commithistory/api.gom:22
+//line api.gom:22
 		tmp5(tmp6)
-//line pkg/commithistory/api.gom:22
+//line api.gom:22
 	}
-//line pkg/commithistory/api.gom:21
+//line api.gom:21
 }
 
-//line pkg/commithistory/api.gom:28
+//line api.gom:28
 func WithDryrun(_ struct{}) func(*Config) {
-//line pkg/commithistory/api.gom:29
+//line api.gom:29
 	tmp8 := func(api *Config) struct{} {
-//line pkg/commithistory/api.gom:30
+//line api.gom:30
 		config := configOf(api)
-//line pkg/commithistory/api.gom:31
+//line api.gom:31
 		cur := rt.PtrGet[Config](config)
-//line pkg/commithistory/api.gom:32
+//line api.gom:32
 		var tmp7 Config
-//line pkg/commithistory/api.gom:32
+//line api.gom:32
 		u2 := cur
-//line pkg/commithistory/api.gom:32
+//line api.gom:32
 		u2.Dryrun = true
-//line pkg/commithistory/api.gom:32
+//line api.gom:32
 		tmp7 = u2
-//line pkg/commithistory/api.gom:32
+//line api.gom:32
 		rt.PtrSet[Config](config, tmp7)
-//line pkg/commithistory/api.gom:32
+//line api.gom:32
 		return struct{}{}
-//line pkg/commithistory/api.gom:29
+//line api.gom:29
 	}
-//line pkg/commithistory/api.gom:29
+//line api.gom:29
 	return func(tmp9 *Config) {
-//line pkg/commithistory/api.gom:29
+//line api.gom:29
 		tmp8(tmp9)
-//line pkg/commithistory/api.gom:29
+//line api.gom:29
 	}
-//line pkg/commithistory/api.gom:28
+//line api.gom:28
 }
 
-//line pkg/commithistory/api.gom:36
+//line api.gom:36
 func LoadCommit(api *Config, filename, alias string, ob *history.Commit) result.Result[struct{}, error] {
-//line pkg/commithistory/api.gom:37
+//line api.gom:37
 	config := configOf(api)
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 	tmp10 := callDir(config)
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 	var dirpath string
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 	switch tmp10.Tag() {
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 	case result.ResultTagOk:
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 		dirpath = tmp10.Value
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 	case result.ResultTagErr:
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 		return result.Err[struct{}, error](tmp10.Error)
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 	default:
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 		panic(rt.InvalidVariant("result.Result", tmp10))
-//line pkg/commithistory/api.gom:38
+//line api.gom:38
 	}
-//line pkg/commithistory/api.gom:39
+//line api.gom:39
 	path := callJoinPath(config, dirpath, filename)
-//line pkg/commithistory/api.gom:40
+//line api.gom:40
 	tmp11 := history.LoadFile(path, ob, alias)
-//line pkg/commithistory/api.gom:40
+//line api.gom:40
 	return resultOfError(tmp11)
-//line pkg/commithistory/api.gom:36
+//line api.gom:36
 }
 
-//line pkg/commithistory/api.gom:36
+//line api.gom:36
 func (api *Config) LoadCommit(filename string, alias string, ob *history.Commit) error {
-//line pkg/commithistory/api.gom:36
+//line api.gom:36
 	_, err := result.ToGo(LoadCommit(api, filename, alias, ob))
-//line pkg/commithistory/api.gom:36
+//line api.gom:36
 	return err
-//line pkg/commithistory/api.gom:36
+//line api.gom:36
 }
 
-//line pkg/commithistory/api.gom:44
+//line api.gom:44
 func SaveCommit(api *Config, filename string, ob *history.Commit) result.Result[struct{}, error] {
-//line pkg/commithistory/api.gom:45
+//line api.gom:45
 	config := configOf(api)
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 	tmp12 := callDir(config)
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 	var dirpath string
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 	switch tmp12.Tag() {
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 	case result.ResultTagOk:
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 		dirpath = tmp12.Value
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 	case result.ResultTagErr:
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 		return result.Err[struct{}, error](tmp12.Error)
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 	default:
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 		panic(rt.InvalidVariant("result.Result", tmp12))
-//line pkg/commithistory/api.gom:46
+//line api.gom:46
 	}
-//line pkg/commithistory/api.gom:47
+//line api.gom:47
 	path := callJoinPath(config, dirpath, filename)
-//line pkg/commithistory/api.gom:48
+//line api.gom:48
 	tmp14 := rt.PtrGet[Config](config)
-//line pkg/commithistory/api.gom:48
+//line api.gom:48
 	if tmp14.Dryrun {
-//line pkg/commithistory/api.gom:48
+//line api.gom:48
 		tmp15 := any(path)
-//line pkg/commithistory/api.gom:48
+//line api.gom:48
 		log.Printf("save file: %q", tmp15)
-//line pkg/commithistory/api.gom:48
+//line api.gom:48
 		_ = struct{}{}
-//line pkg/commithistory/api.gom:48
+//line api.gom:48
 		return result.Ok[struct{}, error](struct{}{})
-//line pkg/commithistory/api.gom:48
+//line api.gom:48
 	} else {
-//line pkg/commithistory/api.gom:49
+//line api.gom:49
 		tmp13 := history.SaveFile(path, ob)
-//line pkg/commithistory/api.gom:49
+//line api.gom:49
 		return resultOfError(tmp13)
-//line pkg/commithistory/api.gom:48
+//line api.gom:48
 	}
-//line pkg/commithistory/api.gom:44
+//line api.gom:44
 }
 
-//line pkg/commithistory/api.gom:44
+//line api.gom:44
 func (api *Config) SaveCommit(filename string, ob *history.Commit) error {
-//line pkg/commithistory/api.gom:44
+//line api.gom:44
 	_, err := result.ToGo(SaveCommit(api, filename, ob))
-//line pkg/commithistory/api.gom:44
+//line api.gom:44
 	return err
-//line pkg/commithistory/api.gom:44
+//line api.gom:44
 }
 
-//line pkg/commithistory/api.gom:54
+//line api.gom:54
 func IsNotFound(_ *Config, err error) bool {
-//line pkg/commithistory/api.gom:54
+//line api.gom:54
 	return history.IsNotFound(err)
-//line pkg/commithistory/api.gom:54
+//line api.gom:54
 }
 
-//line pkg/commithistory/api.gom:54
+//line api.gom:54
 func (arg *Config) IsNotFound(err error) bool {
-//line pkg/commithistory/api.gom:54
+//line api.gom:54
 	return IsNotFound(arg, err)
-//line pkg/commithistory/api.gom:54
+//line api.gom:54
 }
 
-//line pkg/commithistory/api.gom:56
+//line api.gom:56
 func LoadConfigApi(api *Config, name string, ob any) result.Result[struct{}, error] {
-//line pkg/commithistory/api.gom:57
+//line api.gom:57
 	return Load(api, name, ob)
-//line pkg/commithistory/api.gom:56
+//line api.gom:56
 }
 
-//line pkg/commithistory/api.gom:59
+//line api.gom:59
 func SaveCommitApi(api *Config, filename string, ob *history.Commit) result.Result[struct{}, error] {
-//line pkg/commithistory/api.gom:60
+//line api.gom:60
 	return SaveCommit(api, filename, ob)
-//line pkg/commithistory/api.gom:59
+//line api.gom:59
 }
 
-//line pkg/commithistory/api.gom:62
+//line api.gom:62
 func LoadCommitApi(api *Config, filename, alias string, ob *history.Commit) result.Result[struct{}, error] {
-//line pkg/commithistory/api.gom:63
+//line api.gom:63
 	return LoadCommit(api, filename, alias, ob)
-//line pkg/commithistory/api.gom:62
+//line api.gom:62
 }
 
-//line pkg/commithistory/api.gom:65
+//line api.gom:65
 func FilePathApi(api *Config, name string) result.Result[string, error] {
-//line pkg/commithistory/api.gom:65
+//line api.gom:65
 	return FilePath(api, name)
-//line pkg/commithistory/api.gom:65
+//line api.gom:65
 }
 
-//line pkg/commithistory/api.gom:67
+//line api.gom:67
 func IsNotFoundApi(api *Config, err error) bool {
-//line pkg/commithistory/api.gom:67
+//line api.gom:67
 	return IsNotFound(api, err)
-//line pkg/commithistory/api.gom:67
+//line api.gom:67
 }

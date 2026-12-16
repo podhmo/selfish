@@ -14,510 +14,510 @@ import (
 	time "time"
 )
 
-//line internal/client.gom:13
+//line client.gom:9
 type Client struct {
-//line internal/client.gom:13
+//line client.gom:9
 	Github *github.Client
-//line internal/client.gom:13
+//line client.gom:9
 	Marker bool
-//line internal/client.gom:13
+//line client.gom:9
 }
 
-//line internal/client.gom:13
+//line client.gom:9
 func gomShowInit_Client() {
-//line internal/client.gom:13
+//line client.gom:9
 	_ = rt.RegisterShowRecord(rt.TypeOf[Client](), false, "github", "marker")
-//line internal/client.gom:13
+//line client.gom:9
 }
 
-//line internal/client.gom:13
+//line client.gom:9
 var _ = func() bool { gomShowInit_Client(); return true }()
 
-//line internal/client.gom:15
+//line client.gom:11
 type CreateResult struct {
-//line internal/client.gom:16
+//line client.gom:12
 	GistId string
-//line internal/client.gom:17
+//line client.gom:13
 	CreatedAt time.Time
-//line internal/client.gom:18
+//line client.gom:14
 	HTMLURL string
-//line internal/client.gom:19
+//line client.gom:15
 	Raw *github.Gist
-//line internal/client.gom:15
+//line client.gom:11
 }
 
-//line internal/client.gom:15
+//line client.gom:11
 func gomShowInit_CreateResult() {
-//line internal/client.gom:15
+//line client.gom:11
 	_ = rt.RegisterShowRecord(rt.TypeOf[CreateResult](), false, "gist_id", "created_at", "h_t_m_l_u_r_l", "raw")
-//line internal/client.gom:15
+//line client.gom:11
 }
 
-//line internal/client.gom:15
+//line client.gom:11
 var _ = func() bool { gomShowInit_CreateResult(); return true }()
 
-//line internal/client.gom:22
+//line client.gom:18
 type UpdateResult struct {
-//line internal/client.gom:23
+//line client.gom:19
 	GistId string
-//line internal/client.gom:24
+//line client.gom:20
 	CreatedAt time.Time
-//line internal/client.gom:25
+//line client.gom:21
 	HTMLURL string
-//line internal/client.gom:26
+//line client.gom:22
 	Raw *github.Gist
-//line internal/client.gom:22
+//line client.gom:18
 }
 
-//line internal/client.gom:22
+//line client.gom:18
 func gomShowInit_UpdateResult() {
-//line internal/client.gom:22
+//line client.gom:18
 	_ = rt.RegisterShowRecord(rt.TypeOf[UpdateResult](), false, "gist_id", "created_at", "h_t_m_l_u_r_l", "raw")
-//line internal/client.gom:22
+//line client.gom:18
 }
 
-//line internal/client.gom:22
+//line client.gom:18
 var _ = func() bool { gomShowInit_UpdateResult(); return true }()
 
-//line internal/client.gom:29
+//line client.gom:25
 func ptrStringOrEmpty(p *string) string {
-//line internal/client.gom:29
+//line client.gom:25
 	var tmp1 option.Option[string]
-//line internal/client.gom:29
+//line client.gom:25
 	v, ok := rt.PtrToOption[string](p)
-//line internal/client.gom:29
+//line client.gom:25
 	tmp1 = option.FromGo(v, ok)
-//line internal/client.gom:30
+//line client.gom:26
 	switch v1 := tmp1.(type) {
-//line internal/client.gom:30
+//line client.gom:26
 	case option.Option_Some[string]:
-//line internal/client.gom:30
+//line client.gom:26
 		return v1.V0
-//line internal/client.gom:30
+//line client.gom:26
 	case option.Option_None[string]:
-//line internal/client.gom:31
+//line client.gom:27
 		return ""
-//line internal/client.gom:31
+//line client.gom:27
 	default:
-//line internal/client.gom:29
+//line client.gom:25
 		panic(rt.InvalidVariant("Option", tmp1))
-//line internal/client.gom:30
+//line client.gom:26
 	}
-//line internal/client.gom:29
+//line client.gom:25
 }
 
-//line internal/client.gom:34
+//line client.gom:30
 func zeroTime(_ struct{}) time.Time {
-//line internal/client.gom:34
+//line client.gom:30
 	zero := rt.PtrNew[time.Time]()
-//line internal/client.gom:34
+//line client.gom:30
 	return rt.PtrGet[time.Time](zero)
-//line internal/client.gom:34
+//line client.gom:30
 }
 
-//line internal/client.gom:36
+//line client.gom:32
 func gistCreatedAt(g *github.Gist) time.Time {
-//line internal/client.gom:36
+//line client.gom:32
 	tmp4 := g.CreatedAt
-//line internal/client.gom:36
+//line client.gom:32
 	var tmp5 option.Option[github.Timestamp]
-//line internal/client.gom:36
+//line client.gom:32
 	v2, ok1 := rt.PtrToOption[github.Timestamp](tmp4)
-//line internal/client.gom:36
+//line client.gom:32
 	tmp5 = option.FromGo(v2, ok1)
-//line internal/client.gom:37
+//line client.gom:33
 	switch v3 := tmp5.(type) {
-//line internal/client.gom:37
+//line client.gom:33
 	case option.Option_Some[github.Timestamp]:
-//line internal/client.gom:37
+//line client.gom:33
 		tmp8 := v3.V0.Time
-//line internal/client.gom:37
+//line client.gom:33
 		return tmp8
-//line internal/client.gom:37
+//line client.gom:33
 	case option.Option_None[github.Timestamp]:
-//line internal/client.gom:38
+//line client.gom:34
 		return zeroTime(struct{}{})
-//line internal/client.gom:38
+//line client.gom:34
 	default:
-//line internal/client.gom:36
+//line client.gom:32
 		panic(rt.InvalidVariant("Option", tmp5))
-//line internal/client.gom:37
+//line client.gom:33
 	}
-//line internal/client.gom:36
+//line client.gom:32
 }
 
-//line internal/client.gom:41
+//line client.gom:37
 func gistIdOrEmpty(g *github.Gist) string {
-//line internal/client.gom:41
+//line client.gom:37
 	tmp9 := g.ID
-//line internal/client.gom:41
+//line client.gom:37
 	var tmp10 option.Option[string]
-//line internal/client.gom:41
+//line client.gom:37
 	v4, ok2 := rt.PtrToOption[string](tmp9)
-//line internal/client.gom:41
+//line client.gom:37
 	tmp10 = option.FromGo(v4, ok2)
-//line internal/client.gom:42
+//line client.gom:38
 	switch v5 := tmp10.(type) {
-//line internal/client.gom:42
+//line client.gom:38
 	case option.Option_Some[string]:
-//line internal/client.gom:42
+//line client.gom:38
 		return v5.V0
-//line internal/client.gom:42
+//line client.gom:38
 	case option.Option_None[string]:
-//line internal/client.gom:43
+//line client.gom:39
 		return ""
-//line internal/client.gom:43
+//line client.gom:39
 	default:
-//line internal/client.gom:41
+//line client.gom:37
 		panic(rt.InvalidVariant("Option", tmp10))
-//line internal/client.gom:42
+//line client.gom:38
 	}
-//line internal/client.gom:41
+//line client.gom:37
 }
 
-//line internal/client.gom:47
+//line client.gom:43
 func ClientCreate(c *Client, ctx context.Context, filenames []string, public bool) result.Result[*CreateResult, error] {
-//line internal/client.gom:47
+//line client.gom:43
 	tmp13 := NewGist(filenames, public)
-//line internal/client.gom:50
+//line client.gom:46
 	switch tmp13.Tag() {
-//line internal/client.gom:50
+//line client.gom:46
 	case result.ResultTagOk:
-//line internal/client.gom:50
+//line client.gom:46
 		tmp14 := tmp13.Value
-//line internal/client.gom:50
+//line client.gom:46
 		tmp15 := tmp14
-//line internal/client.gom:51
+//line client.gom:47
 		tmp16 := rt.PtrGet[Client](c)
-//line internal/client.gom:51
+//line client.gom:47
 		tmp17 := tmp16.Github.Gists
-//line internal/client.gom:51
+//line client.gom:47
 		tmp18 := rt.PtrGet[github.CreateGistRequest](tmp15)
-//line internal/client.gom:51
+//line client.gom:47
 		var tmp19 result.Result[rt.Tuple2[*github.Gist, *github.Response], error]
-//line internal/client.gom:51
+//line client.gom:47
 		v6, v7, err := tmp17.Create(ctx, tmp18)
-//line internal/client.gom:51
+//line client.gom:47
 		tmp19 = result.FromGo(rt.Tuple2[*github.Gist, *github.Response]{V0: v6, V1: v7}, err)
-//line internal/client.gom:52
+//line client.gom:48
 		switch tmp19.Tag() {
-//line internal/client.gom:52
+//line client.gom:48
 		case result.ResultTagOk:
-//line internal/client.gom:52
+//line client.gom:48
 			tmp20 := tmp19.Value
-//line internal/client.gom:53
+//line client.gom:49
 			tmp21 := tmp20.V0
-//line internal/client.gom:55
+//line client.gom:51
 			tmp22 := gistIdOrEmpty(tmp21)
-//line internal/client.gom:56
+//line client.gom:52
 			tmp23 := gistCreatedAt(tmp21)
-//line internal/client.gom:57
+//line client.gom:53
 			tmp24 := tmp21.HTMLURL
-//line internal/client.gom:57
+//line client.gom:53
 			tmp25 := ptrStringOrEmpty(tmp24)
-//line internal/client.gom:54
+//line client.gom:50
 			tmp26 := CreateResult{GistId: tmp22, CreatedAt: tmp23, HTMLURL: tmp25, Raw: tmp21}
-//line internal/client.gom:54
+//line client.gom:50
 			tmp27 := rt.PtrMake[CreateResult](tmp26)
-//line internal/client.gom:54
+//line client.gom:50
 			return result.Ok[*CreateResult, error](tmp27)
-//line internal/client.gom:52
+//line client.gom:48
 		case result.ResultTagErr:
-//line internal/client.gom:52
+//line client.gom:48
 			tmp28 := tmp19.Error
-//line internal/client.gom:52
+//line client.gom:48
 			tmp29 := tmp28
-//line internal/client.gom:52
+//line client.gom:48
 			return result.Err[*CreateResult, error](tmp29)
-//line internal/client.gom:52
+//line client.gom:48
 		default:
-//line internal/client.gom:51
+//line client.gom:47
 			panic(rt.InvalidVariant("Result", tmp19))
-//line internal/client.gom:52
+//line client.gom:48
 		}
-//line internal/client.gom:50
+//line client.gom:46
 	case result.ResultTagErr:
-//line internal/client.gom:50
+//line client.gom:46
 		tmp30 := tmp13.Error
-//line internal/client.gom:50
+//line client.gom:46
 		tmp31 := tmp30
-//line internal/client.gom:50
+//line client.gom:46
 		var tmp32 error
-//line internal/client.gom:50
+//line client.gom:46
 		v8 := errors.Wrapf(tmp31, "invalid file name is found. %q", filenames)
-//line internal/client.gom:50
+//line client.gom:46
 		if v8 == nil {
-//line internal/client.gom:50
+//line client.gom:46
 			panic("gom: errors.Wrapf returned nil error — its binding declares a never-nil GoError result")
-//line internal/client.gom:50
+//line client.gom:46
 		}
-//line internal/client.gom:50
+//line client.gom:46
 		tmp32 = v8
-//line internal/client.gom:50
+//line client.gom:46
 		return result.Err[*CreateResult, error](tmp32)
-//line internal/client.gom:50
+//line client.gom:46
 	default:
-//line internal/client.gom:47
+//line client.gom:43
 		panic(rt.InvalidVariant("Result", tmp13))
-//line internal/client.gom:50
+//line client.gom:46
 	}
-//line internal/client.gom:47
+//line client.gom:43
 }
 
-//line internal/client.gom:47
+//line client.gom:43
 func (c *Client) Create(ctx context.Context, filenames []string, public bool) (*CreateResult, error) {
-//line internal/client.gom:47
+//line client.gom:43
 	return result.ToGo(ClientCreate(c, ctx, filenames, public))
-//line internal/client.gom:47
+//line client.gom:43
 }
 
-//line internal/client.gom:63
+//line client.gom:59
 func updateRequestOf(gist *github.CreateGistRequest) *github.UpdateGistRequest {
-//line internal/client.gom:64
+//line client.gom:60
 	files := rt.MapMake[github.GistFilename, *github.UpdateGistFile]()
-//line internal/client.gom:65
+//line client.gom:61
 	tmp33 := gist.Files
-//line internal/client.gom:65
+//line client.gom:61
 	tmp34 := rt.MapToList[github.GistFilename, *github.CreateGistFile](tmp33)
-//line internal/client.gom:65
+//line client.gom:61
 	tmp35 := list.FromSlice(tmp34)
-//line internal/client.gom:65
+//line client.gom:61
 	for _, tmp36 := range tmp35 {
-//line internal/client.gom:65
+//line client.gom:61
 		filename := tmp36.V0
-//line internal/client.gom:65
+//line client.gom:61
 		file := tmp36.V1
-//line internal/client.gom:66
+//line client.gom:62
 		var tmp37 option.Option[github.CreateGistFile]
-//line internal/client.gom:66
+//line client.gom:62
 		v9, ok3 := rt.PtrToOption[github.CreateGistFile](file)
-//line internal/client.gom:66
+//line client.gom:62
 		tmp37 = option.FromGo(v9, ok3)
-//line internal/client.gom:67
+//line client.gom:63
 		switch v10 := tmp37.(type) {
-//line internal/client.gom:67
+//line client.gom:63
 		case option.Option_Some[github.CreateGistFile]:
-//line internal/client.gom:69
+//line client.gom:65
 			updateFile := rt.PtrNew[github.UpdateGistFile]()
-//line internal/client.gom:70
+//line client.gom:66
 			tmp40 := v10.V0.Content
-//line internal/client.gom:70
+//line client.gom:66
 			tmp41 := rt.PtrMake[string](tmp40)
-//line internal/client.gom:70
+//line client.gom:66
 			updateFile.Content = tmp41
-//line internal/client.gom:71
+//line client.gom:67
 			rt.MapSet[github.GistFilename, *github.UpdateGistFile](files, filename, updateFile)
-//line internal/client.gom:71
+//line client.gom:67
 			_ = struct{}{}
-//line internal/client.gom:67
+//line client.gom:63
 		case option.Option_None[github.CreateGistFile]:
-//line internal/client.gom:67
+//line client.gom:63
 			tmp42 := rt.Nil[*github.UpdateGistFile]()
-//line internal/client.gom:67
+//line client.gom:63
 			rt.MapSet[github.GistFilename, *github.UpdateGistFile](files, filename, tmp42)
-//line internal/client.gom:67
+//line client.gom:63
 			_ = struct{}{}
-//line internal/client.gom:67
+//line client.gom:63
 		default:
-//line internal/client.gom:66
+//line client.gom:62
 			panic(rt.InvalidVariant("Option", tmp37))
-//line internal/client.gom:67
+//line client.gom:63
 		}
-//line internal/client.gom:65
+//line client.gom:61
 	}
-//line internal/client.gom:75
+//line client.gom:71
 	update := rt.PtrNew[github.UpdateGistRequest]()
-//line internal/client.gom:76
+//line client.gom:72
 	tmp43 := gist.Description
-//line internal/client.gom:76
+//line client.gom:72
 	update.Description = tmp43
-//line internal/client.gom:77
+//line client.gom:73
 	update.Files = files
-//line internal/client.gom:78
+//line client.gom:74
 	return update
-//line internal/client.gom:63
+//line client.gom:59
 }
 
-//line internal/client.gom:82
+//line client.gom:78
 func ClientUpdate(c *Client, ctx context.Context, gistId string, filenames []string, public bool) result.Result[*UpdateResult, error] {
-//line internal/client.gom:82
+//line client.gom:78
 	tmp44 := NewGist(filenames, public)
-//line internal/client.gom:85
+//line client.gom:81
 	switch tmp44.Tag() {
-//line internal/client.gom:85
+//line client.gom:81
 	case result.ResultTagOk:
-//line internal/client.gom:85
+//line client.gom:81
 		tmp45 := tmp44.Value
-//line internal/client.gom:85
+//line client.gom:81
 		tmp46 := tmp45
-//line internal/client.gom:87
+//line client.gom:83
 		update := updateRequestOf(tmp46)
-//line internal/client.gom:88
+//line client.gom:84
 		tmp47 := rt.PtrGet[Client](c)
-//line internal/client.gom:88
+//line client.gom:84
 		tmp48 := tmp47.Github.Gists
-//line internal/client.gom:88
+//line client.gom:84
 		tmp49 := rt.PtrGet[github.UpdateGistRequest](update)
-//line internal/client.gom:88
+//line client.gom:84
 		var tmp50 result.Result[rt.Tuple2[*github.Gist, *github.Response], error]
-//line internal/client.gom:88
+//line client.gom:84
 		v11, v12, err1 := tmp48.Update(ctx, gistId, tmp49)
-//line internal/client.gom:88
+//line client.gom:84
 		tmp50 = result.FromGo(rt.Tuple2[*github.Gist, *github.Response]{V0: v11, V1: v12}, err1)
-//line internal/client.gom:89
+//line client.gom:85
 		switch tmp50.Tag() {
-//line internal/client.gom:89
+//line client.gom:85
 		case result.ResultTagOk:
-//line internal/client.gom:89
+//line client.gom:85
 			tmp51 := tmp50.Value
-//line internal/client.gom:90
+//line client.gom:86
 			tmp52 := tmp51.V0
-//line internal/client.gom:91
+//line client.gom:87
 			tmp53 := tmp52.ID
-//line internal/client.gom:91
+//line client.gom:87
 			var tmp54 option.Option[string]
-//line internal/client.gom:91
+//line client.gom:87
 			v13, ok4 := rt.PtrToOption[string](tmp53)
-//line internal/client.gom:91
+//line client.gom:87
 			tmp54 = option.FromGo(v13, ok4)
-//line internal/client.gom:92
+//line client.gom:88
 			switch v14 := tmp54.(type) {
-//line internal/client.gom:92
+//line client.gom:88
 			case option.Option_Some[string]:
-//line internal/client.gom:92
+//line client.gom:88
 				tmp56 := v14.V0
-//line internal/client.gom:92
+//line client.gom:88
 				tmp57 := tmp56 != gistId
-//line internal/client.gom:92
+//line client.gom:88
 				if tmp57 {
-//line internal/client.gom:93
+//line client.gom:89
 					tmp58 := any(gistId)
-//line internal/client.gom:93
+//line client.gom:89
 					tmp59 := any(tmp56)
-//line internal/client.gom:93
+//line client.gom:89
 					log.Printf("WARN: gistId is mismatch %q != %q", tmp58, tmp59)
-//line internal/client.gom:93
+//line client.gom:89
 					_ = struct{}{}
-//line internal/client.gom:93
+//line client.gom:89
 					_ = struct{}{}
-//line internal/client.gom:92
+//line client.gom:88
 				} else {
-//line internal/client.gom:94
+//line client.gom:90
 					_ = struct{}{}
-//line internal/client.gom:92
+//line client.gom:88
 				}
-//line internal/client.gom:92
+//line client.gom:88
 			case option.Option_None[string]:
-//line internal/client.gom:95
+//line client.gom:91
 				_ = struct{}{}
-//line internal/client.gom:95
+//line client.gom:91
 			default:
-//line internal/client.gom:91
+//line client.gom:87
 				panic(rt.InvalidVariant("Option", tmp54))
-//line internal/client.gom:92
+//line client.gom:88
 			}
-//line internal/client.gom:99
+//line client.gom:95
 			tmp60 := gistCreatedAt(tmp52)
-//line internal/client.gom:100
+//line client.gom:96
 			tmp61 := tmp52.HTMLURL
-//line internal/client.gom:100
+//line client.gom:96
 			tmp62 := ptrStringOrEmpty(tmp61)
-//line internal/client.gom:97
+//line client.gom:93
 			tmp63 := UpdateResult{GistId: gistId, CreatedAt: tmp60, HTMLURL: tmp62, Raw: tmp52}
-//line internal/client.gom:97
+//line client.gom:93
 			tmp64 := rt.PtrMake[UpdateResult](tmp63)
-//line internal/client.gom:97
+//line client.gom:93
 			return result.Ok[*UpdateResult, error](tmp64)
-//line internal/client.gom:89
+//line client.gom:85
 		case result.ResultTagErr:
-//line internal/client.gom:89
+//line client.gom:85
 			tmp65 := tmp50.Error
-//line internal/client.gom:89
+//line client.gom:85
 			tmp66 := tmp65
-//line internal/client.gom:89
+//line client.gom:85
 			return result.Err[*UpdateResult, error](tmp66)
-//line internal/client.gom:89
+//line client.gom:85
 		default:
-//line internal/client.gom:88
+//line client.gom:84
 			panic(rt.InvalidVariant("Result", tmp50))
-//line internal/client.gom:89
+//line client.gom:85
 		}
-//line internal/client.gom:85
+//line client.gom:81
 	case result.ResultTagErr:
-//line internal/client.gom:85
+//line client.gom:81
 		tmp67 := tmp44.Error
-//line internal/client.gom:85
+//line client.gom:81
 		tmp68 := tmp67
-//line internal/client.gom:85
+//line client.gom:81
 		var tmp69 error
-//line internal/client.gom:85
+//line client.gom:81
 		v15 := errors.Wrapf(tmp68, "invalid file name is found. %q", filenames)
-//line internal/client.gom:85
+//line client.gom:81
 		if v15 == nil {
-//line internal/client.gom:85
+//line client.gom:81
 			panic("gom: errors.Wrapf returned nil error — its binding declares a never-nil GoError result")
-//line internal/client.gom:85
+//line client.gom:81
 		}
-//line internal/client.gom:85
+//line client.gom:81
 		tmp69 = v15
-//line internal/client.gom:85
+//line client.gom:81
 		return result.Err[*UpdateResult, error](tmp69)
-//line internal/client.gom:85
+//line client.gom:81
 	default:
-//line internal/client.gom:82
+//line client.gom:78
 		panic(rt.InvalidVariant("Result", tmp44))
-//line internal/client.gom:85
+//line client.gom:81
 	}
-//line internal/client.gom:82
+//line client.gom:78
 }
 
-//line internal/client.gom:82
+//line client.gom:78
 func (c *Client) Update(ctx context.Context, gistId string, filenames []string, public bool) (*UpdateResult, error) {
-//line internal/client.gom:82
+//line client.gom:78
 	return result.ToGo(ClientUpdate(c, ctx, gistId, filenames, public))
-//line internal/client.gom:82
+//line client.gom:78
 }
 
-//line internal/client.gom:109
+//line client.gom:105
 func ClientDelete(c *Client, ctx context.Context, gistId string) result.Result[struct{}, error] {
-//line internal/client.gom:109
+//line client.gom:105
 	tmp70 := rt.PtrGet[Client](c)
-//line internal/client.gom:109
+//line client.gom:105
 	tmp71 := tmp70.Github.Gists
-//line internal/client.gom:109
+//line client.gom:105
 	var tmp72 result.Result[*github.Response, error]
-//line internal/client.gom:109
+//line client.gom:105
 	v16, err2 := tmp71.Delete(ctx, gistId)
-//line internal/client.gom:109
+//line client.gom:105
 	tmp72 = result.FromGo(v16, err2)
-//line internal/client.gom:111
+//line client.gom:107
 	switch tmp72.Tag() {
-//line internal/client.gom:111
+//line client.gom:107
 	case result.ResultTagOk:
-//line internal/client.gom:111
+//line client.gom:107
 		return result.Ok[struct{}, error](struct{}{})
-//line internal/client.gom:111
+//line client.gom:107
 	case result.ResultTagErr:
-//line internal/client.gom:111
+//line client.gom:107
 		tmp74 := tmp72.Error
-//line internal/client.gom:111
+//line client.gom:107
 		tmp75 := tmp74
-//line internal/client.gom:112
+//line client.gom:108
 		return result.Err[struct{}, error](tmp75)
-//line internal/client.gom:112
+//line client.gom:108
 	default:
-//line internal/client.gom:109
+//line client.gom:105
 		panic(rt.InvalidVariant("Result", tmp72))
-//line internal/client.gom:111
+//line client.gom:107
 	}
-//line internal/client.gom:109
+//line client.gom:105
 }
 
-//line internal/client.gom:109
+//line client.gom:105
 func (c *Client) Delete(ctx context.Context, gistId string) error {
-//line internal/client.gom:109
+//line client.gom:105
 	_, err := result.ToGo(ClientDelete(c, ctx, gistId))
-//line internal/client.gom:109
+//line client.gom:105
 	return err
-//line internal/client.gom:109
+//line client.gom:105
 }

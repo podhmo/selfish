@@ -12,85 +12,85 @@ import (
 	httputil "net/http/httputil"
 )
 
-//line internal/fake_transport.gom:8
+//line fake_transport.gom:8
 type fakeTransport struct {
-//line internal/fake_transport.gom:8
+//line fake_transport.gom:8
 	W io.Writer
-//line internal/fake_transport.gom:8
+//line fake_transport.gom:8
 	Marker bool
-//line internal/fake_transport.gom:8
+//line fake_transport.gom:8
 }
 
-//line internal/fake_transport.gom:8
+//line fake_transport.gom:8
 func gomShowInit_fakeTransport() {
-//line internal/fake_transport.gom:8
+//line fake_transport.gom:8
 	_ = rt.RegisterShowRecord(rt.TypeOf[fakeTransport](), false, "w", "marker")
-//line internal/fake_transport.gom:8
+//line fake_transport.gom:8
 }
 
-//line internal/fake_transport.gom:8
+//line fake_transport.gom:8
 var _ = func() bool { gomShowInit_fakeTransport(); return true }()
 
-//line internal/fake_transport.gom:11
+//line fake_transport.gom:11
 func roundTrip(t_ *fakeTransport, req *http.Request) result.Result[*http.Response, error] {
-//line internal/fake_transport.gom:12
+//line fake_transport.gom:12
 	tmp1, err := httputil.DumpRequestOut(req, true)
-//line internal/fake_transport.gom:12
+//line fake_transport.gom:12
 	if err != nil {
-//line internal/fake_transport.gom:12
+//line fake_transport.gom:12
 		return result.Err[*http.Response, error](err)
-//line internal/fake_transport.gom:12
+//line fake_transport.gom:12
 	}
-//line internal/fake_transport.gom:12
+//line fake_transport.gom:12
 	b := list.FromSlice(tmp1)
-//line internal/fake_transport.gom:13
+//line fake_transport.gom:13
 	tmp2 := rt.PtrGet[fakeTransport](t_)
-//line internal/fake_transport.gom:13
+//line fake_transport.gom:13
 	v, err1 := io.WriteString(tmp2.W, "\nrequest:\n")
-//line internal/fake_transport.gom:13
+//line fake_transport.gom:13
 	_ = result.FromGo(int64(v), err1)
-//line internal/fake_transport.gom:14
+//line fake_transport.gom:14
 	tmp3 := rt.PtrGet[fakeTransport](t_)
-//line internal/fake_transport.gom:14
+//line fake_transport.gom:14
 	v1, err2 := io.WriteString(tmp3.W, "----------------------------------------\n")
-//line internal/fake_transport.gom:14
+//line fake_transport.gom:14
 	_ = result.FromGo(int64(v1), err2)
-//line internal/fake_transport.gom:15
+//line fake_transport.gom:15
 	tmp4 := rt.PtrGet[fakeTransport](t_)
-//line internal/fake_transport.gom:15
+//line fake_transport.gom:15
 	tmp5 := b.ToSlice()
-//line internal/fake_transport.gom:15
+//line fake_transport.gom:15
 	v2, err3 := tmp4.W.Write(tmp5)
-//line internal/fake_transport.gom:15
+//line fake_transport.gom:15
 	_ = result.FromGo(int64(v2), err3)
-//line internal/fake_transport.gom:16
+//line fake_transport.gom:16
 	tmp6 := rt.PtrGet[fakeTransport](t_)
-//line internal/fake_transport.gom:16
+//line fake_transport.gom:16
 	v3, err4 := io.WriteString(tmp6.W, "\n")
-//line internal/fake_transport.gom:16
+//line fake_transport.gom:16
 	_ = result.FromGo(int64(v3), err4)
-//line internal/fake_transport.gom:17
+//line fake_transport.gom:17
 	response := rt.PtrNew[http.Response]()
-//line internal/fake_transport.gom:18
+//line fake_transport.gom:18
 	tmp7 := int(200)
-//line internal/fake_transport.gom:18
+//line fake_transport.gom:18
 	response.StatusCode = tmp7
-//line internal/fake_transport.gom:19
+//line fake_transport.gom:19
 	tmp8 := bytes.NewBufferString("{}")
-//line internal/fake_transport.gom:19
+//line fake_transport.gom:19
 	tmp9 := io.Reader(tmp8)
-//line internal/fake_transport.gom:19
+//line fake_transport.gom:19
 	tmp10 := io.NopCloser(tmp9)
-//line internal/fake_transport.gom:19
+//line fake_transport.gom:19
 	response.Body = tmp10
-//line internal/fake_transport.gom:20
+//line fake_transport.gom:20
 	return result.Ok[*http.Response, error](response)
-//line internal/fake_transport.gom:11
+//line fake_transport.gom:11
 }
 
-//line internal/fake_transport.gom:11
+//line fake_transport.gom:11
 func (t_ *fakeTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-//line internal/fake_transport.gom:11
+//line fake_transport.gom:11
 	return result.ToGo(roundTrip(t_, req))
-//line internal/fake_transport.gom:11
+//line fake_transport.gom:11
 }

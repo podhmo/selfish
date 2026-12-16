@@ -7,9 +7,9 @@ import (
 	io "io"
 )
 
-//line pkg/commithistory/history/api.gom:6
+//line api.gom:11
 func IsNotFound(err error) bool {
-//line pkg/commithistory/history/api.gom:6
+//line api.gom:11
 	return stderrors.Is(err, io.EOF)
-//line pkg/commithistory/history/api.gom:6
+//line api.gom:11
 }

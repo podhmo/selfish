@@ -45,150 +45,139 @@ var tooLargeFileSize int64 = func() int64 {
 }()
 
 //line scan.gom:12
-func emptyStringSlice(_ struct{}) []string {
+func scanFileStep(scan scanResult, fname string) scanResult {
+//line scan.gom:12
+	var tmp3 result.Result[option.Option[fs.FileInfo], error]
+//line scan.gom:12
+	v, err := os.Stat(fname)
+//line scan.gom:12
+	tmp3 = result.FromGo(option.FromGo(v, v != nil), err)
 //line scan.gom:13
-	tmp3 := rt.Nil[[]string]()
+	switch tmp3.Tag() {
 //line scan.gom:13
-	seeded := rt.SliceAppend[string](tmp3, "")
-//line scan.gom:14
-	return rt.SliceSub[string](seeded, 0, 0)
+	case result.ResultTagOk:
+//line scan.gom:13
+		tmp4 := tmp3.Value
+//line scan.gom:13
+		tmp5 := tmp4
+//line scan.gom:15
+		finfo := option.Get[fs.FileInfo](tmp5)
+//line scan.gom:16
+		tmp16 := finfo.Size()
+//line scan.gom:16
+		tmp17 := int64(tmp16)
+//line scan.gom:16
+		tmp18 := tmp17 > tooLargeFileSize
+//line scan.gom:16
+		if tmp18 {
+//line scan.gom:17
+			tmp19 := rt.SliceAppend[string](scan.BinaryFiles, fname)
+//line scan.gom:17
+			u := scan
+//line scan.gom:17
+			u.BinaryFiles = tmp19
+//line scan.gom:17
+			return u
+//line scan.gom:16
+		} else {
+//line scan.gom:19
+			var tmp6 result.Result[list.List[byte], error]
+//line scan.gom:19
+			v1, err1 := os.ReadFile(fname)
+//line scan.gom:19
+			tmp6 = result.FromGo(list.FromSlice(v1), err1)
+//line scan.gom:20
+			switch tmp6.Tag() {
+//line scan.gom:20
+			case result.ResultTagOk:
+//line scan.gom:20
+				tmp7 := tmp6.Value
+//line scan.gom:20
+				tmp8 := tmp7
+//line scan.gom:25
+				tmp9 := tmp8.ToSlice()
+//line scan.gom:25
+				contentType := http.DetectContentType(tmp9)
+//line scan.gom:26
+				tmp11 := strings.HasPrefix(contentType, "text/")
+//line scan.gom:26
+				if tmp11 {
+//line scan.gom:27
+					tmp12 := rt.SliceAppend[string](scan.TextFiles, fname)
+//line scan.gom:27
+					u1 := scan
+//line scan.gom:27
+					u1.TextFiles = tmp12
+//line scan.gom:27
+					return u1
+//line scan.gom:26
+				} else {
+//line scan.gom:28
+					tmp10 := rt.SliceAppend[string](scan.BinaryFiles, fname)
+//line scan.gom:28
+					u2 := scan
+//line scan.gom:28
+					u2.BinaryFiles = tmp10
+//line scan.gom:28
+					return u2
+//line scan.gom:26
+				}
+//line scan.gom:20
+			case result.ResultTagErr:
+//line scan.gom:20
+				tmp13 := tmp6.Error
+//line scan.gom:20
+				tmp14 := tmp13
+//line scan.gom:21
+				tmp15 := any(fname)
+//line scan.gom:21
+				log.Printf("ignored for %+v, in detect file type (%q)", tmp14, tmp15)
+//line scan.gom:21
+				_ = struct{}{}
+//line scan.gom:22
+				return scan
+//line scan.gom:22
+			default:
+//line scan.gom:19
+				panic(rt.InvalidVariant("Result", tmp6))
+//line scan.gom:20
+			}
+//line scan.gom:16
+		}
+//line scan.gom:13
+	case result.ResultTagErr:
+//line scan.gom:13
+		tmp20 := tmp3.Error
+//line scan.gom:13
+		tmp21 := tmp20
+//line scan.gom:13
+		tmp22 := any(fname)
+//line scan.gom:13
+		log.Printf("ignored for %+v (%q)", tmp21, tmp22)
+//line scan.gom:13
+		_ = struct{}{}
+//line scan.gom:13
+		return scan
+//line scan.gom:13
+	default:
+//line scan.gom:12
+		panic(rt.InvalidVariant("Result", tmp3))
+//line scan.gom:13
+	}
 //line scan.gom:12
 }
 
-//line scan.gom:17
-func scanFileStep(scan scanResult, fname string) scanResult {
-//line scan.gom:17
-	var tmp4 result.Result[option.Option[fs.FileInfo], error]
-//line scan.gom:17
-	v, err := os.Stat(fname)
-//line scan.gom:17
-	tmp4 = result.FromGo(option.FromGo(v, v != nil), err)
-//line scan.gom:18
-	switch tmp4.Tag() {
-//line scan.gom:18
-	case result.ResultTagOk:
-//line scan.gom:18
-		tmp5 := tmp4.Value
-//line scan.gom:18
-		tmp6 := tmp5
-//line scan.gom:20
-		finfo := option.Get[fs.FileInfo](tmp6)
-//line scan.gom:21
-		tmp17 := finfo.Size()
-//line scan.gom:21
-		tmp18 := int64(tmp17)
-//line scan.gom:21
-		tmp19 := tmp18 > tooLargeFileSize
-//line scan.gom:21
-		if tmp19 {
-//line scan.gom:22
-			tmp20 := rt.SliceAppend[string](scan.BinaryFiles, fname)
-//line scan.gom:22
-			u := scan
-//line scan.gom:22
-			u.BinaryFiles = tmp20
-//line scan.gom:22
-			return u
-//line scan.gom:21
-		} else {
-//line scan.gom:24
-			var tmp7 result.Result[list.List[byte], error]
-//line scan.gom:24
-			v1, err1 := os.ReadFile(fname)
-//line scan.gom:24
-			tmp7 = result.FromGo(list.FromSlice(v1), err1)
-//line scan.gom:25
-			switch tmp7.Tag() {
-//line scan.gom:25
-			case result.ResultTagOk:
-//line scan.gom:25
-				tmp8 := tmp7.Value
-//line scan.gom:25
-				tmp9 := tmp8
-//line scan.gom:30
-				tmp10 := tmp9.ToSlice()
-//line scan.gom:30
-				contentType := http.DetectContentType(tmp10)
-//line scan.gom:31
-				tmp12 := strings.HasPrefix(contentType, "text/")
-//line scan.gom:31
-				if tmp12 {
-//line scan.gom:32
-					tmp13 := rt.SliceAppend[string](scan.TextFiles, fname)
-//line scan.gom:32
-					u1 := scan
-//line scan.gom:32
-					u1.TextFiles = tmp13
-//line scan.gom:32
-					return u1
-//line scan.gom:31
-				} else {
-//line scan.gom:33
-					tmp11 := rt.SliceAppend[string](scan.BinaryFiles, fname)
-//line scan.gom:33
-					u2 := scan
-//line scan.gom:33
-					u2.BinaryFiles = tmp11
-//line scan.gom:33
-					return u2
-//line scan.gom:31
-				}
-//line scan.gom:25
-			case result.ResultTagErr:
-//line scan.gom:25
-				tmp14 := tmp7.Error
-//line scan.gom:25
-				tmp15 := tmp14
-//line scan.gom:26
-				tmp16 := any(fname)
-//line scan.gom:26
-				log.Printf("ignored for %+v, in detect file type (%q)", tmp15, tmp16)
-//line scan.gom:26
-				_ = struct{}{}
-//line scan.gom:27
-				return scan
-//line scan.gom:27
-			default:
-//line scan.gom:24
-				panic(rt.InvalidVariant("Result", tmp7))
-//line scan.gom:25
-			}
-//line scan.gom:21
-		}
-//line scan.gom:18
-	case result.ResultTagErr:
-//line scan.gom:18
-		tmp21 := tmp4.Error
-//line scan.gom:18
-		tmp22 := tmp21
-//line scan.gom:18
-		tmp23 := any(fname)
-//line scan.gom:18
-		log.Printf("ignored for %+v (%q)", tmp22, tmp23)
-//line scan.gom:18
-		_ = struct{}{}
-//line scan.gom:18
-		return scan
-//line scan.gom:18
-	default:
-//line scan.gom:17
-		panic(rt.InvalidVariant("Result", tmp4))
-//line scan.gom:18
-	}
-//line scan.gom:17
-}
-
-//line scan.gom:40
+//line scan.gom:35
 func scanFiles(files []string) scanResult {
-//line scan.gom:42
-	tmp24 := scanFileStep
-//line scan.gom:43
-	tmp25 := emptyStringSlice(struct{}{})
-//line scan.gom:43
-	tmp26 := emptyStringSlice(struct{}{})
-//line scan.gom:43
-	tmp27 := scanResult{TextFiles: tmp25, BinaryFiles: tmp26}
-//line scan.gom:40
-	return rt.SliceFold[string, scanResult](files, tmp24, tmp27)
-//line scan.gom:40
+//line scan.gom:37
+	tmp23 := scanFileStep
+//line scan.gom:38
+	tmp24 := rt.SliceEmpty[string]()
+//line scan.gom:38
+	tmp25 := rt.SliceEmpty[string]()
+//line scan.gom:38
+	tmp26 := scanResult{TextFiles: tmp24, BinaryFiles: tmp25}
+//line scan.gom:35
+	return rt.SliceFold[string, scanResult](files, tmp23, tmp26)
+//line scan.gom:35
 }

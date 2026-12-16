@@ -4,237 +4,231 @@ package commithistory
 
 import (
 	rt "github.com/podhmo/gom/rt"
+	testutil "github.com/podhmo/gom/rt/testutil"
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	fs "io/fs"
 	os "os"
 	filepath "path/filepath"
+	strconv "strconv"
 	testing "testing"
 )
 
-//line pkg/commithistory/config.gom:119
+//line config.gom:119
 func testDirFor(root, name string) result.Result[string, error] {
-//line pkg/commithistory/config.gom:120
+//line config.gom:120
 	tmp70 := filepath.Join(root, ".config", name)
-//line pkg/commithistory/config.gom:120
+//line config.gom:120
 	return result.Ok[string, error](tmp70)
-//line pkg/commithistory/config.gom:119
+//line config.gom:119
 }
 
-//line pkg/commithistory/config.gom:123
+//line config.gom:123
 func testConfig(root string) *Config {
-//line pkg/commithistory/config.gom:124
+//line config.gom:124
 	c := DefaultConfig(struct{}{})
-//line pkg/commithistory/config.gom:125
+//line config.gom:125
 	cur := rt.PtrGet[Config](c)
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 	tmp72 := func(tmp71 string) result.Result[string, error] {
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 		return testDirFor(root, tmp71)
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 	}
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 	dir := func(tmp73 string) (string, error) {
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 		v, err := tmp72(tmp73).Unwrap()
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 		if err != nil {
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 			var z string
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 			return z, err
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 		}
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 		return v, nil
-//line pkg/commithistory/config.gom:126
+//line config.gom:126
 	}
-//line pkg/commithistory/config.gom:127
+//line config.gom:127
 	var tmp74 Config
-//line pkg/commithistory/config.gom:127
+//line config.gom:127
 	u := cur
-//line pkg/commithistory/config.gom:127
+//line config.gom:127
 	u.Name = "selfish"
-//line pkg/commithistory/config.gom:127
+//line config.gom:127
 	u.Dir = dir
-//line pkg/commithistory/config.gom:127
+//line config.gom:127
 	tmp74 = u
-//line pkg/commithistory/config.gom:127
+//line config.gom:127
 	rt.PtrSet[Config](c, tmp74)
-//line pkg/commithistory/config.gom:128
+//line config.gom:128
 	return c
-//line pkg/commithistory/config.gom:123
+//line config.gom:123
 }
 
-//line pkg/commithistory/config.gom:132
-func configDirHasOwnerMode(root string) result.Result[bool, error] {
-//line pkg/commithistory/config.gom:133
+//line config.gom:132
+func assertConfigDirHasOwnerMode(gomTestT *testing.T, root string) result.Result[struct{}, error] {
+//line config.gom:133
 	tmp75 := filepath.Join(root, ".config", "selfish")
-//line pkg/commithistory/config.gom:133
+//line config.gom:133
 	tmp76, err1 := os.Stat(tmp75)
-//line pkg/commithistory/config.gom:133
+//line config.gom:133
 	if err1 != nil {
-//line pkg/commithistory/config.gom:133
-		return result.Err[bool, error](err1)
-//line pkg/commithistory/config.gom:133
+//line config.gom:133
+		return result.Err[struct{}, error](err1)
+//line config.gom:133
 	}
-//line pkg/commithistory/config.gom:133
+//line config.gom:133
 	infoOpt := option.FromGo(tmp76, tmp76 != nil)
-//line pkg/commithistory/config.gom:134
+//line config.gom:134
 	info := option.Get[fs.FileInfo](infoOpt)
-//line pkg/commithistory/config.gom:135
+//line config.gom:135
 	mode := info.Mode()
-//line pkg/commithistory/config.gom:136
+//line config.gom:136
 	tmp77 := mode.Perm()
-//line pkg/commithistory/config.gom:136
-	tmp78 := tmp77 == fs.FileMode(0o700)
-//line pkg/commithistory/config.gom:136
-	return result.Ok[bool, error](tmp78)
-//line pkg/commithistory/config.gom:132
+//line config.gom:136
+	testutil.AssertEq(gomTestT, tmp77 == fs.FileMode(0o700), strconv.FormatUint(uint64(tmp77), 10), strconv.FormatUint(uint64(fs.FileMode(0o700)), 10), tmp77, fs.FileMode(0o700))
+//line config.gom:137
+	return result.Ok[struct{}, error](struct{}{})
+//line config.gom:132
 }
 
-//line pkg/commithistory/config.gom:139
+//line config.gom:140
 func TestConfigLoadCreatesParentDirectoryWithOwnerPermissions(t *testing.T) {
-//line pkg/commithistory/config.gom:139
+//line config.gom:140
 	var r result.Result[struct{}, error]
-//line pkg/commithistory/config.gom:140
+//line config.gom:141
 	root, err2 := os.MkdirTemp("", "configload")
-//line pkg/commithistory/config.gom:140
+//line config.gom:141
 	if err2 != nil {
-//line pkg/commithistory/config.gom:140
+//line config.gom:141
 		t.Errorf("%v", err2)
-//line pkg/commithistory/config.gom:140
+//line config.gom:141
 		return
-//line pkg/commithistory/config.gom:140
+//line config.gom:141
 	}
-//line pkg/commithistory/config.gom:141
+//line config.gom:142
 	c := testConfig(root)
-//line pkg/commithistory/config.gom:142
+//line config.gom:143
 	ob := rt.PtrNew[map[string]any]()
-//line pkg/commithistory/config.gom:143
-	tmp79 := Load(c, "config.json", ob)
-//line pkg/commithistory/config.gom:143
+//line config.gom:144
+	tmp78 := Load(c, "config.json", ob)
+//line config.gom:144
+	switch tmp78.Tag() {
+//line config.gom:144
+	case result.ResultTagOk:
+//line config.gom:144
+		_ = tmp78.Value
+//line config.gom:144
+	case result.ResultTagErr:
+//line config.gom:144
+		t.Errorf("%v", tmp78.Error)
+//line config.gom:144
+		return
+//line config.gom:144
+	default:
+//line config.gom:144
+		panic(rt.InvalidVariant("result.Result", tmp78))
+//line config.gom:144
+	}
+//line config.gom:145
+	tmp79 := assertConfigDirHasOwnerMode(t, root)
+//line config.gom:145
 	switch tmp79.Tag() {
-//line pkg/commithistory/config.gom:143
+//line config.gom:145
 	case result.ResultTagOk:
-//line pkg/commithistory/config.gom:143
+//line config.gom:145
 		_ = tmp79.Value
-//line pkg/commithistory/config.gom:143
+//line config.gom:145
 	case result.ResultTagErr:
-//line pkg/commithistory/config.gom:143
+//line config.gom:145
 		t.Errorf("%v", tmp79.Error)
-//line pkg/commithistory/config.gom:143
+//line config.gom:145
 		return
-//line pkg/commithistory/config.gom:143
+//line config.gom:145
 	default:
-//line pkg/commithistory/config.gom:143
+//line config.gom:145
 		panic(rt.InvalidVariant("result.Result", tmp79))
-//line pkg/commithistory/config.gom:143
+//line config.gom:145
 	}
-//line pkg/commithistory/config.gom:144
-	tmp80 := configDirHasOwnerMode(root)
-//line pkg/commithistory/config.gom:144
-	var tmp81 bool
-//line pkg/commithistory/config.gom:144
-	switch tmp80.Tag() {
-//line pkg/commithistory/config.gom:144
-	case result.ResultTagOk:
-//line pkg/commithistory/config.gom:144
-		tmp81 = tmp80.Value
-//line pkg/commithistory/config.gom:144
-	case result.ResultTagErr:
-//line pkg/commithistory/config.gom:144
-		t.Errorf("%v", tmp80.Error)
-//line pkg/commithistory/config.gom:144
-		return
-//line pkg/commithistory/config.gom:144
-	default:
-//line pkg/commithistory/config.gom:144
-		panic(rt.InvalidVariant("result.Result", tmp80))
-//line pkg/commithistory/config.gom:144
-	}
-//line pkg/commithistory/config.gom:144
-	rt.Assert(t, tmp81)
-//line pkg/commithistory/config.gom:145
+//line config.gom:146
 	err3 := os.RemoveAll(root)
-//line pkg/commithistory/config.gom:145
+//line config.gom:146
 	_ = result.FromErr(err3)
-//line pkg/commithistory/config.gom:146
+//line config.gom:147
 	r = result.Ok[struct{}, error](struct{}{})
-//line pkg/commithistory/config.gom:139
+//line config.gom:140
 	result.AssertOk(t, r)
-//line pkg/commithistory/config.gom:139
+//line config.gom:140
 }
 
-//line pkg/commithistory/config.gom:149
+//line config.gom:150
 func TestConfigSaveCreatesParentDirectoryWithOwnerPermissions(t *testing.T) {
-//line pkg/commithistory/config.gom:149
+//line config.gom:150
 	var r1 result.Result[struct{}, error]
-//line pkg/commithistory/config.gom:150
+//line config.gom:151
 	root, err4 := os.MkdirTemp("", "configsave")
-//line pkg/commithistory/config.gom:150
+//line config.gom:151
 	if err4 != nil {
-//line pkg/commithistory/config.gom:150
+//line config.gom:151
 		t.Errorf("%v", err4)
-//line pkg/commithistory/config.gom:150
+//line config.gom:151
 		return
-//line pkg/commithistory/config.gom:150
+//line config.gom:151
 	}
-//line pkg/commithistory/config.gom:151
+//line config.gom:152
 	c := testConfig(root)
-//line pkg/commithistory/config.gom:152
+//line config.gom:153
 	ob := rt.MapMake[string, any]()
-//line pkg/commithistory/config.gom:153
-	tmp82 := Save(c, "config.json", ob)
-//line pkg/commithistory/config.gom:153
-	switch tmp82.Tag() {
-//line pkg/commithistory/config.gom:153
+//line config.gom:154
+	tmp80 := Save(c, "config.json", ob)
+//line config.gom:154
+	switch tmp80.Tag() {
+//line config.gom:154
 	case result.ResultTagOk:
-//line pkg/commithistory/config.gom:153
-		_ = tmp82.Value
-//line pkg/commithistory/config.gom:153
+//line config.gom:154
+		_ = tmp80.Value
+//line config.gom:154
 	case result.ResultTagErr:
-//line pkg/commithistory/config.gom:153
-		t.Errorf("%v", tmp82.Error)
-//line pkg/commithistory/config.gom:153
+//line config.gom:154
+		t.Errorf("%v", tmp80.Error)
+//line config.gom:154
 		return
-//line pkg/commithistory/config.gom:153
+//line config.gom:154
 	default:
-//line pkg/commithistory/config.gom:153
-		panic(rt.InvalidVariant("result.Result", tmp82))
-//line pkg/commithistory/config.gom:153
+//line config.gom:154
+		panic(rt.InvalidVariant("result.Result", tmp80))
+//line config.gom:154
 	}
-//line pkg/commithistory/config.gom:154
-	tmp83 := configDirHasOwnerMode(root)
-//line pkg/commithistory/config.gom:154
-	var tmp84 bool
-//line pkg/commithistory/config.gom:154
-	switch tmp83.Tag() {
-//line pkg/commithistory/config.gom:154
+//line config.gom:155
+	tmp81 := assertConfigDirHasOwnerMode(t, root)
+//line config.gom:155
+	switch tmp81.Tag() {
+//line config.gom:155
 	case result.ResultTagOk:
-//line pkg/commithistory/config.gom:154
-		tmp84 = tmp83.Value
-//line pkg/commithistory/config.gom:154
+//line config.gom:155
+		_ = tmp81.Value
+//line config.gom:155
 	case result.ResultTagErr:
-//line pkg/commithistory/config.gom:154
-		t.Errorf("%v", tmp83.Error)
-//line pkg/commithistory/config.gom:154
+//line config.gom:155
+		t.Errorf("%v", tmp81.Error)
+//line config.gom:155
 		return
-//line pkg/commithistory/config.gom:154
+//line config.gom:155
 	default:
-//line pkg/commithistory/config.gom:154
-		panic(rt.InvalidVariant("result.Result", tmp83))
-//line pkg/commithistory/config.gom:154
+//line config.gom:155
+		panic(rt.InvalidVariant("result.Result", tmp81))
+//line config.gom:155
 	}
-//line pkg/commithistory/config.gom:154
-	rt.Assert(t, tmp84)
-//line pkg/commithistory/config.gom:155
+//line config.gom:156
 	err5 := os.RemoveAll(root)
-//line pkg/commithistory/config.gom:155
+//line config.gom:156
 	_ = result.FromErr(err5)
-//line pkg/commithistory/config.gom:156
+//line config.gom:157
 	r1 = result.Ok[struct{}, error](struct{}{})
-//line pkg/commithistory/config.gom:149
+//line config.gom:150
 	result.AssertOk(t, r1)
-//line pkg/commithistory/config.gom:149
+//line config.gom:150
 }

@@ -6,10 +6,6 @@ import go pkgerrors "github.com/pkg/errors"
 import go "io"
 import go "time"
 
-extern go "github.com/pkg/errors" {
-  fn Errorf (format: String) (args: List Go.Any) -> GoError
-}
-
 type Commit = { i_d: String, alias: String, created_at: time.Time, action: String }
 
 @method(Match)
