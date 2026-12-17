@@ -1,6 +1,38 @@
 package commithistory
 
 import "github.com/podhmo/selfish/pkg/commithistory/history"
+import go "os"
+
+//gom:private fn call_default (c: Ptr Config) (path: String) -> Result Unit GoError
+//gom:private fn call_dir (c: Ptr Config) -> Result String GoError
+//gom:private fn call_join_path (c: Ptr Config) (dirpath: String) (filename: String) -> String
+//gom:private fn config_of (api: Ptr Config) -> Ptr Config
+//gom:private fn decode_json_file (fp: Ptr os.File) (ob: Go.Any) -> Result Unit GoError
+//gom:private fn file_path_result (c: Ptr Config) (name: String) -> Result String GoError
+//gom:private fn open_or_create_config (c: Ptr Config) (path: String) -> Result (Ptr os.File) GoError
+//gom:private fn result_of_error (err: GoError) -> Result Unit GoError
+//gom:private fn write_default_file (path: String) -> Result Unit GoError
+
+type alias API = Config
+
+//gom:result-notaint new 0
+fn new (name: String) -> Ptr API
+
+fn with_profile (profile: String) -> Go.Func1 (Ptr API)
+
+//gom:result-notaint with_dryrun 0
+fn with_dryrun () -> Go.Func1 (Ptr API)
+
+@method(LoadCommit)
+fn (api: Ptr API) load_commit (filename: String) (alias: String) (ob: Ptr Commit) -> Result Unit GoError
+
+//gom:result-notaint save_commit 0 1 2
+@method(SaveCommit)
+fn (api: Ptr API) save_commit (filename: String) (ob: Ptr Commit) -> Result Unit GoError
+
+//gom:result-notaint is_not_found 0
+@method(IsNotFound)
+fn (api: Ptr API) is_not_found (err: GoError) -> Bool
 
 type alias Commit = history.Commit
 
@@ -13,21 +45,16 @@ type Config = {
   dir: Go.Func1 String String GoError,
 }
 
-type alias API = Config
-
+//gom:result-notaint default_join_path 0
 fn default_join_path (profile: String) (dirpath: String) (filename: String) -> String
 
+//gom:result-notaint default_write_file 0
 fn default_write_file (path: String) -> GoError
 
 fn default_config_dir (name: String) -> Result String GoError
 
+//gom:result-notaint default_config 0
 fn default_config () -> Ptr Config
-
-fn new (name: String) -> Ptr API
-
-fn with_profile (profile: String) -> Go.Func1 (Ptr API)
-
-fn with_dryrun () -> Go.Func1 (Ptr API)
 
 @method(FilePath)
 fn (c: Ptr Config) file_path (name: String) -> Result String GoError
@@ -37,22 +64,3 @@ fn (c: Ptr Config) load (name: String) (ob: Go.Any) -> Result Unit GoError
 
 @method(Save)
 fn (c: Ptr Config) save (name: String) (ob: Go.Any) -> Result Unit GoError
-
-@method(LoadCommit)
-fn (api: Ptr API) load_commit (filename: String) (alias: String) (ob: Ptr Commit) -> Result Unit GoError
-
-@method(SaveCommit)
-fn (api: Ptr API) save_commit (filename: String) (ob: Ptr Commit) -> Result Unit GoError
-
-@method(IsNotFound)
-fn (api: Ptr API) is_not_found (err: GoError) -> Bool
-
-fn load_config_api (api: Ptr API) (name: String) (ob: Go.Any) -> Result Unit GoError
-
-fn save_commit_api (api: Ptr API) (filename: String) (ob: Ptr Commit) -> Result Unit GoError
-
-fn load_commit_api (api: Ptr API) (filename: String) (alias: String) (ob: Ptr Commit) -> Result Unit GoError
-
-fn file_path_api (api: Ptr API) (name: String) -> Result String GoError
-
-fn is_not_found_api (api: Ptr API) (err: GoError) -> Bool

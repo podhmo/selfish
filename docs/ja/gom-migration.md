@@ -94,8 +94,9 @@ Gom 側の挙動テスト:
 残っている handwritten Go test はすべて検証専用として先頭コメントで区別している。
 
 - `cliverify/compare_test.go`: 固定 Go baseline との CLI oracle
-- `internal/model_test.go`: 公開 generated Go API (`internal.NewGist`) の利用確認
-- `pkg/commithistory/commit_test.go`, `config_test.go`, `history/load_test.go`, `history/save_test.go`: 旧公開 Go API の互換性確認
+- `pkg/commithistory/config_test.go`, `history/load_test.go`, `history/save_test.go`: 公開 Go API の互換性確認
+
+なお、公開面整理で `internal.NewGist` と `Commit.Parse` / `Unparse` は private 化した。これらだけを確認していた verification-only test は Gom 側の behavior test と重複するため残していない。
 
 ## 移行段階の記録
 
@@ -195,7 +196,7 @@ Issue #50 で v0.1.1 の機能を調査し、selfish で効果のあるものだ
 | --- | --- | --- | --- |
 | variadic option の defined func type（v0.1.1で selfish 分は解消） | `github.NewClient opt` が `E0901 invalid conversion kind 0` | `Go.conv ... : github.ClientOptionsFunc` を明示 | wave102 D1 で implicit conversion が効く。zero/multiple option の一般的な書き方は未検証 |
 | 1 フィールド record | interface/pointer underlying では `@method` receiver に使えない (`E0420`) | dummy `marker: Bool` を足す、または alias に倒す | 不要な field が generated API に出る |
-| cross-package method | Gom method 相当を別 package から package function 名で呼ぶと生成名が合わない | exported wrapper function を用意 | wrapper 分だけ API が増える |
+| cross-package method | Gom method 相当を別 package から package function 名で呼ぶ形が分かりにくい | `.gomi` に ordinary function signature として公開し、`pkg.fn receiver ...` で呼ぶ | abstract receiver と `@method` 公開を組み合わせると E0420。method syntax は未整備 |
 | empty Go slice（v0.1.1で解消） | nil slice は JSON で `null` になり、Go 版の `[]` と違う | 1 要素 append した slice の `0..0` を使う | wave102 E1 の `Go.Slice.empty ()` を使う |
 | mixed initialism | `gist_id` → `GistId`、`g_i_s_t_i_d` → `GISTID` | なし | `GistID` を再現できない |
 | `@method` receiver | receiver を型名の前に置く Go 風の書き方は invalid | `fn (recv: Type) name` | 文書どおりだが Go 習慣で誤りやすい |
@@ -203,6 +204,28 @@ Issue #50 で v0.1.1 の機能を調査し、selfish で効果のあるものだ
 | file 単位と package 単位の再生成 | file 単位で生成すると ADT registration の配置が package 単位と変わることがある | 配布物は常に package 単位で再生成する | file 単位出力を確認用途に使うと差分が出る |
 | test helper（v0.1.1で解消） | `assert` / `assert_eq` は `@test` helper の中では使えない (`E0803`) | bool や Result を返し、test block 内で assert する | wave102 F1 で helper 内 assertion が使える |
 | Go func field | `pflag.FlagSet.Usage` は func field | `(Go.fn0 fs.Usage) ()` | method 呼び出しとの見分けが必要 |
+
+### 8. 公開面を整理する
+
+移行直後の `.gomi` は implementation から机械的に作られた面が残っていた。公開面は次の基準で整理した。
+
+- `internal`: CLI entry (`package main`) から必要なものだけを公開する。`Config` / `Profile` / `ClientType`、`Commit` alias、abstract な `App`、`NewApp` 相当、App の create/update/delete、config/history の accessor を残し、gist model 構築、GitHub client、fake transport、alias 解決、`client_type_fake` は private claim 側へ移した
+- `pkg/commithistory`: もともと公開していた package API は残す。一方、cross-package method の回避用に増やした `*_api` wrapper は ordinary function signature で直接呼べることが分かったため削除した
+- `pkg/commithistory/history`: `Commit`、load/save、not-found 判定は `commithistory` から使うので残す。CSV row の parse/unparse/match は concrete `Commit` 専用の実装詳細なので private にした。旧 API の `Parsable` / `Unparsable` interface は Gom で表現できず既に互換ではないため、method だけを公開し続ける意味は薄い
+- `pkg/commithistory/timeutil`: test helper 用の小 package で、公開している `must_parse` が package の用途そのものなので現状維持
+
+`App` を abstract にすると `@method` 付きの公開では E0420 になる。今回は Go interface を満たす必要がない App/client/alias 解決では `@method` を外し、`.gomi` には ordinary function signature を置いた。`Validate` / `UnmarshalText` / `MarshalText` / `RoundTrip` のように Go interface 上必要なものだけ `@method` を残す。
+
+#### ツールとビルドだけで作業できたか
+
+完全にはできていない。`gom info -o -` は implementation から private claim を含む interface draft を出し、`gom check` / `gom build` / `gom test` は visibility 変更後の整合を十分に検査できた。一方、次の判断はファイルや履歴を読む必要があった。
+
+- 公開 member の逆参照ツールがなく、どの `.gom` / test が package 外から使っているかは grep と読解で追った
+- `gom info` は外部 package の alias spelling を保持せず、`commithistory.API` を `Config`、`commithistory.Commit` を `history.Commit` 側へ寄せる。意味は同じだが、公開面の意図した名前かどうかは diff を読んで判断する必要がある
+- 「使えるが公開意図がないもの」と「旧 Go API として意図的に公開していたもの」の区別は tool 出力にない。README、migration memo、verification-only test のコメント、移行前 Go の exported surface を読んで判断した
+- `.gomi` の private claim は Gom の公開面を隠すが、implementation に残った `@method` は generated Go method を export し続ける。generated Go を grep して初めて分かるため、Gom interface と Go exported surface を横断した summary/diff tool があるとよい
+- abstract type と `@method` の組み合わせが E0420 になること、ordinary function signature なら abstract receiver でも公開できることはビルドで確認した。エラーから次に試す形（`fn name (receiver: T) ...`）を示す診断または autofix はまだない
+- `UnmarshalText` / `MarshalText` を private claim 側へ移すと、generated Go method は残っても importer 側の型検査では interface satisfaction を失い `flags.gom` が E0401 になった。`.gomi` は Go 生成物の visibility list というより package 境界の型情報なので、Go interface 経由で使う method は公開面へ残す必要がある。ただしこの公開は package-level function と Go method の両方を export する。method だけを公開する指定は現状ない
 
 ## Gom への提案（移行時点）
 

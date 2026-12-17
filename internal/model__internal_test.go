@@ -71,7 +71,7 @@ func TestNewGistSingleValidFile(t *testing.T) {
 //line model.gom:85
 	tmp48 := testFileSlice1("testdata/file1.txt")
 //line model.gom:85
-	tmp49 := NewGist(tmp48, true)
+	tmp49 := newGist(tmp48, true)
 //line model.gom:85
 	var gist *github.CreateGistRequest
 //line model.gom:85
@@ -112,7 +112,7 @@ func TestNewGistMultipleValidFiles(t *testing.T) {
 //line model.gom:91
 	tmp52 := testFileSlice2("testdata/file1.txt", "testdata/file2.txt")
 //line model.gom:91
-	tmp53 := NewGist(tmp52, true)
+	tmp53 := newGist(tmp52, true)
 //line model.gom:91
 	var gist *github.CreateGistRequest
 //line model.gom:91
@@ -159,7 +159,7 @@ func TestNewGistIgnoresMissingFile(t *testing.T) {
 //line model.gom:98
 	tmp58 := testFileSlice1("testdata/nonexistent.txt")
 //line model.gom:98
-	tmp59 := NewGist(tmp58, true)
+	tmp59 := newGist(tmp58, true)
 //line model.gom:98
 	var gist *github.CreateGistRequest
 //line model.gom:98
@@ -200,7 +200,7 @@ func TestNewGistIgnoresEmptyFile(t *testing.T) {
 //line model.gom:104
 	tmp62 := testFileSlice1("testdata/empty.txt")
 //line model.gom:104
-	tmp63 := NewGist(tmp62, true)
+	tmp63 := newGist(tmp62, true)
 //line model.gom:104
 	var gist *github.CreateGistRequest
 //line model.gom:104
@@ -263,7 +263,7 @@ func TestNewGistReadmeTitle(t *testing.T) {
 //line model.gom:111
 	tmp67 := testFileSlice1(filename)
 //line model.gom:111
-	tmp68 := NewGist(tmp67, true)
+	tmp68 := newGist(tmp67, true)
 //line model.gom:111
 	var gist *github.CreateGistRequest
 //line model.gom:111
@@ -326,7 +326,7 @@ func TestNewGistReadmeTitleCaseInsensitive(t *testing.T) {
 //line model.gom:118
 	tmp72 := testFileSlice1(filename)
 //line model.gom:118
-	tmp73 := NewGist(tmp72, true)
+	tmp73 := newGist(tmp72, true)
 //line model.gom:118
 	var gist *github.CreateGistRequest
 //line model.gom:118
@@ -367,7 +367,7 @@ func TestNewGistSecret(t *testing.T) {
 //line model.gom:124
 	tmp76 := testFileSlice1("testdata/file1.txt")
 //line model.gom:124
-	tmp77 := NewGist(tmp76, false)
+	tmp77 := newGist(tmp76, false)
 //line model.gom:124
 	var gist *github.CreateGistRequest
 //line model.gom:124

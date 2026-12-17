@@ -77,7 +77,7 @@ fn new_app (c: Ptr Config) -> Result (Ptr App) GoError = {
     ignore apply_dryrun ch
   }
   let profile: Ptr Profile = Ptr.make initial.profile
-  let load_result = commithistory.load_config_api ch "config.json" profile
+  let load_result = commithistory.load ch "config.json" profile
   try Result.map_err (fn err -> errors.Wrap (err, "load config")) load_result
   let loaded = Ptr.get c
   Ptr.set c { loaded with profile = Ptr.get profile }
@@ -96,8 +96,7 @@ fn new_app (c: Ptr Config) -> Result (Ptr App) GoError = {
   }
 }
 
-@method(Delete)
-fn (app: Ptr App) app_delete (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError = {
+fn app_delete (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError = {
   let config = app_config app
   let alias = config.alias
   let gist_id = latest_commit.i_d
@@ -106,14 +105,13 @@ fn (app: Ptr App) app_delete (ctx: context.Context) (latest_commit: Commit) -> R
   let commit =
     Ptr.make (Commit { i_d = gist_id, alias = alias, created_at = time.Now (), action = "delete" })
   let save_result =
-    commithistory.save_commit_api (app_commit_history app) config.profile.hist_file commit
+    commithistory.save_commit (app_commit_history app) config.profile.hist_file commit
   try Result.map_err (fn err -> errors.Wrap (err, "save commit")) save_result
   ignore fmt.Fprintf (os.Stderr, "deleted. (id=%q)\n", gist_id)
   Ok ()
 }
 
-@method(Create)
-fn (app: Ptr App) app_create (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError = {
+fn app_create (app: Ptr App) (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError = {
   let action = "create"
   let config = app_config app
   let alias = config.alias
@@ -130,7 +128,7 @@ fn (app: Ptr App) app_create (ctx: context.Context) (filenames: Go.Slice String)
       action = action,
     })
   let save_result =
-    commithistory.save_commit_api (app_commit_history app) config.profile.hist_file commit
+    commithistory.save_commit (app_commit_history app) config.profile.hist_file commit
   try Result.map_err (fn err -> errors.Wrap (err, "save commit")) save_result
   ignore fmt.Fprintf (os.Stderr, "%s success. (id=%q)\n", action, gv.gist_id)
   if not config.is_silent && gv.h_t_m_l_u_r_l != "" {
@@ -140,8 +138,7 @@ fn (app: Ptr App) app_create (ctx: context.Context) (filenames: Go.Slice String)
   Ok (Ptr.get commit)
 }
 
-@method(Update)
-fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError = {
+fn app_update (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError = {
   let action = "update"
   let config = app_config app
   let alias = config.alias
@@ -157,7 +154,7 @@ fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Commit) (fil
       alias = resolved_alias,
       action = action,
     })
-  try commithistory.save_commit_api (app_commit_history app) config.profile.hist_file commit
+  try commithistory.save_commit (app_commit_history app) config.profile.hist_file commit
   ignore fmt.Fprintf (os.Stderr, "%s success. (id=%q)\n", action, gv.gist_id)
   if not config.is_silent {
     ignore fmt.Fprintf (os.Stderr, "opening.. %q\n", gv.h_t_m_l_u_r_l)
@@ -166,12 +163,3 @@ fn (app: Ptr App) app_update (ctx: context.Context) (latest_commit: Commit) (fil
   if config.debug { fprint_json os.Stderr g }
   Ok (Ptr.get commit)
 }
-
-fn delete_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) -> Result Unit GoError =
-  app_delete app ctx latest_commit
-
-fn create_commit (app: Ptr App) (ctx: context.Context) (filenames: Go.Slice String) -> Result Commit GoError =
-  app_create app ctx filenames
-
-fn update_commit (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) (filenames: Go.Slice String) -> Result Commit GoError =
-  app_update app ctx latest_commit filenames

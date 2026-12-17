@@ -26,8 +26,7 @@ type Config = {
   debug: Bool  `flag:"debug"`,
 }
 
-@method(ResolveAlias)
-fn (c: Ptr Config) resolve_alias (alias: String) -> String = if alias == "" {
+fn resolve_alias (c: Ptr Config) (alias: String) -> String = if alias == "" {
   (Ptr.get c).profile.default_alias
 } else { alias }
 

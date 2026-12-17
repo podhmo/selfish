@@ -25,7 +25,7 @@ type App struct {
 //line app.gom:30
 	CommitHistory *commithistory.Config
 //line app.gom:30
-	Client *Client
+	Client *client
 //line app.gom:30
 	Config *Config
 //line app.gom:30
@@ -42,9 +42,9 @@ func gomShowInit_App() {
 var _ = func() bool { gomShowInit_App(); return true }()
 
 //line app.gom:14
-func newGithubClientWithHttpClient(client *http.Client) result.Result[*github.Client, error] {
+func newGithubClientWithHttpClient(client1 *http.Client) result.Result[*github.Client, error] {
 //line app.gom:15
-	tmp1 := github.WithHTTPClient(client)
+	tmp1 := github.WithHTTPClient(client1)
 //line app.gom:15
 	tmp2 := github.ClientOptionsFunc(tmp1)
 //line app.gom:15
@@ -97,7 +97,7 @@ func AppConfig(app *App) Config {
 }
 
 //line app.gom:36
-func appClient(app *App) *Client {
+func appClient(app *App) *client {
 //line app.gom:36
 	cur := rt.PtrGet[App](app)
 //line app.gom:36
@@ -182,7 +182,7 @@ func applyProfileDefaults(profile *Profile) struct{} {
 }
 
 //line app.gom:54
-func newFakeClient(_ struct{}) result.Result[*Client, error] {
+func newFakeClient(_ struct{}) result.Result[*client, error] {
 //line app.gom:55
 	tmp9 := io.Writer(os.Stderr)
 //line app.gom:55
@@ -210,7 +210,7 @@ func newFakeClient(_ struct{}) result.Result[*Client, error] {
 //line app.gom:59
 	case result.ResultTagErr:
 //line app.gom:59
-		return result.Err[*Client, error](tmp12.Error)
+		return result.Err[*client, error](tmp12.Error)
 //line app.gom:59
 	default:
 //line app.gom:59
@@ -218,16 +218,16 @@ func newFakeClient(_ struct{}) result.Result[*Client, error] {
 //line app.gom:59
 	}
 //line app.gom:60
-	tmp13 := Client{Github: githubClient, Marker: false}
+	tmp13 := client{Github: githubClient, Marker: false}
 //line app.gom:60
-	tmp14 := rt.PtrMake[Client](tmp13)
+	tmp14 := rt.PtrMake[client](tmp13)
 //line app.gom:60
-	return result.Ok[*Client, error](tmp14)
+	return result.Ok[*client, error](tmp14)
 //line app.gom:54
 }
 
 //line app.gom:63
-func newGithubClient(accessToken string) result.Result[*Client, error] {
+func newGithubClient(accessToken string) result.Result[*client, error] {
 //line app.gom:64
 	token := rt.PtrNew[oauth2.Token]()
 //line app.gom:65
@@ -249,7 +249,7 @@ func newGithubClient(accessToken string) result.Result[*Client, error] {
 //line app.gom:68
 	case result.ResultTagErr:
 //line app.gom:68
-		return result.Err[*Client, error](tmp15.Error)
+		return result.Err[*client, error](tmp15.Error)
 //line app.gom:68
 	default:
 //line app.gom:68
@@ -257,11 +257,11 @@ func newGithubClient(accessToken string) result.Result[*Client, error] {
 //line app.gom:68
 	}
 //line app.gom:69
-	tmp16 := Client{Github: githubClient, Marker: false}
+	tmp16 := client{Github: githubClient, Marker: false}
 //line app.gom:69
-	tmp17 := rt.PtrMake[Client](tmp16)
+	tmp17 := rt.PtrMake[client](tmp16)
 //line app.gom:69
-	return result.Ok[*Client, error](tmp17)
+	return result.Ok[*client, error](tmp17)
 //line app.gom:63
 }
 
@@ -272,7 +272,7 @@ func NewApp(c *Config) result.Result[*App, error] {
 //line app.gom:74
 	initial := rt.PtrGet[Config](c)
 //line app.gom:75
-	tmp18 := initial.ClientType == ClientTypeFake
+	tmp18 := initial.ClientType == clientTypeFake
 //line app.gom:75
 	if tmp18 {
 //line app.gom:76
@@ -294,7 +294,7 @@ func NewApp(c *Config) result.Result[*App, error] {
 //line app.gom:79
 	profile := rt.PtrMake[Profile](initial.Profile)
 //line app.gom:80
-	loadResult := commithistory.LoadConfigApi(ch, "config.json", profile)
+	loadResult := commithistory.Load(ch, "config.json", profile)
 //line app.gom:81
 	tmp21 := func(err error) error {
 //line app.gom:81
@@ -368,9 +368,9 @@ func NewApp(c *Config) result.Result[*App, error] {
 //line app.gom:88
 		current1 := rt.PtrGet[Config](c)
 //line app.gom:89
-		tmp30 := current1.ClientType == ClientTypeFake
+		tmp30 := current1.ClientType == clientTypeFake
 //line app.gom:89
-		var clientResult result.Result[*Client, error]
+		var clientResult result.Result[*client, error]
 //line app.gom:89
 		if tmp30 {
 //line app.gom:89
@@ -400,19 +400,19 @@ func NewApp(c *Config) result.Result[*App, error] {
 //line app.gom:92
 				tmp28 = v3
 //line app.gom:92
-				clientResult = result.Err[*Client, error](tmp28)
+				clientResult = result.Err[*client, error](tmp28)
 //line app.gom:90
 			}
 //line app.gom:89
 		}
 //line app.gom:94
-		var client *Client
+		var client1 *client
 //line app.gom:94
 		switch clientResult.Tag() {
 //line app.gom:94
 		case result.ResultTagOk:
 //line app.gom:94
-			client = clientResult.Value
+			client1 = clientResult.Value
 //line app.gom:94
 		case result.ResultTagErr:
 //line app.gom:94
@@ -424,7 +424,7 @@ func NewApp(c *Config) result.Result[*App, error] {
 //line app.gom:94
 		}
 //line app.gom:95
-		tmp31 := App{CommitHistory: ch, Client: client, Config: c}
+		tmp31 := App{CommitHistory: ch, Client: client1, Config: c}
 //line app.gom:95
 		tmp32 := rt.PtrMake[App](tmp31)
 //line app.gom:95
@@ -434,422 +434,378 @@ func NewApp(c *Config) result.Result[*App, error] {
 //line app.gom:72
 }
 
-//line app.gom:100
+//line app.gom:99
 func AppDelete(app *App, ctx context.Context, latestCommit history.Commit) result.Result[struct{}, error] {
+//line app.gom:100
+	config := AppConfig(app)
 //line app.gom:101
-	config := AppConfig(app)
+	alias := config.Alias
 //line app.gom:102
-	alias := config.Alias
-//line app.gom:103
 	gistId := latestCommit.ID
-//line app.gom:104
+//line app.gom:103
 	tmp34 := appClient(app)
+//line app.gom:103
+	deleteResult := clientDelete(tmp34, ctx, gistId)
 //line app.gom:104
-	deleteResult := ClientDelete(tmp34, ctx, gistId)
-//line app.gom:105
 	tmp36 := func(err error) error {
-//line app.gom:105
+//line app.gom:104
 		tmp35 := any("delete")
-//line app.gom:105
+//line app.gom:104
 		v4 := errors.Wrapf(err, "gist api %s", tmp35)
-//line app.gom:105
+//line app.gom:104
 		if v4 == nil {
-//line app.gom:105
+//line app.gom:104
 			panic("gom: errors.Wrapf returned nil error — its binding declares a never-nil GoError result")
-//line app.gom:105
+//line app.gom:104
 		}
-//line app.gom:105
+//line app.gom:104
 		return v4
-//line app.gom:105
+//line app.gom:104
 	}
-//line app.gom:105
+//line app.gom:104
 	tmp37 := result.MapErr[error, error, struct{}](tmp36, deleteResult)
-//line app.gom:105
+//line app.gom:104
 	switch tmp37.Tag() {
-//line app.gom:105
+//line app.gom:104
 	case result.ResultTagOk:
-//line app.gom:105
+//line app.gom:104
 		_ = tmp37.Value
-//line app.gom:105
+//line app.gom:104
 	case result.ResultTagErr:
-//line app.gom:105
+//line app.gom:104
 		return result.Err[struct{}, error](tmp37.Error)
-//line app.gom:105
+//line app.gom:104
 	default:
-//line app.gom:105
+//line app.gom:104
 		panic(rt.InvalidVariant("result.Result", tmp37))
-//line app.gom:105
+//line app.gom:104
 	}
-//line app.gom:107
+//line app.gom:106
 	tmp38 := time.Now()
-//line app.gom:107
+//line app.gom:106
 	tmp39 := history.Commit{ID: gistId, Alias: alias, CreatedAt: tmp38, Action: "delete"}
-//line app.gom:107
+//line app.gom:106
 	commit := rt.PtrMake[history.Commit](tmp39)
-//line app.gom:109
+//line app.gom:108
 	tmp40 := AppCommitHistory(app)
+//line app.gom:108
+	saveResult := commithistory.SaveCommit(tmp40, config.Profile.HistFile, commit)
 //line app.gom:109
-	saveResult := commithistory.SaveCommitApi(tmp40, config.Profile.HistFile, commit)
-//line app.gom:110
 	tmp41 := func(err1 error) error {
-//line app.gom:110
+//line app.gom:109
 		v5 := errors.Wrap(err1, "save commit")
-//line app.gom:110
+//line app.gom:109
 		if v5 == nil {
-//line app.gom:110
+//line app.gom:109
 			panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
-//line app.gom:110
+//line app.gom:109
 		}
-//line app.gom:110
+//line app.gom:109
 		return v5
-//line app.gom:110
+//line app.gom:109
 	}
-//line app.gom:110
+//line app.gom:109
 	tmp42 := result.MapErr[error, error, struct{}](tmp41, saveResult)
-//line app.gom:110
+//line app.gom:109
 	switch tmp42.Tag() {
-//line app.gom:110
+//line app.gom:109
 	case result.ResultTagOk:
-//line app.gom:110
+//line app.gom:109
 		_ = tmp42.Value
-//line app.gom:110
+//line app.gom:109
 	case result.ResultTagErr:
-//line app.gom:110
+//line app.gom:109
 		return result.Err[struct{}, error](tmp42.Error)
-//line app.gom:110
+//line app.gom:109
 	default:
-//line app.gom:110
+//line app.gom:109
 		panic(rt.InvalidVariant("result.Result", tmp42))
+//line app.gom:109
+	}
 //line app.gom:110
-	}
-//line app.gom:111
 	tmp43 := io.Writer(os.Stderr)
-//line app.gom:111
+//line app.gom:110
 	tmp44 := any(gistId)
-//line app.gom:111
+//line app.gom:110
 	v6, err3 := fmt.Fprintf(tmp43, "deleted. (id=%q)\n", tmp44)
-//line app.gom:111
+//line app.gom:110
 	_ = result.FromGo(int64(v6), err3)
-//line app.gom:112
+//line app.gom:111
 	return result.Ok[struct{}, error](struct{}{})
-//line app.gom:100
+//line app.gom:99
 }
 
-//line app.gom:100
-func (app *App) Delete(ctx context.Context, latestCommit history.Commit) error {
-//line app.gom:100
-	_, err := result.ToGo(AppDelete(app, ctx, latestCommit))
-//line app.gom:100
-	return err
-//line app.gom:100
-}
-
-//line app.gom:116
+//line app.gom:114
 func AppCreate(app *App, ctx context.Context, filenames []string) result.Result[history.Commit, error] {
-//line app.gom:117
+//line app.gom:115
 	action := "create"
+//line app.gom:116
+	config := AppConfig(app)
+//line app.gom:117
+	alias := config.Alias
 //line app.gom:118
-	config := AppConfig(app)
+	public := !config.IsSecret
 //line app.gom:119
-	alias := config.Alias
-//line app.gom:120
-	public := !config.IsSecret
-//line app.gom:121
 	tmp45 := appClient(app)
-//line app.gom:121
-	createResult := ClientCreate(tmp45, ctx, filenames, public)
-//line app.gom:122
+//line app.gom:119
+	createResult1 := clientCreate(tmp45, ctx, filenames, public)
+//line app.gom:120
 	tmp47 := func(err error) error {
-//line app.gom:122
+//line app.gom:120
 		tmp46 := any(action)
-//line app.gom:122
+//line app.gom:120
 		v7 := errors.Wrapf(err, "gist api %s", tmp46)
-//line app.gom:122
+//line app.gom:120
 		if v7 == nil {
-//line app.gom:122
+//line app.gom:120
 			panic("gom: errors.Wrapf returned nil error — its binding declares a never-nil GoError result")
-//line app.gom:122
+//line app.gom:120
 		}
-//line app.gom:122
+//line app.gom:120
 		return v7
-//line app.gom:122
+//line app.gom:120
 	}
-//line app.gom:122
-	tmp48 := result.MapErr[error, error, *CreateResult](tmp47, createResult)
-//line app.gom:122
-	var g *CreateResult
-//line app.gom:122
+//line app.gom:120
+	tmp48 := result.MapErr[error, error, *createResult](tmp47, createResult1)
+//line app.gom:120
+	var g *createResult
+//line app.gom:120
 	switch tmp48.Tag() {
-//line app.gom:122
+//line app.gom:120
 	case result.ResultTagOk:
-//line app.gom:122
+//line app.gom:120
 		g = tmp48.Value
-//line app.gom:122
+//line app.gom:120
 	case result.ResultTagErr:
-//line app.gom:122
+//line app.gom:120
 		return result.Err[history.Commit, error](tmp48.Error)
-//line app.gom:122
+//line app.gom:120
 	default:
-//line app.gom:122
+//line app.gom:120
 		panic(rt.InvalidVariant("result.Result", tmp48))
+//line app.gom:120
+	}
+//line app.gom:121
+	gv := rt.PtrGet[createResult](g)
 //line app.gom:122
-	}
-//line app.gom:123
-	gv := rt.PtrGet[CreateResult](g)
-//line app.gom:124
 	tmp49 := appConfigPtr(app)
+//line app.gom:122
+	resolvedAlias := resolveAlias(tmp49, alias)
 //line app.gom:124
-	resolvedAlias := ResolveAlias(tmp49, alias)
-//line app.gom:126
 	tmp50 := history.Commit{ID: gv.GistId, Alias: resolvedAlias, CreatedAt: gv.CreatedAt, Action: action}
-//line app.gom:126
+//line app.gom:124
 	commit := rt.PtrMake[history.Commit](tmp50)
-//line app.gom:133
+//line app.gom:131
 	tmp51 := AppCommitHistory(app)
-//line app.gom:133
-	saveResult := commithistory.SaveCommitApi(tmp51, config.Profile.HistFile, commit)
-//line app.gom:134
+//line app.gom:131
+	saveResult := commithistory.SaveCommit(tmp51, config.Profile.HistFile, commit)
+//line app.gom:132
 	tmp52 := func(err1 error) error {
-//line app.gom:134
+//line app.gom:132
 		v8 := errors.Wrap(err1, "save commit")
-//line app.gom:134
+//line app.gom:132
 		if v8 == nil {
-//line app.gom:134
+//line app.gom:132
 			panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
-//line app.gom:134
+//line app.gom:132
 		}
-//line app.gom:134
+//line app.gom:132
 		return v8
-//line app.gom:134
+//line app.gom:132
 	}
-//line app.gom:134
+//line app.gom:132
 	tmp53 := result.MapErr[error, error, struct{}](tmp52, saveResult)
-//line app.gom:134
+//line app.gom:132
 	switch tmp53.Tag() {
-//line app.gom:134
+//line app.gom:132
 	case result.ResultTagOk:
-//line app.gom:134
+//line app.gom:132
 		_ = tmp53.Value
-//line app.gom:134
+//line app.gom:132
 	case result.ResultTagErr:
-//line app.gom:134
+//line app.gom:132
 		return result.Err[history.Commit, error](tmp53.Error)
-//line app.gom:134
+//line app.gom:132
 	default:
-//line app.gom:134
+//line app.gom:132
 		panic(rt.InvalidVariant("result.Result", tmp53))
+//line app.gom:132
+	}
+//line app.gom:133
+	tmp54 := io.Writer(os.Stderr)
+//line app.gom:133
+	tmp55 := any(action)
+//line app.gom:133
+	tmp56 := any(gv.GistId)
+//line app.gom:133
+	v9, err4 := fmt.Fprintf(tmp54, "%s success. (id=%q)\n", tmp55, tmp56)
+//line app.gom:133
+	_ = result.FromGo(int64(v9), err4)
+//line app.gom:134
+	tmp57 := !config.IsSilent
+//line app.gom:134
+	var tmp58 bool
+//line app.gom:134
+	if tmp57 {
+//line app.gom:134
+		tmp58 = gv.HTMLURL != ""
+//line app.gom:134
+	} else {
+//line app.gom:134
+		tmp58 = false
 //line app.gom:134
 	}
-//line app.gom:135
-	tmp54 := io.Writer(os.Stderr)
-//line app.gom:135
-	tmp55 := any(action)
-//line app.gom:135
-	tmp56 := any(gv.GistId)
-//line app.gom:135
-	v9, err4 := fmt.Fprintf(tmp54, "%s success. (id=%q)\n", tmp55, tmp56)
-//line app.gom:135
-	_ = result.FromGo(int64(v9), err4)
-//line app.gom:136
-	tmp57 := !config.IsSilent
-//line app.gom:136
-	var tmp58 bool
-//line app.gom:136
-	if tmp57 {
-//line app.gom:136
-		tmp58 = gv.HTMLURL != ""
-//line app.gom:136
-	} else {
-//line app.gom:136
-		tmp58 = false
-//line app.gom:136
-	}
-//line app.gom:136
+//line app.gom:134
 	if tmp58 {
-//line app.gom:137
+//line app.gom:135
 		tmp59 := io.Writer(os.Stderr)
-//line app.gom:137
+//line app.gom:135
 		tmp60 := any(gv.HTMLURL)
-//line app.gom:137
+//line app.gom:135
 		v10, err5 := fmt.Fprintf(tmp59, "opening.. %q\n", tmp60)
-//line app.gom:137
+//line app.gom:135
 		_ = result.FromGo(int64(v10), err5)
-//line app.gom:138
-		err6 := webbrowser.Open(gv.HTMLURL)
-//line app.gom:138
-		_ = result.FromErr(err6)
-//line app.gom:138
-		_ = struct{}{}
 //line app.gom:136
-	}
-//line app.gom:140
-	tmp61 := rt.PtrGet[history.Commit](commit)
-//line app.gom:140
-	return result.Ok[history.Commit, error](tmp61)
-//line app.gom:116
-}
-
-//line app.gom:116
-func (app *App) Create(ctx context.Context, filenames []string) (history.Commit, error) {
-//line app.gom:116
-	return result.ToGo(AppCreate(app, ctx, filenames))
-//line app.gom:116
-}
-
-//line app.gom:144
-func AppUpdate(app *App, ctx context.Context, latestCommit history.Commit, filenames []string) result.Result[history.Commit, error] {
-//line app.gom:145
-	action := "update"
-//line app.gom:146
-	config := AppConfig(app)
-//line app.gom:147
-	alias := config.Alias
-//line app.gom:148
-	public := !config.IsSecret
-//line app.gom:149
-	tmp62 := appClient(app)
-//line app.gom:149
-	updateResult := ClientUpdate(tmp62, ctx, latestCommit.ID, filenames, public)
-//line app.gom:150
-	tmp64 := func(err error) error {
-//line app.gom:150
-		tmp63 := any(action)
-//line app.gom:150
-		v11 := errors.Wrapf(err, "gist api %s", tmp63)
-//line app.gom:150
-		if v11 == nil {
-//line app.gom:150
-			panic("gom: errors.Wrapf returned nil error — its binding declares a never-nil GoError result")
-//line app.gom:150
-		}
-//line app.gom:150
-		return v11
-//line app.gom:150
-	}
-//line app.gom:150
-	tmp65 := result.MapErr[error, error, *UpdateResult](tmp64, updateResult)
-//line app.gom:150
-	var g *UpdateResult
-//line app.gom:150
-	switch tmp65.Tag() {
-//line app.gom:150
-	case result.ResultTagOk:
-//line app.gom:150
-		g = tmp65.Value
-//line app.gom:150
-	case result.ResultTagErr:
-//line app.gom:150
-		return result.Err[history.Commit, error](tmp65.Error)
-//line app.gom:150
-	default:
-//line app.gom:150
-		panic(rt.InvalidVariant("result.Result", tmp65))
-//line app.gom:150
-	}
-//line app.gom:151
-	gv := rt.PtrGet[UpdateResult](g)
-//line app.gom:152
-	tmp66 := appConfigPtr(app)
-//line app.gom:152
-	resolvedAlias := ResolveAlias(tmp66, alias)
-//line app.gom:154
-	tmp67 := history.Commit{ID: gv.GistId, Alias: resolvedAlias, CreatedAt: gv.CreatedAt, Action: action}
-//line app.gom:154
-	commit := rt.PtrMake[history.Commit](tmp67)
-//line app.gom:160
-	tmp68 := AppCommitHistory(app)
-//line app.gom:160
-	tmp69 := commithistory.SaveCommitApi(tmp68, config.Profile.HistFile, commit)
-//line app.gom:160
-	switch tmp69.Tag() {
-//line app.gom:160
-	case result.ResultTagOk:
-//line app.gom:160
-		_ = tmp69.Value
-//line app.gom:160
-	case result.ResultTagErr:
-//line app.gom:160
-		return result.Err[history.Commit, error](tmp69.Error)
-//line app.gom:160
-	default:
-//line app.gom:160
-		panic(rt.InvalidVariant("result.Result", tmp69))
-//line app.gom:160
-	}
-//line app.gom:161
-	tmp70 := io.Writer(os.Stderr)
-//line app.gom:161
-	tmp71 := any(action)
-//line app.gom:161
-	tmp72 := any(gv.GistId)
-//line app.gom:161
-	v12, err7 := fmt.Fprintf(tmp70, "%s success. (id=%q)\n", tmp71, tmp72)
-//line app.gom:161
-	_ = result.FromGo(int64(v12), err7)
-//line app.gom:162
-	tmp73 := !config.IsSilent
-//line app.gom:162
-	if tmp73 {
-//line app.gom:163
-		tmp74 := io.Writer(os.Stderr)
-//line app.gom:163
-		tmp75 := any(gv.HTMLURL)
-//line app.gom:163
-		v13, err8 := fmt.Fprintf(tmp74, "opening.. %q\n", tmp75)
-//line app.gom:163
-		_ = result.FromGo(int64(v13), err8)
-//line app.gom:164
-		err9 := webbrowser.Open(gv.HTMLURL)
-//line app.gom:164
-		_ = result.FromErr(err9)
-//line app.gom:164
+		err6 := webbrowser.Open(gv.HTMLURL)
+//line app.gom:136
+		_ = result.FromErr(err6)
+//line app.gom:136
 		_ = struct{}{}
-//line app.gom:162
+//line app.gom:134
 	}
-//line app.gom:166
+//line app.gom:138
+	tmp61 := rt.PtrGet[history.Commit](commit)
+//line app.gom:138
+	return result.Ok[history.Commit, error](tmp61)
+//line app.gom:114
+}
+
+//line app.gom:141
+func AppUpdate(app *App, ctx context.Context, latestCommit history.Commit, filenames []string) result.Result[history.Commit, error] {
+//line app.gom:142
+	action := "update"
+//line app.gom:143
+	config := AppConfig(app)
+//line app.gom:144
+	alias := config.Alias
+//line app.gom:145
+	public := !config.IsSecret
+//line app.gom:146
+	tmp62 := appClient(app)
+//line app.gom:146
+	updateResult1 := clientUpdate(tmp62, ctx, latestCommit.ID, filenames, public)
+//line app.gom:147
+	tmp64 := func(err error) error {
+//line app.gom:147
+		tmp63 := any(action)
+//line app.gom:147
+		v11 := errors.Wrapf(err, "gist api %s", tmp63)
+//line app.gom:147
+		if v11 == nil {
+//line app.gom:147
+			panic("gom: errors.Wrapf returned nil error — its binding declares a never-nil GoError result")
+//line app.gom:147
+		}
+//line app.gom:147
+		return v11
+//line app.gom:147
+	}
+//line app.gom:147
+	tmp65 := result.MapErr[error, error, *updateResult](tmp64, updateResult1)
+//line app.gom:147
+	var g *updateResult
+//line app.gom:147
+	switch tmp65.Tag() {
+//line app.gom:147
+	case result.ResultTagOk:
+//line app.gom:147
+		g = tmp65.Value
+//line app.gom:147
+	case result.ResultTagErr:
+//line app.gom:147
+		return result.Err[history.Commit, error](tmp65.Error)
+//line app.gom:147
+	default:
+//line app.gom:147
+		panic(rt.InvalidVariant("result.Result", tmp65))
+//line app.gom:147
+	}
+//line app.gom:148
+	gv := rt.PtrGet[updateResult](g)
+//line app.gom:149
+	tmp66 := appConfigPtr(app)
+//line app.gom:149
+	resolvedAlias := resolveAlias(tmp66, alias)
+//line app.gom:151
+	tmp67 := history.Commit{ID: gv.GistId, Alias: resolvedAlias, CreatedAt: gv.CreatedAt, Action: action}
+//line app.gom:151
+	commit := rt.PtrMake[history.Commit](tmp67)
+//line app.gom:157
+	tmp68 := AppCommitHistory(app)
+//line app.gom:157
+	tmp69 := commithistory.SaveCommit(tmp68, config.Profile.HistFile, commit)
+//line app.gom:157
+	switch tmp69.Tag() {
+//line app.gom:157
+	case result.ResultTagOk:
+//line app.gom:157
+		_ = tmp69.Value
+//line app.gom:157
+	case result.ResultTagErr:
+//line app.gom:157
+		return result.Err[history.Commit, error](tmp69.Error)
+//line app.gom:157
+	default:
+//line app.gom:157
+		panic(rt.InvalidVariant("result.Result", tmp69))
+//line app.gom:157
+	}
+//line app.gom:158
+	tmp70 := io.Writer(os.Stderr)
+//line app.gom:158
+	tmp71 := any(action)
+//line app.gom:158
+	tmp72 := any(gv.GistId)
+//line app.gom:158
+	v12, err7 := fmt.Fprintf(tmp70, "%s success. (id=%q)\n", tmp71, tmp72)
+//line app.gom:158
+	_ = result.FromGo(int64(v12), err7)
+//line app.gom:159
+	tmp73 := !config.IsSilent
+//line app.gom:159
+	if tmp73 {
+//line app.gom:160
+		tmp74 := io.Writer(os.Stderr)
+//line app.gom:160
+		tmp75 := any(gv.HTMLURL)
+//line app.gom:160
+		v13, err8 := fmt.Fprintf(tmp74, "opening.. %q\n", tmp75)
+//line app.gom:160
+		_ = result.FromGo(int64(v13), err8)
+//line app.gom:161
+		err9 := webbrowser.Open(gv.HTMLURL)
+//line app.gom:161
+		_ = result.FromErr(err9)
+//line app.gom:161
+		_ = struct{}{}
+//line app.gom:159
+	}
+//line app.gom:163
 	if config.Debug {
-//line app.gom:166
+//line app.gom:163
 		tmp76 := io.Writer(os.Stderr)
-//line app.gom:166
+//line app.gom:163
 		fprintJson(tmp76, g)
-//line app.gom:166
+//line app.gom:163
 	}
-//line app.gom:167
+//line app.gom:164
 	tmp77 := rt.PtrGet[history.Commit](commit)
-//line app.gom:167
+//line app.gom:164
 	return result.Ok[history.Commit, error](tmp77)
-//line app.gom:144
+//line app.gom:141
 }
 
-//line app.gom:144
-func (app *App) Update(ctx context.Context, latestCommit history.Commit, filenames []string) (history.Commit, error) {
-//line app.gom:144
-	return result.ToGo(AppUpdate(app, ctx, latestCommit, filenames))
-//line app.gom:144
-}
-
-//line app.gom:170
-func DeleteCommit(app *App, ctx context.Context, latestCommit history.Commit) result.Result[struct{}, error] {
-//line app.gom:171
-	return AppDelete(app, ctx, latestCommit)
-//line app.gom:170
-}
-
-//line app.gom:173
-func CreateCommit(app *App, ctx context.Context, filenames []string) result.Result[history.Commit, error] {
-//line app.gom:174
-	return AppCreate(app, ctx, filenames)
-//line app.gom:173
-}
-
-//line app.gom:176
-func UpdateCommit(app *App, ctx context.Context, latestCommit history.Commit, filenames []string) result.Result[history.Commit, error] {
-//line app.gom:177
-	return AppUpdate(app, ctx, latestCommit, filenames)
-//line app.gom:176
-}
-
-//line app.gom:176
+//line app.gom:141
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[string]](),
 	rt.ADTConstructor{

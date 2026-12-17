@@ -48,7 +48,7 @@ func handleBinaries(app *internal.App, commitId string, binaryFiles []string) re
 //line main.gom:26
 	ch := internal.AppCommitHistory(app)
 //line main.gom:27
-	tmp4 := commithistory.FilePathApi(ch, config.Profile.RepositoryDirectory)
+	tmp4 := commithistory.FilePath(ch, config.Profile.RepositoryDirectory)
 //line main.gom:27
 	var rootDir string
 //line main.gom:27
@@ -141,7 +141,7 @@ func loadLatestCommit(app *internal.App, config internal.Config) result.Result[o
 //line main.gom:40
 		ch := internal.AppCommitHistory(app)
 //line main.gom:41
-		loadResult := commithistory.LoadCommitApi(ch, config.Profile.HistFile, config.Alias, c)
+		loadResult := commithistory.LoadCommit(ch, config.Profile.HistFile, config.Alias, c)
 //line main.gom:43
 		switch loadResult.Tag() {
 //line main.gom:43
@@ -159,7 +159,7 @@ func loadLatestCommit(app *internal.App, config internal.Config) result.Result[o
 //line main.gom:43
 			tmp12 := tmp11
 //line main.gom:44
-			tmp14 := commithistory.IsNotFoundApi(ch, tmp12)
+			tmp14 := commithistory.IsNotFound(ch, tmp12)
 //line main.gom:44
 			if tmp14 {
 //line main.gom:44
@@ -231,7 +231,7 @@ func executeDecision(app *internal.App, ctx context.Context, config internal.Con
 //line main.gom:57
 		}
 //line main.gom:57
-		tmp21 := internal.CreateCommit(app, ctx, scan.TextFiles)
+		tmp21 := internal.AppCreate(app, ctx, scan.TextFiles)
 //line main.gom:57
 		return result.Map[history.Commit, option.Option[history.Commit], error](tmp20, tmp21)
 //line main.gom:56
@@ -243,7 +243,7 @@ func executeDecision(app *internal.App, ctx context.Context, config internal.Con
 //line main.gom:59
 		}
 //line main.gom:59
-		tmp25 := internal.UpdateCommit(app, ctx, v3.V0, scan.TextFiles)
+		tmp25 := internal.AppUpdate(app, ctx, v3.V0, scan.TextFiles)
 //line main.gom:59
 		return result.Map[history.Commit, option.Option[history.Commit], error](tmp24, tmp25)
 //line main.gom:56
@@ -267,7 +267,7 @@ func executeDecision(app *internal.App, ctx context.Context, config internal.Con
 //line main.gom:61
 		}
 //line main.gom:61
-		tmp33 := internal.DeleteCommit(app, ctx, v3.V0)
+		tmp33 := internal.AppDelete(app, ctx, v3.V0)
 //line main.gom:61
 		return result.Map[struct{}, option.Option[history.Commit], error](tmp32, tmp33)
 //line main.gom:56

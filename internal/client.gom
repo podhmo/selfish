@@ -39,8 +39,7 @@ fn gist_id_or_empty (g: Ptr github.Gist) -> String = match Ptr.to_option g.ID {
   None -> ""
 }
 
-@method(Create)
-fn (c: Ptr Client) client_create (ctx: context.Context) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr CreateResult) GoError = match (new_gist
+fn client_create (c: Ptr Client) (ctx: context.Context) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr CreateResult) GoError = match (new_gist
   filenames
   public) {
   Err err -> Err (errors.Wrapf (err, "invalid file name is found. %q", filenames))
@@ -74,8 +73,7 @@ fn update_request_of (gist: Ptr github.CreateGistRequest) -> Ptr github.UpdateGi
   update
 }
 
-@method(Update)
-fn (c: Ptr Client) client_update (ctx: context.Context) (gist_id: String) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr UpdateResult) GoError = match (new_gist
+fn client_update (c: Ptr Client) (ctx: context.Context) (gist_id: String) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr UpdateResult) GoError = match (new_gist
   filenames
   public) {
   Err err -> Err (errors.Wrapf (err, "invalid file name is found. %q", filenames))
@@ -101,8 +99,7 @@ fn (c: Ptr Client) client_update (ctx: context.Context) (gist_id: String) (filen
   }
 }
 
-@method(Delete)
-fn (c: Ptr Client) client_delete (ctx: context.Context) (gist_id: String) -> Result Unit GoError = match ((Ptr.get
+fn client_delete (c: Ptr Client) (ctx: context.Context) (gist_id: String) -> Result Unit GoError = match ((Ptr.get
   c)).github.Gists.Delete (ctx, gist_id) {
   Ok _ -> Ok ()
   Err err -> Err err

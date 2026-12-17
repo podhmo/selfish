@@ -14,111 +14,111 @@ import (
 	time "time"
 )
 
-//line commit.gom:51
+//line commit.gom:48
 func TestUnparseCommitCsv(t *testing.T) {
-//line commit.gom:52
+//line commit.gom:49
 	var tmp23 result.Result[time.Time, error]
-//line commit.gom:52
+//line commit.gom:49
 	v, err := time.Parse(time.RFC3339, "2018-03-10T16:23:57+09:00")
-//line commit.gom:52
+//line commit.gom:49
 	tmp23 = result.FromGo(v, err)
-//line commit.gom:52
+//line commit.gom:49
 	createdAt := result.Get[time.Time, error](tmp23)
-//line commit.gom:54
-	tmp24 := Commit{ID: "435048d99f77300e5c33dd7ab46dbca2", Alias: "head", CreatedAt: createdAt, Action: "create"}
-//line commit.gom:54
-	c := rt.PtrMake[Commit](tmp24)
-//line commit.gom:60
-	b := rt.PtrNew[bytes.Buffer]()
-//line commit.gom:61
-	tmp25 := io.Writer(b)
-//line commit.gom:61
-	tmp26 := unparseCommit(c, tmp25)
-//line commit.gom:62
-	switch tmp26.Tag() {
-//line commit.gom:62
-	case result.ResultTagOk:
-//line commit.gom:64
-		tmp28 := b.String()
-//line commit.gom:63
-		testutil.AssertEq(t, tmp28 == "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n", strconv.Quote(tmp28), strconv.Quote("435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n"), tmp28, "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n")
-//line commit.gom:62
-	case result.ResultTagErr:
-//line commit.gom:62
-		tmp29 := tmp26.Error
-//line commit.gom:62
-		tmp30 := tmp29
-//line commit.gom:66
-		tmp31 := tmp30.Error()
-//line commit.gom:66
-		testutil.AssertEq(t, tmp31 == "no error", strconv.Quote(tmp31), strconv.Quote("no error"), tmp31, "no error")
-//line commit.gom:66
-	default:
-//line commit.gom:61
-		panic(rt.InvalidVariant("Result", tmp26))
-//line commit.gom:62
-	}
 //line commit.gom:51
-}
-
-//line commit.gom:70
-func TestParseCommitCsvRecord(t *testing.T) {
-//line commit.gom:71
-	c := rt.PtrNew[Commit]()
-//line commit.gom:74
-	tmp32 := list.List[string]{"435048d99f77300e5c33dd7ab46dbca2", "head", "2018-03-10T16:23:57+09:00", "create"}
-//line commit.gom:72
-	tmp33 := parseCommit(c, tmp32)
-//line commit.gom:75
-	switch tmp33.Tag() {
-//line commit.gom:75
+	tmp24 := Commit{ID: "435048d99f77300e5c33dd7ab46dbca2", Alias: "head", CreatedAt: createdAt, Action: "create"}
+//line commit.gom:51
+	c := rt.PtrMake[Commit](tmp24)
+//line commit.gom:57
+	b := rt.PtrNew[bytes.Buffer]()
+//line commit.gom:58
+	tmp25 := io.Writer(b)
+//line commit.gom:58
+	tmp26 := unparseCommit(c, tmp25)
+//line commit.gom:59
+	switch tmp26.Tag() {
+//line commit.gom:59
 	case result.ResultTagOk:
-//line commit.gom:76
-		got := rt.PtrGet[Commit](c)
-//line commit.gom:77
-		testutil.AssertEq(t, got.ID == "435048d99f77300e5c33dd7ab46dbca2", strconv.Quote(got.ID), strconv.Quote("435048d99f77300e5c33dd7ab46dbca2"), got.ID, "435048d99f77300e5c33dd7ab46dbca2")
-//line commit.gom:78
-		testutil.AssertEq(t, got.Alias == "head", strconv.Quote(got.Alias), strconv.Quote("head"), got.Alias, "head")
-//line commit.gom:79
-		tmp35 := got.CreatedAt.Format(time.RFC3339)
-//line commit.gom:79
-		testutil.AssertEq(t, tmp35 == "2018-03-10T16:23:57+09:00", strconv.Quote(tmp35), strconv.Quote("2018-03-10T16:23:57+09:00"), tmp35, "2018-03-10T16:23:57+09:00")
-//line commit.gom:80
-		testutil.AssertEq(t, got.Action == "create", strconv.Quote(got.Action), strconv.Quote("create"), got.Action, "create")
-//line commit.gom:75
+//line commit.gom:61
+		tmp28 := b.String()
+//line commit.gom:60
+		testutil.AssertEq(t, tmp28 == "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n", strconv.Quote(tmp28), strconv.Quote("435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n"), tmp28, "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create\n")
+//line commit.gom:59
 	case result.ResultTagErr:
-//line commit.gom:75
-		tmp36 := tmp33.Error
-//line commit.gom:75
-		tmp37 := tmp36
-//line commit.gom:82
-		tmp38 := tmp37.Error()
-//line commit.gom:82
-		testutil.AssertEq(t, tmp38 == "no error", strconv.Quote(tmp38), strconv.Quote("no error"), tmp38, "no error")
-//line commit.gom:82
+//line commit.gom:59
+		tmp29 := tmp26.Error
+//line commit.gom:59
+		tmp30 := tmp29
+//line commit.gom:63
+		tmp31 := tmp30.Error()
+//line commit.gom:63
+		testutil.AssertEq(t, tmp31 == "no error", strconv.Quote(tmp31), strconv.Quote("no error"), tmp31, "no error")
+//line commit.gom:63
 	default:
-//line commit.gom:72
-		panic(rt.InvalidVariant("Result", tmp33))
-//line commit.gom:75
+//line commit.gom:58
+		panic(rt.InvalidVariant("Result", tmp26))
+//line commit.gom:59
 	}
-//line commit.gom:70
+//line commit.gom:48
 }
 
-//line commit.gom:86
-func TestMatchShortCsvRecordIsFalse(t *testing.T) {
-//line commit.gom:87
+//line commit.gom:67
+func TestParseCommitCsvRecord(t *testing.T) {
+//line commit.gom:68
 	c := rt.PtrNew[Commit]()
-//line commit.gom:88
+//line commit.gom:71
+	tmp32 := list.List[string]{"435048d99f77300e5c33dd7ab46dbca2", "head", "2018-03-10T16:23:57+09:00", "create"}
+//line commit.gom:69
+	tmp33 := parseCommit(c, tmp32)
+//line commit.gom:72
+	switch tmp33.Tag() {
+//line commit.gom:72
+	case result.ResultTagOk:
+//line commit.gom:73
+		got := rt.PtrGet[Commit](c)
+//line commit.gom:74
+		testutil.AssertEq(t, got.ID == "435048d99f77300e5c33dd7ab46dbca2", strconv.Quote(got.ID), strconv.Quote("435048d99f77300e5c33dd7ab46dbca2"), got.ID, "435048d99f77300e5c33dd7ab46dbca2")
+//line commit.gom:75
+		testutil.AssertEq(t, got.Alias == "head", strconv.Quote(got.Alias), strconv.Quote("head"), got.Alias, "head")
+//line commit.gom:76
+		tmp35 := got.CreatedAt.Format(time.RFC3339)
+//line commit.gom:76
+		testutil.AssertEq(t, tmp35 == "2018-03-10T16:23:57+09:00", strconv.Quote(tmp35), strconv.Quote("2018-03-10T16:23:57+09:00"), tmp35, "2018-03-10T16:23:57+09:00")
+//line commit.gom:77
+		testutil.AssertEq(t, got.Action == "create", strconv.Quote(got.Action), strconv.Quote("create"), got.Action, "create")
+//line commit.gom:72
+	case result.ResultTagErr:
+//line commit.gom:72
+		tmp36 := tmp33.Error
+//line commit.gom:72
+		tmp37 := tmp36
+//line commit.gom:79
+		tmp38 := tmp37.Error()
+//line commit.gom:79
+		testutil.AssertEq(t, tmp38 == "no error", strconv.Quote(tmp38), strconv.Quote("no error"), tmp38, "no error")
+//line commit.gom:79
+	default:
+//line commit.gom:69
+		panic(rt.InvalidVariant("Result", tmp33))
+//line commit.gom:72
+	}
+//line commit.gom:67
+}
+
+//line commit.gom:83
+func TestMatchShortCsvRecordIsFalse(t *testing.T) {
+//line commit.gom:84
+	c := rt.PtrNew[Commit]()
+//line commit.gom:85
 	tmp39 := list.List[string]{}
-//line commit.gom:88
+//line commit.gom:85
 	tmp40 := matchCommit(c, tmp39, "head")
-//line commit.gom:88
+//line commit.gom:85
 	testutil.AssertEq(t, tmp40 == false, strconv.FormatBool(tmp40), strconv.FormatBool(false), tmp40, false)
-//line commit.gom:89
-	tmp41 := list.List[string]{"malformed"}
-//line commit.gom:89
-	tmp42 := matchCommit(c, tmp41, "head")
-//line commit.gom:89
-	testutil.AssertEq(t, tmp42 == false, strconv.FormatBool(tmp42), strconv.FormatBool(false), tmp42, false)
 //line commit.gom:86
+	tmp41 := list.List[string]{"malformed"}
+//line commit.gom:86
+	tmp42 := matchCommit(c, tmp41, "head")
+//line commit.gom:86
+	testutil.AssertEq(t, tmp42 == false, strconv.FormatBool(tmp42), strconv.FormatBool(false), tmp42, false)
+//line commit.gom:83
 }

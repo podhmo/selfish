@@ -234,38 +234,3 @@ func (arg *Config) IsNotFound(err error) bool {
 	return IsNotFound(arg, err)
 //line api.gom:54
 }
-
-//line api.gom:56
-func LoadConfigApi(api *Config, name string, ob any) result.Result[struct{}, error] {
-//line api.gom:57
-	return Load(api, name, ob)
-//line api.gom:56
-}
-
-//line api.gom:59
-func SaveCommitApi(api *Config, filename string, ob *history.Commit) result.Result[struct{}, error] {
-//line api.gom:60
-	return SaveCommit(api, filename, ob)
-//line api.gom:59
-}
-
-//line api.gom:62
-func LoadCommitApi(api *Config, filename, alias string, ob *history.Commit) result.Result[struct{}, error] {
-//line api.gom:63
-	return LoadCommit(api, filename, alias, ob)
-//line api.gom:62
-}
-
-//line api.gom:65
-func FilePathApi(api *Config, name string) result.Result[string, error] {
-//line api.gom:65
-	return FilePath(api, name)
-//line api.gom:65
-}
-
-//line api.gom:67
-func IsNotFoundApi(api *Config, err error) bool {
-//line api.gom:67
-	return IsNotFound(api, err)
-//line api.gom:67
-}

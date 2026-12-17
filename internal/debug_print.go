@@ -49,7 +49,7 @@ func fprintJson(w io.Writer, data any) struct{} {
 }
 
 //line debug_print.gom:17
-func PrintJson(data any) struct{} {
+func printJson(data any) struct{} {
 //line debug_print.gom:17
 	tmp5 := io.Writer(os.Stdout)
 //line debug_print.gom:17
