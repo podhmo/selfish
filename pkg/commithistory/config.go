@@ -8,7 +8,6 @@ import (
 	rt "github.com/podhmo/gom/rt"
 	result "github.com/podhmo/gom/stdlib/result"
 	io "io"
-	fs "io/fs"
 	log "log"
 	os "os"
 	filepath "path/filepath"
@@ -398,7 +397,7 @@ func openOrCreateConfig(c *Config, path string) result.Result[*os.File, error] {
 //line config.gom:85
 		tmp53 := filepath.Dir(path)
 //line config.gom:85
-		err9 := os.MkdirAll(tmp53, fs.FileMode(0o700))
+		err9 := os.MkdirAll(tmp53, os.FileMode(0o700))
 //line config.gom:85
 		if err9 != nil {
 //line config.gom:85
@@ -575,7 +574,7 @@ func Save(c *Config, name string, ob any) result.Result[struct{}, error] {
 //line config.gom:111
 		tmp66 := filepath.Dir(path)
 //line config.gom:111
-		err12 := os.MkdirAll(tmp66, fs.FileMode(0o700))
+		err12 := os.MkdirAll(tmp66, os.FileMode(0o700))
 //line config.gom:111
 		if err12 != nil {
 //line config.gom:111

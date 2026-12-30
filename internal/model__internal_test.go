@@ -8,7 +8,6 @@ import (
 	testutil "github.com/podhmo/gom/rt/testutil"
 	list "github.com/podhmo/gom/stdlib/list"
 	result "github.com/podhmo/gom/stdlib/result"
-	fs "io/fs"
 	os "os"
 	filepath "path/filepath"
 	strconv "strconv"
@@ -52,7 +51,7 @@ func writeTestReadme(basename string) result.Result[string, error] {
 //line model.gom:80
 	tmp47 := tmp46.ToSlice()
 //line model.gom:80
-	err1 := os.WriteFile(filename, tmp47, fs.FileMode(0o644))
+	err1 := os.WriteFile(filename, tmp47, os.FileMode(0o644))
 //line model.gom:80
 	if err1 != nil {
 //line model.gom:80

@@ -14,7 +14,6 @@ import (
 	commithistory "github.com/podhmo/selfish/pkg/commithistory"
 	history "github.com/podhmo/selfish/pkg/commithistory/history"
 	io "io"
-	fs "io/fs"
 	log "log"
 	os "os"
 	filepath "path/filepath"
@@ -68,7 +67,7 @@ func handleBinaries(app *internal.App, commitId string, binaryFiles []string) re
 //line main.gom:27
 	}
 //line main.gom:28
-	err2 := os.MkdirAll(rootDir, fs.FileMode(0o744))
+	err2 := os.MkdirAll(rootDir, os.FileMode(0o744))
 //line main.gom:28
 	if err2 != nil {
 //line main.gom:28
