@@ -4,266 +4,269 @@ package history
 
 import (
 	errors "errors"
-	pkgerrors "github.com/pkg/errors"
+	fmt "fmt"
 	rt "github.com/podhmo/gom/rt"
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	io "io"
 	log "log"
 	os "os"
+	filepath "path/filepath"
 )
 
-//line save.gom:9
+//line save.gom:10
 func openCopySource(filename string) result.Result[*os.File, error] {
-//line save.gom:9
+//line save.gom:10
 	var tmp1 result.Result[*os.File, error]
-//line save.gom:9
+//line save.gom:10
 	v, err := os.Open(filename)
-//line save.gom:9
+//line save.gom:10
 	tmp1 = result.FromGo(v, err)
-//line save.gom:10
+//line save.gom:11
 	switch tmp1.Tag() {
-//line save.gom:10
+//line save.gom:11
 	case result.ResultTagOk:
-//line save.gom:10
+//line save.gom:11
 		tmp2 := tmp1.Value
-//line save.gom:10
+//line save.gom:11
 		tmp3 := tmp2
-//line save.gom:10
+//line save.gom:11
 		return result.Ok[*os.File, error](tmp3)
-//line save.gom:10
+//line save.gom:11
 	case result.ResultTagErr:
-//line save.gom:10
+//line save.gom:11
 		tmp4 := tmp1.Error
-//line save.gom:10
+//line save.gom:11
 		tmp5 := tmp4
-//line save.gom:11
+//line save.gom:12
 		var tmp6 result.Result[option.Option[os.FileInfo], error]
-//line save.gom:11
+//line save.gom:12
 		v1, err1 := os.Stat(filename)
-//line save.gom:11
+//line save.gom:12
 		tmp6 = result.FromGo(option.FromGo(v1, v1 != nil), err1)
-//line save.gom:12
+//line save.gom:13
 		switch tmp6.Tag() {
-//line save.gom:12
+//line save.gom:13
 		case result.ResultTagOk:
-//line save.gom:12
+//line save.gom:13
 			var tmp8 error
-//line save.gom:12
-			v2 := pkgerrors.Wrap(tmp5, "save, open file")
-//line save.gom:12
+//line save.gom:13
+			v2 := fmt.Errorf("save, open file: %w", tmp5)
+//line save.gom:13
 			if v2 == nil {
-//line save.gom:12
-				panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
-//line save.gom:12
+//line save.gom:13
+				panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
+//line save.gom:13
 			}
-//line save.gom:12
+//line save.gom:13
 			tmp8 = v2
-//line save.gom:12
+//line save.gom:13
 			return result.Err[*os.File, error](tmp8)
-//line save.gom:12
+//line save.gom:13
 		case result.ResultTagErr:
-//line save.gom:14
+//line save.gom:15
 			tmp10 := any(filename)
-//line save.gom:14
+//line save.gom:15
 			log.Printf("create. %q\n", tmp10)
-//line save.gom:14
+//line save.gom:15
 			_ = struct{}{}
-//line save.gom:15
+//line save.gom:16
 			var tmp11 result.Result[*os.File, error]
-//line save.gom:15
+//line save.gom:16
 			v3, err2 := os.Create(filename)
-//line save.gom:15
+//line save.gom:16
 			tmp11 = result.FromGo(v3, err2)
-//line save.gom:16
+//line save.gom:17
 			switch tmp11.Tag() {
-//line save.gom:16
+//line save.gom:17
 			case result.ResultTagOk:
-//line save.gom:16
+//line save.gom:17
 				tmp12 := tmp11.Value
-//line save.gom:16
+//line save.gom:17
 				tmp13 := tmp12
-//line save.gom:16
+//line save.gom:17
 				return result.Ok[*os.File, error](tmp13)
-//line save.gom:16
+//line save.gom:17
 			case result.ResultTagErr:
-//line save.gom:17
+//line save.gom:18
 				return result.Err[*os.File, error](tmp5)
-//line save.gom:17
+//line save.gom:18
 			default:
-//line save.gom:15
+//line save.gom:16
 				panic(rt.InvalidVariant("Result", tmp11))
-//line save.gom:16
+//line save.gom:17
 			}
-//line save.gom:16
+//line save.gom:17
 		default:
-//line save.gom:11
+//line save.gom:12
 			panic(rt.InvalidVariant("Result", tmp6))
-//line save.gom:12
+//line save.gom:13
 		}
-//line save.gom:12
+//line save.gom:13
 	default:
-//line save.gom:9
-		panic(rt.InvalidVariant("Result", tmp1))
 //line save.gom:10
+		panic(rt.InvalidVariant("Result", tmp1))
+//line save.gom:11
 	}
-//line save.gom:9
+//line save.gom:10
 }
 
-//line save.gom:23
+//line save.gom:24
 func saveFileResult(filename string, ob *Commit) result.Result[struct{}, error] {
+//line save.gom:26
+	tmp24 := func(s *rt.Scope) (tmp51 result.Result[struct{}, error]) {
 //line save.gom:25
-	tmp23 := func(s *rt.Scope) (tmp39 result.Result[struct{}, error]) {
-//line save.gom:24
-		var tmp40 []error
-//line save.gom:24
+		var tmp52 []error
+//line save.gom:25
 		defer func() {
-//line save.gom:24
-			if len(tmp40) > 0 && tmp39.IsOk() {
-//line save.gom:24
-				tmp39 = result.Err[struct{}, error](errors.Join(tmp40...))
-//line save.gom:24
+//line save.gom:25
+			if len(tmp52) > 0 && tmp51.IsOk() {
+//line save.gom:25
+				tmp51 = result.Err[struct{}, error](errors.Join(tmp52...))
+//line save.gom:25
 			}
-//line save.gom:24
+//line save.gom:25
 		}()
-//line save.gom:26
-		fp, err3 := os.CreateTemp(".", "ch")
-//line save.gom:26
-		if err3 != nil {
-//line save.gom:26
-			return result.Err[struct{}, error](err3)
-//line save.gom:26
-		}
 //line save.gom:27
+		tmp15 := filepath.Dir(filename)
+//line save.gom:27
+		fp, err3 := os.CreateTemp(tmp15, "ch")
+//line save.gom:27
+		if err3 != nil {
+//line save.gom:27
+			return result.Err[struct{}, error](err3)
+//line save.gom:27
+		}
+//line save.gom:28
 		tmpname := fp.Name()
-//line save.gom:28
-		tmp15 := func(_ struct{}) result.Result[struct{}, error] {
-//line save.gom:28
+//line save.gom:29
+		tmp16 := func(_ struct{}) result.Result[struct{}, error] {
+//line save.gom:29
 			err4 := fp.Close()
-//line save.gom:28
+//line save.gom:29
 			_ = result.FromErr(err4)
-//line save.gom:28
+//line save.gom:29
 			err5 := os.Rename(tmpname, filename)
-//line save.gom:28
+//line save.gom:29
 			return result.FromErr(err5)
-//line save.gom:28
+//line save.gom:29
 		}
-//line save.gom:28
-		tmp42 := tmp15
-//line save.gom:28
+//line save.gom:29
+		tmp54 := tmp16
+//line save.gom:29
 		defer func() {
-//line save.gom:28
-			if r := tmp42(struct{}{}); !r.IsOk() {
-//line save.gom:28
+//line save.gom:29
+			if r := tmp54(struct{}{}); !r.IsOk() {
+//line save.gom:29
 				_, e := r.Unwrap()
-//line save.gom:28
-				tmp40 = append(tmp40, e)
-//line save.gom:28
+//line save.gom:29
+				tmp52 = append(tmp52, e)
+//line save.gom:29
 			}
-//line save.gom:28
+//line save.gom:29
 		}()
-//line save.gom:29
-		tmp16 := io.Writer(fp)
-//line save.gom:29
-		tmp17 := unparseCommit(ob, tmp16)
-//line save.gom:29
-		switch tmp17.Tag() {
-//line save.gom:29
+//line save.gom:30
+		tmp17 := io.Writer(fp)
+//line save.gom:30
+		tmp18 := unparseCommit(ob, tmp17)
+//line save.gom:30
+		switch tmp18.Tag() {
+//line save.gom:30
 		case result.ResultTagOk:
-//line save.gom:29
-			_ = tmp17.Value
-//line save.gom:29
+//line save.gom:30
+			_ = tmp18.Value
+//line save.gom:30
 		case result.ResultTagErr:
-//line save.gom:29
-			return result.Err[struct{}, error](tmp17.Error)
-//line save.gom:29
+//line save.gom:30
+			return result.Err[struct{}, error](tmp18.Error)
+//line save.gom:30
 		default:
-//line save.gom:29
-			panic(rt.InvalidVariant("result.Result", tmp17))
-//line save.gom:29
+//line save.gom:30
+			panic(rt.InvalidVariant("result.Result", tmp18))
+//line save.gom:30
 		}
-//line save.gom:30
-		tmp18 := any(filename)
-//line save.gom:30
-		log.Printf("save. %q\n", tmp18)
-//line save.gom:30
+//line save.gom:31
+		tmp19 := any(filename)
+//line save.gom:31
+		log.Printf("save. %q\n", tmp19)
+//line save.gom:31
 		_ = struct{}{}
-//line save.gom:31
-		tmp19 := openCopySource(filename)
-//line save.gom:31
+//line save.gom:32
+		tmp20 := openCopySource(filename)
+//line save.gom:32
 		var rp *os.File
-//line save.gom:31
-		switch tmp19.Tag() {
-//line save.gom:31
+//line save.gom:32
+		switch tmp20.Tag() {
+//line save.gom:32
 		case result.ResultTagOk:
-//line save.gom:31
-			rp = tmp19.Value
-//line save.gom:31
+//line save.gom:32
+			rp = tmp20.Value
+//line save.gom:32
 		case result.ResultTagErr:
-//line save.gom:31
-			return result.Err[struct{}, error](tmp19.Error)
-//line save.gom:31
+//line save.gom:32
+			return result.Err[struct{}, error](tmp20.Error)
+//line save.gom:32
 		default:
-//line save.gom:31
-			panic(rt.InvalidVariant("result.Result", tmp19))
-//line save.gom:31
+//line save.gom:32
+			panic(rt.InvalidVariant("result.Result", tmp20))
+//line save.gom:32
 		}
-//line save.gom:32
-		tmp20 := func(_ struct{}) struct{} {
-//line save.gom:32
+//line save.gom:33
+		tmp21 := func(_ struct{}) struct{} {
+//line save.gom:33
 			err6 := rp.Close()
-//line save.gom:32
+//line save.gom:33
 			_ = result.FromErr(err6)
-//line save.gom:32
+//line save.gom:33
 			return struct{}{}
-//line save.gom:32
+//line save.gom:33
 		}
-//line save.gom:32
-		tmp41 := tmp20
-//line save.gom:32
-		defer tmp41(struct{}{})
 //line save.gom:33
-		tmp21 := io.Writer(fp)
+		tmp53 := tmp21
 //line save.gom:33
-		tmp22 := io.Reader(rp)
-//line save.gom:33
-		v4, err7 := io.Copy(tmp21, tmp22)
-//line save.gom:33
-		_ = result.FromGo(v4, err7)
+		defer tmp53(struct{}{})
 //line save.gom:34
+		tmp22 := io.Writer(fp)
+//line save.gom:34
+		tmp23 := io.Reader(rp)
+//line save.gom:34
+		v4, err7 := io.Copy(tmp22, tmp23)
+//line save.gom:34
+		_ = result.FromGo(v4, err7)
+//line save.gom:35
 		return result.Ok[struct{}, error](struct{}{})
-//line save.gom:25
+//line save.gom:26
 	}
+//line save.gom:25
+	tmp55 := rt.NewScope()
+//line save.gom:25
+	return tmp24(tmp55)
 //line save.gom:24
-	tmp43 := rt.NewScope()
-//line save.gom:24
-	return tmp23(tmp43)
-//line save.gom:23
 }
 
-//line save.gom:37
+//line save.gom:38
 func SaveFile(filename string, ob *Commit) error {
-//line save.gom:37
-	tmp24 := saveFileResult(filename, ob)
 //line save.gom:38
-	switch tmp24.Tag() {
-//line save.gom:38
+	tmp25 := saveFileResult(filename, ob)
+//line save.gom:39
+	switch tmp25.Tag() {
+//line save.gom:39
 	case result.ResultTagOk:
-//line save.gom:38
+//line save.gom:39
 		return rt.Nil[error]()
-//line save.gom:38
+//line save.gom:39
 	case result.ResultTagErr:
-//line save.gom:38
-		tmp26 := tmp24.Error
-//line save.gom:38
-		tmp27 := tmp26
 //line save.gom:39
-		return tmp27
+		tmp27 := tmp25.Error
 //line save.gom:39
+		tmp28 := tmp27
+//line save.gom:40
+		return tmp28
+//line save.gom:40
 	default:
-//line save.gom:37
-		panic(rt.InvalidVariant("Result", tmp24))
 //line save.gom:38
+		panic(rt.InvalidVariant("Result", tmp25))
+//line save.gom:39
 	}
-//line save.gom:37
+//line save.gom:38
 }

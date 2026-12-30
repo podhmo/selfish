@@ -6,106 +6,217 @@ import (
 	rt "github.com/podhmo/gom/rt"
 	testutil "github.com/podhmo/gom/rt/testutil"
 	list "github.com/podhmo/gom/stdlib/list"
+	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	os "os"
+	filepath "path/filepath"
 	strconv "strconv"
 	testing "testing"
 	time "time"
 )
 
-//line save.gom:42
-func TestSavePrependsCommitAndPreservesExistingRows(t *testing.T) {
-//line save.gom:42
-	var r result.Result[struct{}, error]
 //line save.gom:43
+func TestSavePrependsCommitAndPreservesExistingRows(t *testing.T) {
+//line save.gom:43
+	var r result.Result[struct{}, error]
+//line save.gom:44
 	row := "435048d99f77300e5c33dd7ab46dbca2,head,2018-03-10T16:23:57+09:00,create"
-//line save.gom:44
-	tmp28 := row
-//line save.gom:44
-	tmp29 := tmp28 + "\n"
-//line save.gom:44
-	tmp30 := writeTempHistory(tmp29)
-//line save.gom:44
+//line save.gom:45
+	tmp29 := row
+//line save.gom:45
+	tmp30 := tmp29 + "\n"
+//line save.gom:45
+	tmp31 := writeTempHistory(tmp30)
+//line save.gom:45
 	var filename string
-//line save.gom:44
-	switch tmp30.Tag() {
-//line save.gom:44
+//line save.gom:45
+	switch tmp31.Tag() {
+//line save.gom:45
 	case result.ResultTagOk:
-//line save.gom:44
-		filename = tmp30.Value
-//line save.gom:44
+//line save.gom:45
+		filename = tmp31.Value
+//line save.gom:45
 	case result.ResultTagErr:
-//line save.gom:44
-		t.Errorf("%v", tmp30.Error)
-//line save.gom:44
+//line save.gom:45
+		t.Errorf("%v", tmp31.Error)
+//line save.gom:45
 		return
-//line save.gom:44
+//line save.gom:45
 	default:
-//line save.gom:44
-		panic(rt.InvalidVariant("result.Result", tmp30))
-//line save.gom:44
+//line save.gom:45
+		panic(rt.InvalidVariant("result.Result", tmp31))
+//line save.gom:45
 	}
-//line save.gom:45
-	var tmp31 result.Result[time.Time, error]
-//line save.gom:45
+//line save.gom:46
+	var tmp32 result.Result[time.Time, error]
+//line save.gom:46
 	v, err := time.Parse(time.RFC3339, "2018-03-10T16:23:57+09:00")
-//line save.gom:45
-	tmp31 = result.FromGo(v, err)
-//line save.gom:45
-	createdAt := result.Get[time.Time, error](tmp31)
-//line save.gom:47
-	tmp32 := Commit{ID: "435048d99f77300e5c33dd7ab46dbca2", Alias: "head", CreatedAt: createdAt, Action: "create"}
-//line save.gom:47
-	c := rt.PtrMake[Commit](tmp32)
-//line save.gom:53
-	tmp33 := saveFileResult(filename, c)
-//line save.gom:53
-	switch tmp33.Tag() {
-//line save.gom:53
+//line save.gom:46
+	tmp32 = result.FromGo(v, err)
+//line save.gom:46
+	createdAt := result.Get[time.Time, error](tmp32)
+//line save.gom:48
+	tmp33 := Commit{ID: "435048d99f77300e5c33dd7ab46dbca2", Alias: "head", CreatedAt: createdAt, Action: "create"}
+//line save.gom:48
+	c := rt.PtrMake[Commit](tmp33)
+//line save.gom:54
+	tmp34 := saveFileResult(filename, c)
+//line save.gom:54
+	switch tmp34.Tag() {
+//line save.gom:54
 	case result.ResultTagOk:
-//line save.gom:53
-		_ = tmp33.Value
-//line save.gom:53
+//line save.gom:54
+		_ = tmp34.Value
+//line save.gom:54
 	case result.ResultTagErr:
-//line save.gom:53
-		t.Errorf("%v", tmp33.Error)
-//line save.gom:53
+//line save.gom:54
+		t.Errorf("%v", tmp34.Error)
+//line save.gom:54
 		return
-//line save.gom:53
+//line save.gom:54
 	default:
-//line save.gom:53
-		panic(rt.InvalidVariant("result.Result", tmp33))
-//line save.gom:53
+//line save.gom:54
+		panic(rt.InvalidVariant("result.Result", tmp34))
+//line save.gom:54
 	}
-//line save.gom:54
-	tmp34, err1 := os.ReadFile(filename)
-//line save.gom:54
+//line save.gom:55
+	tmp35, err1 := os.ReadFile(filename)
+//line save.gom:55
 	if err1 != nil {
-//line save.gom:54
+//line save.gom:55
 		t.Errorf("%v", err1)
-//line save.gom:54
+//line save.gom:55
 		return
-//line save.gom:54
+//line save.gom:55
 	}
-//line save.gom:54
-	bytes := list.FromSlice(tmp34)
 //line save.gom:55
-	tmp35 := string(bytes)
-//line save.gom:55
-	tmp36 := row
-//line save.gom:55
+	bytes := list.FromSlice(tmp35)
+//line save.gom:56
+	tmp36 := string(bytes)
+//line save.gom:56
 	tmp37 := row
-//line save.gom:55
-	tmp38 := tmp36 + "\n" + tmp37 + "\n"
-//line save.gom:55
-	testutil.AssertEq(t, tmp35 == tmp38, strconv.Quote(tmp35), strconv.Quote(tmp38), tmp35, tmp38)
 //line save.gom:56
-	err2 := os.Remove(filename)
+	tmp38 := row
 //line save.gom:56
-	_ = result.FromErr(err2)
+	tmp39 := tmp37 + "\n" + tmp38 + "\n"
+//line save.gom:56
+	testutil.AssertEq(t, tmp36 == tmp39, strconv.Quote(tmp36), strconv.Quote(tmp39), tmp36, tmp39)
 //line save.gom:57
+	err2 := os.Remove(filename)
+//line save.gom:57
+	_ = result.FromErr(err2)
+//line save.gom:58
 	r = result.Ok[struct{}, error](struct{}{})
-//line save.gom:42
+//line save.gom:43
 	result.AssertOk(t, r)
-//line save.gom:42
+//line save.gom:43
+}
+
+//line save.gom:61
+func TestSaveWritesTheHistoryFileInAnotherDirectoryWithoutLeavingATempFile(t *testing.T) {
+//line save.gom:61
+	var r1 result.Result[struct{}, error]
+//line save.gom:62
+	dir, err3 := os.MkdirTemp("", "history")
+//line save.gom:62
+	if err3 != nil {
+//line save.gom:62
+		t.Errorf("%v", err3)
+//line save.gom:62
+		return
+//line save.gom:62
+	}
+//line save.gom:63
+	filename := filepath.Join(dir, "selfish.history")
+//line save.gom:64
+	var tmp40 result.Result[time.Time, error]
+//line save.gom:64
+	v1, err4 := time.Parse(time.RFC3339, "2018-03-10T16:23:57+09:00")
+//line save.gom:64
+	tmp40 = result.FromGo(v1, err4)
+//line save.gom:64
+	createdAt := result.Get[time.Time, error](tmp40)
+//line save.gom:66
+	tmp41 := Commit{ID: "435048d99f77300e5c33dd7ab46dbca2", Alias: "head", CreatedAt: createdAt, Action: "create"}
+//line save.gom:66
+	c := rt.PtrMake[Commit](tmp41)
+//line save.gom:72
+	tmp42 := saveFileResult(filename, c)
+//line save.gom:72
+	switch tmp42.Tag() {
+//line save.gom:72
+	case result.ResultTagOk:
+//line save.gom:72
+		_ = tmp42.Value
+//line save.gom:72
+	case result.ResultTagErr:
+//line save.gom:72
+		t.Errorf("%v", tmp42.Error)
+//line save.gom:72
+		return
+//line save.gom:72
+	default:
+//line save.gom:72
+		panic(rt.InvalidVariant("result.Result", tmp42))
+//line save.gom:72
+	}
+//line save.gom:73
+	tmp43, err5 := os.Stat(filename)
+//line save.gom:73
+	if err5 != nil {
+//line save.gom:73
+		t.Errorf("%v", err5)
+//line save.gom:73
+		return
+//line save.gom:73
+	}
+//line save.gom:73
+	_ = option.FromGo(tmp43, tmp43 != nil)
+//line save.gom:74
+	tmp44, err6 := filepath.Glob("ch*")
+//line save.gom:74
+	if err6 != nil {
+//line save.gom:74
+		t.Errorf("%v", err6)
+//line save.gom:74
+		return
+//line save.gom:74
+	}
+//line save.gom:74
+	tempFilesInCwd := list.FromSlice(tmp44)
+//line save.gom:75
+	tmp45 := tempFilesInCwd.ToSlice()
+//line save.gom:75
+	tmp46 := rt.SliceLen[string](tmp45)
+//line save.gom:75
+	testutil.AssertEq(t, tmp46 == 0, strconv.FormatInt(tmp46, 10), strconv.FormatInt(0, 10), tmp46, 0)
+//line save.gom:76
+	tmp47 := filepath.Join(dir, "ch*")
+//line save.gom:76
+	tmp48, err7 := filepath.Glob(tmp47)
+//line save.gom:76
+	if err7 != nil {
+//line save.gom:76
+		t.Errorf("%v", err7)
+//line save.gom:76
+		return
+//line save.gom:76
+	}
+//line save.gom:76
+	tempFilesInDir := list.FromSlice(tmp48)
+//line save.gom:77
+	tmp49 := tempFilesInDir.ToSlice()
+//line save.gom:77
+	tmp50 := rt.SliceLen[string](tmp49)
+//line save.gom:77
+	testutil.AssertEq(t, tmp50 == 0, strconv.FormatInt(tmp50, 10), strconv.FormatInt(0, 10), tmp50, 0)
+//line save.gom:78
+	err8 := os.Remove(filename)
+//line save.gom:78
+	_ = result.FromErr(err8)
+//line save.gom:79
+	r1 = result.Ok[struct{}, error](struct{}{})
+//line save.gom:61
+	result.AssertOk(t, r1)
+//line save.gom:61
 }
