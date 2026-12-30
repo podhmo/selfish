@@ -245,9 +245,9 @@ func copyBinaryFile(repoDir, fname string) result.Result[struct{}, error] {
 //line gitops.gom:53
 		}
 //line gitops.gom:53
-		tmp56 := tmp28
+		tmp69 := tmp28
 //line gitops.gom:53
-		defer tmp56(struct{}{})
+		defer tmp69(struct{}{})
 //line gitops.gom:54
 		tmp29 := filepath.Base(fname)
 //line gitops.gom:54
@@ -271,9 +271,9 @@ func copyBinaryFile(repoDir, fname string) result.Result[struct{}, error] {
 //line gitops.gom:55
 		}
 //line gitops.gom:55
-		tmp55 := tmp31
+		tmp68 := tmp31
 //line gitops.gom:55
-		defer tmp55(struct{}{})
+		defer tmp68(struct{}{})
 //line gitops.gom:56
 		tmp32 := io.Writer(wf)
 //line gitops.gom:56
@@ -293,9 +293,9 @@ func copyBinaryFile(repoDir, fname string) result.Result[struct{}, error] {
 //line gitops.gom:51
 	}
 //line gitops.gom:50
-	tmp57 := rt.NewScope()
+	tmp70 := rt.NewScope()
 //line gitops.gom:50
-	return tmp34(tmp57)
+	return tmp34(tmp70)
 //line gitops.gom:49
 }
 

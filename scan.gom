@@ -3,6 +3,7 @@ package main
 import go "log"
 import go "net/http"
 import go "os"
+import go "path/filepath"
 import go "strings"
 
 type ScanResult = { text_files: Go.Slice String, binary_files: Go.Slice String }
@@ -36,3 +37,36 @@ fn scan_files (files: Go.Slice String) -> ScanResult = (Go.Slice.fold
   files
   scan_file_step
   (ScanResult { text_files = Go.Slice.empty (), binary_files = Go.Slice.empty () }))
+
+@test
+fn write_test_file (dir: String) (name: String) (content: Go.Slice Byte) -> Result String GoError = {
+  let filename = filepath.Join (dir, name)
+  try os.WriteFile (filename, content, 0o644)
+  Ok filename
+}
+
+test "scan files classifies text and binary files" {
+  let dir = try os.MkdirTemp ("", "scan")
+  let text_file = try write_test_file dir "hello.md" (Go.conv "# hello\n" : Go.Slice Byte)
+  let binary_file = try write_test_file dir "image.bin" (Go.conv "PNG\0\0\0\r" : Go.Slice Byte)
+  let scan = scan_files (string_slice2 text_file binary_file)
+  assert_eq (Go.Slice.length scan.text_files) 1
+  assert_eq (Go.Slice.length scan.binary_files) 1
+  assert_eq (Option.get (Go.Slice.get scan.text_files 0)) text_file
+  assert_eq (Option.get (Go.Slice.get scan.binary_files 0)) binary_file
+  Ok ()
+}
+
+test "scan files ignores a missing file" {
+  let scan = scan_files (string_slice1 "./scan-not-found.txt")
+  assert_eq (Go.Slice.length scan.text_files) 0
+  assert_eq (Go.Slice.length scan.binary_files) 0
+  Ok ()
+}
+
+test "scan files ignores an empty file list" {
+  let scan = scan_files (Go.Slice.empty ())
+  assert_eq (Go.Slice.length scan.text_files) 0
+  assert_eq (Go.Slice.length scan.binary_files) 0
+  Ok ()
+}
