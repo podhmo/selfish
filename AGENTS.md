@@ -4,7 +4,7 @@ selfish の production code は Gom で書く。`.gom` / `.gomi` が編集元で
 
 ## Gom
 
-- Go 1.27 以上。`go install github.com/podhmo/gom/cmd/gom@v0.1.1` で Gom v0.1.1 を入れ、`gom version` で確認する。
+- Go 1.27 以上。`go install github.com/podhmo/gom/cmd/gom@v0.2.0` で Gom v0.2.0 を入れ、`gom version` で確認する。positive-only regeneration後は v0.2.0 未満で再生成しない。
 - `.gom` / `.gomi` の前に `gom guide gom-agent-guide/SKILL.md`、設計・レビュー時は `gom guide idiomatic-gom/SKILL.md` を読む。
 - API は `gom list` / `gom info`、診断は `gom explain` で確認し、記憶だけで構文を書かない。
 
