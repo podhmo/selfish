@@ -1,44 +1,8 @@
 package internal
 
 import go "context"
-import go "github.com/google/go-github/v93/github"
 import "github.com/podhmo/selfish/pkg/commithistory"
 import "github.com/podhmo/selfish/pkg/commithistory/history"
-import go "io"
-import go "net/http"
-import go "time"
-
-//gom:private @method(RoundTrip) fn (t: Ptr FakeTransport) round_trip (req: Ptr http.Request) -> Result (Ptr http.Response) GoError
-//gom:private fn app_client (app: Ptr App) -> Ptr Client
-//gom:private fn app_config_ptr (app: Ptr App) -> Ptr Config
-//gom:private fn apply_profile_defaults (profile: Ptr Profile) -> Unit
-//gom:private fn client_create (c: Ptr Client) (ctx: context.Context) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr CreateResult) GoError
-//gom:private fn client_delete (c: Ptr Client) (ctx: context.Context) (gist_id: String) -> Result Unit GoError
-//gom:private fn client_update (c: Ptr Client) (ctx: context.Context) (gist_id: String) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr UpdateResult) GoError
-//gom:private fn fprint_json (w: io.Writer) (data: Go.Any) -> Unit
-//gom:private fn gist_created_at (g: Ptr github.Gist) -> time.Time
-//gom:private fn gist_id_or_empty (g: Ptr github.Gist) -> String
-//gom:private fn heading_title (lines: List String) -> Option String
-//gom:private fn is_valid_client_type (v: ClientType) -> Bool
-//gom:private fn new_fake_client () -> Result (Ptr Client) GoError
-//gom:private fn new_gist (filenames: Go.Slice String) (public: Bool) -> Result (Ptr github.CreateGistRequest) GoError
-//gom:private fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError
-//gom:private fn new_github_client (access_token: String) -> Result (Ptr Client) GoError
-//gom:private fn new_github_client_with_http_client (client: Ptr http.Client) -> Result (Ptr github.Client) GoError
-//gom:private fn print_json (data: Go.Any) -> Unit
-//gom:private fn ptr_string_or_empty (p: Ptr String) -> String
-//gom:private fn readme_title (filename: String) (content: String) -> Option String
-//gom:private fn resolve_alias (c: Ptr Config) (alias: String) -> String
-//gom:private fn update_request_of (gist: Ptr github.CreateGistRequest) -> Ptr github.UpdateGistRequest
-//gom:private fn zero_time () -> time.Time
-//gom:private let client_type_fake: ClientType
-//gom:private let default_alias: String
-//gom:private let default_hist_file: String
-//gom:private let default_repository_directory: String
-//gom:private type Client
-//gom:private type CreateResult
-//gom:private type FakeTransport
-//gom:private type UpdateResult
 
 let err_access_token_notfound: GoError
 
