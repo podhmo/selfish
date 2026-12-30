@@ -1,17 +1,6 @@
 package commithistory
 
 import "github.com/podhmo/selfish/pkg/commithistory/history"
-import go "os"
-
-//gom:private fn call_default (c: Ptr Config) (path: String) -> Result Unit GoError
-//gom:private fn call_dir (c: Ptr Config) -> Result String GoError
-//gom:private fn call_join_path (c: Ptr Config) (dirpath: String) (filename: String) -> String
-//gom:private fn config_of (api: Ptr Config) -> Ptr Config
-//gom:private fn decode_json_file (fp: Ptr os.File) (ob: Go.Any) -> Result Unit GoError
-//gom:private fn file_path_result (c: Ptr Config) (name: String) -> Result String GoError
-//gom:private fn open_or_create_config (c: Ptr Config) (path: String) -> Result (Ptr os.File) GoError
-//gom:private fn result_of_error (err: GoError) -> Result Unit GoError
-//gom:private fn write_default_file (path: String) -> Result Unit GoError
 
 type alias API = Config
 

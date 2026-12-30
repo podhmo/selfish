@@ -7,7 +7,6 @@ import (
 	testutil "github.com/podhmo/gom/rt/testutil"
 	list "github.com/podhmo/gom/stdlib/list"
 	result "github.com/podhmo/gom/stdlib/result"
-	fs "io/fs"
 	os "os"
 	strconv "strconv"
 	strings "strings"
@@ -37,7 +36,7 @@ func writeTempHistory(content string) result.Result[string, error] {
 //line load.gom:54
 	tmp32 := tmp31.ToSlice()
 //line load.gom:54
-	err2 := os.WriteFile(filename, tmp32, fs.FileMode(0o644))
+	err2 := os.WriteFile(filename, tmp32, os.FileMode(0o644))
 //line load.gom:54
 	if err2 != nil {
 //line load.gom:54

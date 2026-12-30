@@ -83,7 +83,7 @@ func assertConfigDirHasOwnerMode(gomTestT *testing.T, root string) result.Result
 //line config.gom:133
 	infoOpt := option.FromGo(tmp76, tmp76 != nil)
 //line config.gom:134
-	info := option.Get[fs.FileInfo](infoOpt)
+	info := option.Get[os.FileInfo](infoOpt)
 //line config.gom:135
 	mode := info.Mode()
 //line config.gom:136

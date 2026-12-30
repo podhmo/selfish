@@ -11,7 +11,6 @@ import (
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	io "io"
-	fs "io/fs"
 	log "log"
 	os "os"
 )
@@ -47,7 +46,7 @@ func openHistoryFile(filename string) result.Result[*os.File, error] {
 //line load.gom:14
 		tmp6 := tmp5
 //line load.gom:15
-		var tmp7 result.Result[option.Option[fs.FileInfo], error]
+		var tmp7 result.Result[option.Option[os.FileInfo], error]
 //line load.gom:15
 		v1, err1 := os.Stat(filename)
 //line load.gom:15

@@ -9,7 +9,6 @@ import (
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	io "io"
-	fs "io/fs"
 	log "log"
 	os "os"
 )
@@ -39,7 +38,7 @@ func openCopySource(filename string) result.Result[*os.File, error] {
 //line save.gom:10
 		tmp5 := tmp4
 //line save.gom:11
-		var tmp6 result.Result[option.Option[fs.FileInfo], error]
+		var tmp6 result.Result[option.Option[os.FileInfo], error]
 //line save.gom:11
 		v1, err1 := os.Stat(filename)
 //line save.gom:11

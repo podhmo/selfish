@@ -7,7 +7,6 @@ import (
 	list "github.com/podhmo/gom/stdlib/list"
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
-	fs "io/fs"
 	log "log"
 	http "net/http"
 	os "os"
@@ -47,7 +46,7 @@ var tooLargeFileSize int64 = func() int64 {
 //line scan.gom:12
 func scanFileStep(scan scanResult, fname string) scanResult {
 //line scan.gom:12
-	var tmp3 result.Result[option.Option[fs.FileInfo], error]
+	var tmp3 result.Result[option.Option[os.FileInfo], error]
 //line scan.gom:12
 	v, err := os.Stat(fname)
 //line scan.gom:12
@@ -61,7 +60,7 @@ func scanFileStep(scan scanResult, fname string) scanResult {
 //line scan.gom:13
 		tmp5 := tmp4
 //line scan.gom:15
-		finfo := option.Get[fs.FileInfo](tmp5)
+		finfo := option.Get[os.FileInfo](tmp5)
 //line scan.gom:16
 		tmp16 := finfo.Size()
 //line scan.gom:16

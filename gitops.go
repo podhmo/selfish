@@ -8,7 +8,6 @@ import (
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	io "io"
-	fs "io/fs"
 	log "log"
 	os "os"
 	exec "os/exec"
@@ -87,7 +86,7 @@ func gitStep(action, dir string, args []string) result.Result[struct{}, error] {
 //line gitops.gom:27
 func prepareRepository(rootDir, repoDir, repoUrl string) result.Result[struct{}, error] {
 //line gitops.gom:28
-	var tmp8 result.Result[option.Option[fs.FileInfo], error]
+	var tmp8 result.Result[option.Option[os.FileInfo], error]
 //line gitops.gom:28
 	v1, err2 := os.Stat(repoDir)
 //line gitops.gom:28

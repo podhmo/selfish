@@ -11,7 +11,6 @@ import (
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
 	history "github.com/podhmo/selfish/pkg/commithistory/history"
-	fs "io/fs"
 	log "log"
 	os "os"
 	filepath "path/filepath"
@@ -100,7 +99,7 @@ func readmeTitle(filename, content string) option.Option[string] {
 //line model.gom:27
 func newGistFile(filename string) result.Result[*github.CreateGistFile, error] {
 //line model.gom:27
-	var tmp14 result.Result[option.Option[fs.FileInfo], error]
+	var tmp14 result.Result[option.Option[os.FileInfo], error]
 //line model.gom:27
 	v, err := os.Stat(filename)
 //line model.gom:27
@@ -114,7 +113,7 @@ func newGistFile(filename string) result.Result[*github.CreateGistFile, error] {
 //line model.gom:29
 		tmp16 := tmp15
 //line model.gom:31
-		finfo := option.Get[fs.FileInfo](tmp16)
+		finfo := option.Get[os.FileInfo](tmp16)
 //line model.gom:32
 		tmp24 := finfo.Size()
 //line model.gom:32
