@@ -3,7 +3,6 @@ package internal
 import go "context"
 import go "fmt"
 import go "github.com/google/go-github/v93/github"
-import go "github.com/pkg/errors"
 import "github.com/podhmo/selfish/pkg/commithistory"
 import go "github.com/toqueteos/webbrowser"
 import go "golang.org/x/oauth2"
@@ -13,11 +12,6 @@ import go "time"
 
 fn new_github_client_with_http_client (client: Ptr http.Client) -> Result (Ptr github.Client) GoError =
   github.NewClient (github.WithHTTPClient client)
-
-extern go "github.com/pkg/errors" {
-  fn Wrap (err: GoError) (message: String) -> GoError
-  fn Wrapf (err: GoError) (format: String) (args: List Go.Any) -> GoError
-}
 
 let default_alias = "head"
 
@@ -78,7 +72,7 @@ fn new_app (c: Ptr Config) -> Result (Ptr App) GoError = {
   }
   let profile: Ptr Profile = Ptr.make initial.profile
   let load_result = commithistory.load ch "config.json" profile
-  try Result.map_err (fn err -> errors.Wrap (err, "load config")) load_result
+  try Result.map_err (fn err -> fmt.Errorf ("load config: %w", err)) load_result
   let loaded = Ptr.get c
   Ptr.set c { loaded with profile = Ptr.get profile }
   let current = Ptr.get c
@@ -101,12 +95,12 @@ fn app_delete (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) -> R
   let alias = config.alias
   let gist_id = latest_commit.i_d
   let delete_result = client_delete (app_client app) ctx gist_id
-  try Result.map_err (fn err -> errors.Wrapf (err, "gist api %s", "delete")) delete_result
+  try Result.map_err (fn err -> fmt.Errorf ("gist api %s: %w", "delete", err)) delete_result
   let commit =
     Ptr.make (Commit { i_d = gist_id, alias = alias, created_at = time.Now (), action = "delete" })
   let save_result =
     commithistory.save_commit (app_commit_history app) config.profile.hist_file commit
-  try Result.map_err (fn err -> errors.Wrap (err, "save commit")) save_result
+  try Result.map_err (fn err -> fmt.Errorf ("save commit: %w", err)) save_result
   ignore fmt.Fprintf (os.Stderr, "deleted. (id=%q)\n", gist_id)
   Ok ()
 }
@@ -117,7 +111,7 @@ fn app_create (app: Ptr App) (ctx: context.Context) (filenames: Go.Slice String)
   let alias = config.alias
   let public = not config.is_secret
   let create_result = client_create (app_client app) ctx filenames public
-  let g = try Result.map_err (fn err -> errors.Wrapf (err, "gist api %s", action)) create_result
+  let g = try Result.map_err (fn err -> fmt.Errorf ("gist api %s: %w", action, err)) create_result
   let gv = Ptr.get g
   let resolved_alias = resolve_alias (app_config_ptr app) alias
   let commit =
@@ -129,7 +123,7 @@ fn app_create (app: Ptr App) (ctx: context.Context) (filenames: Go.Slice String)
     })
   let save_result =
     commithistory.save_commit (app_commit_history app) config.profile.hist_file commit
-  try Result.map_err (fn err -> errors.Wrap (err, "save commit")) save_result
+  try Result.map_err (fn err -> fmt.Errorf ("save commit: %w", err)) save_result
   ignore fmt.Fprintf (os.Stderr, "%s success. (id=%q)\n", action, gv.gist_id)
   if not config.is_silent && gv.h_t_m_l_u_r_l != "" {
     ignore fmt.Fprintf (os.Stderr, "opening.. %q\n", gv.h_t_m_l_u_r_l)
@@ -144,7 +138,7 @@ fn app_update (app: Ptr App) (ctx: context.Context) (latest_commit: Commit) (fil
   let alias = config.alias
   let public = not config.is_secret
   let update_result = client_update (app_client app) ctx latest_commit.i_d filenames public
-  let g = try Result.map_err (fn err -> errors.Wrapf (err, "gist api %s", action)) update_result
+  let g = try Result.map_err (fn err -> fmt.Errorf ("gist api %s: %w", action, err)) update_result
   let gv = Ptr.get g
   let resolved_alias = resolve_alias (app_config_ptr app) alias
   let commit =

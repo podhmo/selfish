@@ -3,17 +3,11 @@ package main
 import go "context"
 import go "encoding/json"
 import go "fmt"
-import go "github.com/pkg/errors"
 import "github.com/podhmo/selfish/internal"
 import "github.com/podhmo/selfish/pkg/commithistory"
 import go "log"
 import go "os"
 import go "path/filepath"
-
-extern go "github.com/pkg/errors" {
-  fn Errorf (format: String) (args: List Go.Any) -> GoError
-  fn Wrap (err: GoError) (message: String) -> GoError
-}
 
 fn print_access_token_guidance () -> Unit = {
   ignore fmt.Fprintln (os.Stderr, "if config file is not found. then")
@@ -42,7 +36,7 @@ fn load_latest_commit (app: Ptr internal.App) (config: internal.Config) -> Resul
   match load_result {
     Ok _ -> Ok (Some (Ptr.get c))
     Err err -> if commithistory.is_not_found ch err { Ok None } else {
-      Err (errors.Wrap (err, "load commit"))
+      Err (fmt.Errorf ("load commit: %w", err))
     }
   }
 }
@@ -59,7 +53,7 @@ fn execute_decision (app: Ptr internal.App) (ctx: context.Context) (config: inte
     Result.map (fn updated -> Some updated) (internal.app_update app ctx commit scan.text_files)
   DecideSkip commit -> { ignore log.Println "empty, skipped"; Ok (Some commit) }
   DecideDelete commit -> Result.map (fn _ -> None) (internal.app_delete app ctx commit)
-  DecideDeleteMissing -> Err (errors.Errorf ("alias=%q is not found", config.alias))
+  DecideDeleteMissing -> Err (fmt.Errorf ("alias=%q is not found", config.alias))
 }
 
 fn run_after_scan (app: Ptr internal.App) (ctx: context.Context) (config: internal.Config) (latest_commit: Option internal.Commit) (scan: ScanResult) -> Result Unit GoError = {

@@ -80,3 +80,25 @@ fn push_copied_files (repo_dir: String) (copied: Go.Slice String) -> Result Unit
   }
   Ok ()
 }
+
+test "copy binary file copies the file with its base name" {
+  let dir = try os.MkdirTemp ("", "gitops")
+  let src = try write_test_file dir "a.bin" (Go.conv "abc" : Go.Slice Byte)
+  let repo_dir = filepath.Join (dir, "repo")
+  try os.MkdirAll (repo_dir, 0o755)
+  try copy_binary_file repo_dir src
+  let copied = try os.ReadFile (filepath.Join (repo_dir, "a.bin"))
+  assert_eq (Go.conv copied : String) "abc"
+  Ok ()
+}
+
+test "copy binary files skips a file that cannot be read" {
+  let dir = try os.MkdirTemp ("", "gitops")
+  let src = try write_test_file dir "a.bin" (Go.conv "abc" : Go.Slice Byte)
+  let repo_dir = filepath.Join (dir, "repo")
+  try os.MkdirAll (repo_dir, 0o755)
+  let copied = copy_binary_files repo_dir (string_slice2 (filepath.Join (dir, "missing.bin")) src)
+  assert_eq (Go.Slice.length copied) 1
+  assert_eq (Option.get (Go.Slice.get copied 0)) "a.bin"
+  Ok ()
+}

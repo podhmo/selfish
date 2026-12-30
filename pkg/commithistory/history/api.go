@@ -7,9 +7,9 @@ import (
 	io "io"
 )
 
-//line api.gom:11
+//line api.gom:6
 func IsNotFound(err error) bool {
-//line api.gom:11
+//line api.gom:6
 	return stderrors.Is(err, io.EOF)
-//line api.gom:11
+//line api.gom:6
 }

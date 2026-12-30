@@ -2,7 +2,7 @@ package history
 
 import go "bytes"
 import go "encoding/csv"
-import go pkgerrors "github.com/pkg/errors"
+import go "fmt"
 import go "io"
 import go "time"
 
@@ -16,7 +16,7 @@ fn match_commit (c: Ptr Commit) (record: List String) (alias: String) -> Bool = 
 }
 
 fn parse_commit (c: Ptr Commit) (xs: List String) -> Result Unit GoError = if List.length xs < 4 {
-  Err (pkgerrors.Errorf ("too few %q", xs))
+  Err (fmt.Errorf ("too few %q", xs))
 } else {
   let created_text = Option.get (List.get 2 xs)
   match time.Parse (time.RFC3339, created_text) {
