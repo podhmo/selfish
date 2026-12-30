@@ -5,7 +5,7 @@ package history
 import (
 	csv "encoding/csv"
 	stderrors "errors"
-	pkgerrors "github.com/pkg/errors"
+	fmt "fmt"
 	rt "github.com/podhmo/gom/rt"
 	list "github.com/podhmo/gom/stdlib/list"
 	option "github.com/podhmo/gom/stdlib/option"
@@ -58,11 +58,11 @@ func openHistoryFile(filename string) result.Result[*os.File, error] {
 //line load.gom:16
 			var tmp9 error
 //line load.gom:16
-			v2 := pkgerrors.Wrap(tmp6, "open")
+			v2 := fmt.Errorf("open: %w", tmp6)
 //line load.gom:16
 			if v2 == nil {
 //line load.gom:16
-				panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
+				panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
 //line load.gom:16
 			}
 //line load.gom:16
@@ -117,11 +117,11 @@ func findIn(reader *csv.Reader, ob *Commit, alias string) result.Result[struct{}
 //line load.gom:23
 				var tmp18 error
 //line load.gom:23
-				v4 := pkgerrors.Errorf("too few %q", tmp17)
+				v4 := fmt.Errorf("too few %q", tmp17)
 //line load.gom:23
 				if v4 == nil {
 //line load.gom:23
-					panic("gom: errors.Errorf returned nil error — its binding declares a never-nil GoError result")
+					panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
 //line load.gom:23
 				}
 //line load.gom:23
@@ -161,11 +161,11 @@ func findIn(reader *csv.Reader, ob *Commit, alias string) result.Result[struct{}
 //line load.gom:27
 				var tmp21 error
 //line load.gom:27
-				v5 := pkgerrors.Wrap(tmp20, "csv readline")
+				v5 := fmt.Errorf("csv readline: %w", tmp20)
 //line load.gom:27
 				if v5 == nil {
 //line load.gom:27
-					panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
+					panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
 //line load.gom:27
 				}
 //line load.gom:27

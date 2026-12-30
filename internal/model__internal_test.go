@@ -14,388 +14,388 @@ import (
 	testing "testing"
 )
 
-//line model.gom:69
+//line model.gom:68
 func testFileSlice1(filename string) []string {
-//line model.gom:69
+//line model.gom:68
 	tmp44 := rt.Nil[[]string]()
-//line model.gom:69
+//line model.gom:68
 	return rt.SliceAppend[string](tmp44, filename)
-//line model.gom:69
+//line model.gom:68
 }
 
-//line model.gom:72
+//line model.gom:71
 func testFileSlice2(x, y string) []string {
-//line model.gom:73
-	tmp45 := testFileSlice1(x)
-//line model.gom:73
-	return rt.SliceAppend[string](tmp45, y)
 //line model.gom:72
+	tmp45 := testFileSlice1(x)
+//line model.gom:72
+	return rt.SliceAppend[string](tmp45, y)
+//line model.gom:71
 }
 
-//line model.gom:76
+//line model.gom:75
 func writeTestReadme(basename string) result.Result[string, error] {
-//line model.gom:77
-	dir, err := os.MkdirTemp("", "readme")
-//line model.gom:77
-	if err != nil {
-//line model.gom:77
-		return result.Err[string, error](err)
-//line model.gom:77
-	}
-//line model.gom:78
-	filename := filepath.Join(dir, basename)
-//line model.gom:79
-	content := []byte("# Readme\n\nThis is readme")
-//line model.gom:80
-	tmp46 := list.FromSlice(content)
-//line model.gom:80
-	tmp47 := tmp46.ToSlice()
-//line model.gom:80
-	err1 := os.WriteFile(filename, tmp47, os.FileMode(0o644))
-//line model.gom:80
-	if err1 != nil {
-//line model.gom:80
-		return result.Err[string, error](err1)
-//line model.gom:80
-	}
-//line model.gom:81
-	return result.Ok[string, error](filename)
 //line model.gom:76
+	dir, err := os.MkdirTemp("", "readme")
+//line model.gom:76
+	if err != nil {
+//line model.gom:76
+		return result.Err[string, error](err)
+//line model.gom:76
+	}
+//line model.gom:77
+	filename := filepath.Join(dir, basename)
+//line model.gom:78
+	content := []byte("# Readme\n\nThis is readme")
+//line model.gom:79
+	tmp46 := list.FromSlice(content)
+//line model.gom:79
+	tmp47 := tmp46.ToSlice()
+//line model.gom:79
+	err1 := os.WriteFile(filename, tmp47, os.FileMode(0o644))
+//line model.gom:79
+	if err1 != nil {
+//line model.gom:79
+		return result.Err[string, error](err1)
+//line model.gom:79
+	}
+//line model.gom:80
+	return result.Ok[string, error](filename)
+//line model.gom:75
 }
 
-//line model.gom:84
+//line model.gom:83
 func TestNewGistSingleValidFile(t *testing.T) {
-//line model.gom:84
+//line model.gom:83
 	var r result.Result[struct{}, error]
-//line model.gom:85
+//line model.gom:84
 	tmp48 := testFileSlice1("testdata/file1.txt")
-//line model.gom:85
+//line model.gom:84
 	tmp49 := newGist(tmp48, true)
-//line model.gom:85
+//line model.gom:84
 	var gist *github.CreateGistRequest
-//line model.gom:85
+//line model.gom:84
 	switch tmp49.Tag() {
-//line model.gom:85
+//line model.gom:84
 	case result.ResultTagOk:
-//line model.gom:85
+//line model.gom:84
 		gist = tmp49.Value
-//line model.gom:85
+//line model.gom:84
 	case result.ResultTagErr:
-//line model.gom:85
+//line model.gom:84
 		t.Errorf("%v", tmp49.Error)
-//line model.gom:85
+//line model.gom:84
 		return
-//line model.gom:85
+//line model.gom:84
 	default:
-//line model.gom:85
+//line model.gom:84
 		panic(rt.InvalidVariant("result.Result", tmp49))
+//line model.gom:84
+	}
 //line model.gom:85
-	}
-//line model.gom:86
 	tmp50 := gist.Public
-//line model.gom:86
+//line model.gom:85
 	tmp51 := rt.PtrGet[bool](tmp50)
-//line model.gom:86
+//line model.gom:85
 	testutil.AssertEq(t, tmp51 == true, strconv.FormatBool(tmp51), strconv.FormatBool(true), tmp51, true)
-//line model.gom:87
+//line model.gom:86
 	r = result.Ok[struct{}, error](struct{}{})
-//line model.gom:84
+//line model.gom:83
 	result.AssertOk(t, r)
-//line model.gom:84
+//line model.gom:83
 }
 
-//line model.gom:90
+//line model.gom:89
 func TestNewGistMultipleValidFiles(t *testing.T) {
-//line model.gom:90
+//line model.gom:89
 	var r1 result.Result[struct{}, error]
-//line model.gom:91
+//line model.gom:90
 	tmp52 := testFileSlice2("testdata/file1.txt", "testdata/file2.txt")
-//line model.gom:91
+//line model.gom:90
 	tmp53 := newGist(tmp52, true)
-//line model.gom:91
+//line model.gom:90
 	var gist *github.CreateGistRequest
-//line model.gom:91
+//line model.gom:90
 	switch tmp53.Tag() {
-//line model.gom:91
+//line model.gom:90
 	case result.ResultTagOk:
-//line model.gom:91
+//line model.gom:90
 		gist = tmp53.Value
-//line model.gom:91
+//line model.gom:90
 	case result.ResultTagErr:
-//line model.gom:91
+//line model.gom:90
 		t.Errorf("%v", tmp53.Error)
-//line model.gom:91
+//line model.gom:90
 		return
-//line model.gom:91
+//line model.gom:90
 	default:
-//line model.gom:91
+//line model.gom:90
 		panic(rt.InvalidVariant("result.Result", tmp53))
+//line model.gom:90
+	}
 //line model.gom:91
-	}
-//line model.gom:92
 	tmp54 := gist.Public
-//line model.gom:92
+//line model.gom:91
 	tmp55 := rt.PtrGet[bool](tmp54)
-//line model.gom:92
+//line model.gom:91
 	testutil.AssertEq(t, tmp55 == true, strconv.FormatBool(tmp55), strconv.FormatBool(true), tmp55, true)
-//line model.gom:93
+//line model.gom:92
 	tmp56 := gist.Files
-//line model.gom:93
+//line model.gom:92
 	tmp57 := rt.MapLen[github.GistFilename, *github.CreateGistFile](tmp56)
-//line model.gom:93
+//line model.gom:92
 	testutil.AssertEq(t, tmp57 == 2, strconv.FormatInt(tmp57, 10), strconv.FormatInt(2, 10), tmp57, 2)
-//line model.gom:94
+//line model.gom:93
 	r1 = result.Ok[struct{}, error](struct{}{})
-//line model.gom:90
+//line model.gom:89
 	result.AssertOk(t, r1)
-//line model.gom:90
+//line model.gom:89
 }
 
-//line model.gom:97
+//line model.gom:96
 func TestNewGistIgnoresMissingFile(t *testing.T) {
-//line model.gom:97
+//line model.gom:96
 	var r2 result.Result[struct{}, error]
-//line model.gom:98
+//line model.gom:97
 	tmp58 := testFileSlice1("testdata/nonexistent.txt")
-//line model.gom:98
+//line model.gom:97
 	tmp59 := newGist(tmp58, true)
-//line model.gom:98
+//line model.gom:97
 	var gist *github.CreateGistRequest
-//line model.gom:98
+//line model.gom:97
 	switch tmp59.Tag() {
-//line model.gom:98
+//line model.gom:97
 	case result.ResultTagOk:
-//line model.gom:98
+//line model.gom:97
 		gist = tmp59.Value
-//line model.gom:98
+//line model.gom:97
 	case result.ResultTagErr:
-//line model.gom:98
+//line model.gom:97
 		t.Errorf("%v", tmp59.Error)
-//line model.gom:98
+//line model.gom:97
 		return
-//line model.gom:98
+//line model.gom:97
 	default:
-//line model.gom:98
+//line model.gom:97
 		panic(rt.InvalidVariant("result.Result", tmp59))
+//line model.gom:97
+	}
 //line model.gom:98
-	}
-//line model.gom:99
 	tmp60 := gist.Files
-//line model.gom:99
+//line model.gom:98
 	tmp61 := rt.MapLen[github.GistFilename, *github.CreateGistFile](tmp60)
-//line model.gom:99
+//line model.gom:98
 	testutil.AssertEq(t, tmp61 == 0, strconv.FormatInt(tmp61, 10), strconv.FormatInt(0, 10), tmp61, 0)
-//line model.gom:100
+//line model.gom:99
 	r2 = result.Ok[struct{}, error](struct{}{})
-//line model.gom:97
+//line model.gom:96
 	result.AssertOk(t, r2)
-//line model.gom:97
+//line model.gom:96
 }
 
-//line model.gom:103
+//line model.gom:102
 func TestNewGistIgnoresEmptyFile(t *testing.T) {
-//line model.gom:103
+//line model.gom:102
 	var r3 result.Result[struct{}, error]
-//line model.gom:104
+//line model.gom:103
 	tmp62 := testFileSlice1("testdata/empty.txt")
-//line model.gom:104
+//line model.gom:103
 	tmp63 := newGist(tmp62, true)
-//line model.gom:104
+//line model.gom:103
 	var gist *github.CreateGistRequest
-//line model.gom:104
+//line model.gom:103
 	switch tmp63.Tag() {
-//line model.gom:104
+//line model.gom:103
 	case result.ResultTagOk:
-//line model.gom:104
+//line model.gom:103
 		gist = tmp63.Value
-//line model.gom:104
+//line model.gom:103
 	case result.ResultTagErr:
-//line model.gom:104
+//line model.gom:103
 		t.Errorf("%v", tmp63.Error)
-//line model.gom:104
+//line model.gom:103
 		return
-//line model.gom:104
+//line model.gom:103
 	default:
-//line model.gom:104
+//line model.gom:103
 		panic(rt.InvalidVariant("result.Result", tmp63))
+//line model.gom:103
+	}
 //line model.gom:104
-	}
-//line model.gom:105
 	tmp64 := gist.Files
-//line model.gom:105
+//line model.gom:104
 	tmp65 := rt.MapLen[github.GistFilename, *github.CreateGistFile](tmp64)
-//line model.gom:105
+//line model.gom:104
 	testutil.AssertEq(t, tmp65 == 0, strconv.FormatInt(tmp65, 10), strconv.FormatInt(0, 10), tmp65, 0)
-//line model.gom:106
+//line model.gom:105
 	r3 = result.Ok[struct{}, error](struct{}{})
-//line model.gom:103
+//line model.gom:102
 	result.AssertOk(t, r3)
-//line model.gom:103
+//line model.gom:102
 }
 
-//line model.gom:109
+//line model.gom:108
 func TestNewGistReadmeTitle(t *testing.T) {
-//line model.gom:109
+//line model.gom:108
 	var r4 result.Result[struct{}, error]
-//line model.gom:110
+//line model.gom:109
 	tmp66 := writeTestReadme("readme.md")
-//line model.gom:110
+//line model.gom:109
 	var filename string
-//line model.gom:110
+//line model.gom:109
 	switch tmp66.Tag() {
-//line model.gom:110
+//line model.gom:109
 	case result.ResultTagOk:
-//line model.gom:110
+//line model.gom:109
 		filename = tmp66.Value
-//line model.gom:110
+//line model.gom:109
 	case result.ResultTagErr:
-//line model.gom:110
+//line model.gom:109
 		t.Errorf("%v", tmp66.Error)
-//line model.gom:110
+//line model.gom:109
 		return
-//line model.gom:110
+//line model.gom:109
 	default:
-//line model.gom:110
+//line model.gom:109
 		panic(rt.InvalidVariant("result.Result", tmp66))
+//line model.gom:109
+	}
+//line model.gom:110
+	tmp67 := testFileSlice1(filename)
+//line model.gom:110
+	tmp68 := newGist(tmp67, true)
+//line model.gom:110
+	var gist *github.CreateGistRequest
+//line model.gom:110
+	switch tmp68.Tag() {
+//line model.gom:110
+	case result.ResultTagOk:
+//line model.gom:110
+		gist = tmp68.Value
+//line model.gom:110
+	case result.ResultTagErr:
+//line model.gom:110
+		t.Errorf("%v", tmp68.Error)
+//line model.gom:110
+		return
+//line model.gom:110
+	default:
+//line model.gom:110
+		panic(rt.InvalidVariant("result.Result", tmp68))
 //line model.gom:110
 	}
 //line model.gom:111
-	tmp67 := testFileSlice1(filename)
-//line model.gom:111
-	tmp68 := newGist(tmp67, true)
-//line model.gom:111
-	var gist *github.CreateGistRequest
-//line model.gom:111
-	switch tmp68.Tag() {
-//line model.gom:111
-	case result.ResultTagOk:
-//line model.gom:111
-		gist = tmp68.Value
-//line model.gom:111
-	case result.ResultTagErr:
-//line model.gom:111
-		t.Errorf("%v", tmp68.Error)
-//line model.gom:111
-		return
-//line model.gom:111
-	default:
-//line model.gom:111
-		panic(rt.InvalidVariant("result.Result", tmp68))
-//line model.gom:111
-	}
-//line model.gom:112
 	tmp69 := gist.Description
-//line model.gom:112
+//line model.gom:111
 	tmp70 := rt.PtrGet[string](tmp69)
-//line model.gom:112
+//line model.gom:111
 	testutil.AssertEq(t, tmp70 == "Readme", strconv.Quote(tmp70), strconv.Quote("Readme"), tmp70, "Readme")
-//line model.gom:113
+//line model.gom:112
 	r4 = result.Ok[struct{}, error](struct{}{})
-//line model.gom:109
+//line model.gom:108
 	result.AssertOk(t, r4)
-//line model.gom:109
+//line model.gom:108
 }
 
-//line model.gom:116
+//line model.gom:115
 func TestNewGistReadmeTitleCaseInsensitive(t *testing.T) {
-//line model.gom:116
+//line model.gom:115
 	var r5 result.Result[struct{}, error]
-//line model.gom:117
+//line model.gom:116
 	tmp71 := writeTestReadme("README.md")
-//line model.gom:117
+//line model.gom:116
 	var filename string
-//line model.gom:117
+//line model.gom:116
 	switch tmp71.Tag() {
-//line model.gom:117
+//line model.gom:116
 	case result.ResultTagOk:
-//line model.gom:117
+//line model.gom:116
 		filename = tmp71.Value
-//line model.gom:117
+//line model.gom:116
 	case result.ResultTagErr:
-//line model.gom:117
+//line model.gom:116
 		t.Errorf("%v", tmp71.Error)
-//line model.gom:117
+//line model.gom:116
 		return
-//line model.gom:117
+//line model.gom:116
 	default:
-//line model.gom:117
+//line model.gom:116
 		panic(rt.InvalidVariant("result.Result", tmp71))
+//line model.gom:116
+	}
+//line model.gom:117
+	tmp72 := testFileSlice1(filename)
+//line model.gom:117
+	tmp73 := newGist(tmp72, true)
+//line model.gom:117
+	var gist *github.CreateGistRequest
+//line model.gom:117
+	switch tmp73.Tag() {
+//line model.gom:117
+	case result.ResultTagOk:
+//line model.gom:117
+		gist = tmp73.Value
+//line model.gom:117
+	case result.ResultTagErr:
+//line model.gom:117
+		t.Errorf("%v", tmp73.Error)
+//line model.gom:117
+		return
+//line model.gom:117
+	default:
+//line model.gom:117
+		panic(rt.InvalidVariant("result.Result", tmp73))
 //line model.gom:117
 	}
 //line model.gom:118
-	tmp72 := testFileSlice1(filename)
-//line model.gom:118
-	tmp73 := newGist(tmp72, true)
-//line model.gom:118
-	var gist *github.CreateGistRequest
-//line model.gom:118
-	switch tmp73.Tag() {
-//line model.gom:118
-	case result.ResultTagOk:
-//line model.gom:118
-		gist = tmp73.Value
-//line model.gom:118
-	case result.ResultTagErr:
-//line model.gom:118
-		t.Errorf("%v", tmp73.Error)
-//line model.gom:118
-		return
-//line model.gom:118
-	default:
-//line model.gom:118
-		panic(rt.InvalidVariant("result.Result", tmp73))
-//line model.gom:118
-	}
-//line model.gom:119
 	tmp74 := gist.Description
-//line model.gom:119
+//line model.gom:118
 	tmp75 := rt.PtrGet[string](tmp74)
-//line model.gom:119
+//line model.gom:118
 	testutil.AssertEq(t, tmp75 == "Readme", strconv.Quote(tmp75), strconv.Quote("Readme"), tmp75, "Readme")
-//line model.gom:120
+//line model.gom:119
 	r5 = result.Ok[struct{}, error](struct{}{})
-//line model.gom:116
+//line model.gom:115
 	result.AssertOk(t, r5)
-//line model.gom:116
+//line model.gom:115
 }
 
-//line model.gom:123
+//line model.gom:122
 func TestNewGistSecret(t *testing.T) {
-//line model.gom:123
+//line model.gom:122
 	var r6 result.Result[struct{}, error]
-//line model.gom:124
+//line model.gom:123
 	tmp76 := testFileSlice1("testdata/file1.txt")
-//line model.gom:124
+//line model.gom:123
 	tmp77 := newGist(tmp76, false)
-//line model.gom:124
+//line model.gom:123
 	var gist *github.CreateGistRequest
-//line model.gom:124
+//line model.gom:123
 	switch tmp77.Tag() {
-//line model.gom:124
+//line model.gom:123
 	case result.ResultTagOk:
-//line model.gom:124
+//line model.gom:123
 		gist = tmp77.Value
-//line model.gom:124
+//line model.gom:123
 	case result.ResultTagErr:
-//line model.gom:124
+//line model.gom:123
 		t.Errorf("%v", tmp77.Error)
-//line model.gom:124
+//line model.gom:123
 		return
-//line model.gom:124
+//line model.gom:123
 	default:
-//line model.gom:124
+//line model.gom:123
 		panic(rt.InvalidVariant("result.Result", tmp77))
-//line model.gom:124
+//line model.gom:123
 	}
-//line model.gom:125
+//line model.gom:124
 	tmp78 := gist.Public
-//line model.gom:125
+//line model.gom:124
 	tmp79 := rt.PtrGet[bool](tmp78)
-//line model.gom:125
+//line model.gom:124
 	testutil.AssertEq(t, tmp79 == false, strconv.FormatBool(tmp79), strconv.FormatBool(false), tmp79, false)
-//line model.gom:126
+//line model.gom:125
 	r6 = result.Ok[struct{}, error](struct{}{})
-//line model.gom:123
+//line model.gom:122
 	result.AssertOk(t, r6)
-//line model.gom:123
+//line model.gom:122
 }

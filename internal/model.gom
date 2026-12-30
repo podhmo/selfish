@@ -2,7 +2,6 @@ package internal
 
 import go "fmt"
 import go "github.com/google/go-github/v93/github"
-import go "github.com/pkg/errors"
 import "github.com/podhmo/selfish/pkg/commithistory"
 import go "log"
 import go "os"
@@ -26,12 +25,12 @@ fn readme_title (filename: String) (content: String) -> Option String = if strin
 
 fn new_gist_file (filename: String) -> Result (Ptr github.CreateGistFile) GoError = match (os.Stat
   filename) {
-  Err stat_err -> Err (errors.Wrap (stat_err, "stat"))
+  Err stat_err -> Err (fmt.Errorf ("stat: %w", stat_err))
   Ok finfo_opt -> {
     let finfo = Option.get finfo_opt
     if finfo.Size () == 0 { Err (fmt.Errorf "empty file") } else {
       match os.ReadFile filename {
-        Err read_err -> Err (errors.Wrap (read_err, "read all"))
+        Err read_err -> Err (fmt.Errorf ("read all: %w", read_err))
         Ok bytes -> {
           let gistfile: Ptr github.CreateGistFile = Ptr.new ()
           gistfile.Content = Go.conv bytes : String

@@ -1,8 +1,8 @@
 package internal
 
 import go "context"
+import go "fmt"
 import go "github.com/google/go-github/v93/github"
-import go "github.com/pkg/errors"
 import go "log"
 import go "time"
 
@@ -42,7 +42,7 @@ fn gist_id_or_empty (g: Ptr github.Gist) -> String = match Ptr.to_option g.ID {
 fn client_create (c: Ptr Client) (ctx: context.Context) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr CreateResult) GoError = match (new_gist
   filenames
   public) {
-  Err err -> Err (errors.Wrapf (err, "invalid file name is found. %q", filenames))
+  Err err -> Err (fmt.Errorf ("invalid file name is found. %q: %w", filenames, err))
   Ok gist -> match (Ptr.get c).github.Gists.Create (ctx, Ptr.get gist) {
     Err err -> Err err
     Ok (g, _) ->
@@ -76,7 +76,7 @@ fn update_request_of (gist: Ptr github.CreateGistRequest) -> Ptr github.UpdateGi
 fn client_update (c: Ptr Client) (ctx: context.Context) (gist_id: String) (filenames: Go.Slice String) (public: Bool) -> Result (Ptr UpdateResult) GoError = match (new_gist
   filenames
   public) {
-  Err err -> Err (errors.Wrapf (err, "invalid file name is found. %q", filenames))
+  Err err -> Err (fmt.Errorf ("invalid file name is found. %q: %w", filenames, err))
   Ok gist -> {
     let update = update_request_of gist
     match (Ptr.get c).github.Gists.Update (ctx, gist_id, Ptr.get update) {

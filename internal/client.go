@@ -4,8 +4,8 @@ package internal
 
 import (
 	context "context"
+	fmt "fmt"
 	github "github.com/google/go-github/v93/github"
-	errors "github.com/pkg/errors"
 	rt "github.com/podhmo/gom/rt"
 	list "github.com/podhmo/gom/stdlib/list"
 	option "github.com/podhmo/gom/stdlib/option"
@@ -244,11 +244,11 @@ func clientCreate(c *client, ctx context.Context, filenames []string, public boo
 //line client.gom:45
 		var tmp32 error
 //line client.gom:45
-		v8 := errors.Wrapf(tmp31, "invalid file name is found. %q", filenames)
+		v8 := fmt.Errorf("invalid file name is found. %q: %w", filenames, tmp31)
 //line client.gom:45
 		if v8 == nil {
 //line client.gom:45
-			panic("gom: errors.Wrapf returned nil error — its binding declares a never-nil GoError result")
+			panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
 //line client.gom:45
 		}
 //line client.gom:45
@@ -444,11 +444,11 @@ func clientUpdate(c *client, ctx context.Context, gistId string, filenames []str
 //line client.gom:79
 		var tmp69 error
 //line client.gom:79
-		v15 := errors.Wrapf(tmp68, "invalid file name is found. %q", filenames)
+		v15 := fmt.Errorf("invalid file name is found. %q: %w", filenames, tmp68)
 //line client.gom:79
 		if v15 == nil {
 //line client.gom:79
-			panic("gom: errors.Wrapf returned nil error — its binding declares a never-nil GoError result")
+			panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
 //line client.gom:79
 		}
 //line client.gom:79

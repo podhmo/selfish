@@ -5,7 +5,6 @@ package internal
 import (
 	fmt "fmt"
 	github "github.com/google/go-github/v93/github"
-	errors "github.com/pkg/errors"
 	rt "github.com/podhmo/gom/rt"
 	list "github.com/podhmo/gom/stdlib/list"
 	option "github.com/podhmo/gom/stdlib/option"
@@ -17,289 +16,289 @@ import (
 	strings "strings"
 )
 
-//line model.gom:12
+//line model.gom:11
 type Commit = history.Commit
 
-//line model.gom:14
+//line model.gom:13
 func headingTitle(lines list.List[string]) option.Option[string] {
-//line model.gom:14
+//line model.gom:13
 	for {
-//line model.gom:15
+//line model.gom:14
 		switch {
-//line model.gom:15
+//line model.gom:14
 		case len(lines) == 0:
-//line model.gom:15
+//line model.gom:14
 			return option.Option_None[string]{}
-//line model.gom:15
+//line model.gom:14
 		case len(lines) != 0:
-//line model.gom:15
+//line model.gom:14
 			tmp1 := lines[0]
-//line model.gom:15
+//line model.gom:14
 			tmp2 := lines[1:]
-//line model.gom:15
+//line model.gom:14
 			tmp3 := tmp1
-//line model.gom:15
+//line model.gom:14
 			tmp4 := tmp2
-//line model.gom:16
-			tmp5 := strings.HasPrefix(tmp3, "# ")
-//line model.gom:16
-			if tmp5 {
-//line model.gom:17
-				tmp6 := strings.TrimPrefix(tmp3, "# ")
-//line model.gom:17
-				tmp7 := strings.TrimSpace(tmp6)
-//line model.gom:17
-				return option.Option_Some[string]{V0: tmp7}
-//line model.gom:16
-			} else {
-//line model.gom:18
-				lines = tmp4
-//line model.gom:18
-				continue
-//line model.gom:16
-			}
-//line model.gom:16
-		default:
-//line model.gom:14
-			panic(rt.InvalidVariant("List", lines))
 //line model.gom:15
-		}
-//line model.gom:14
-	}
-//line model.gom:14
-}
-
-//line model.gom:21
-func readmeTitle(filename, content string) option.Option[string] {
-//line model.gom:21
-	tmp8 := filepath.Base(filename)
-//line model.gom:21
-	tmp9 := strings.ToLower(tmp8)
-//line model.gom:21
-	tmp10 := tmp9 == "readme.md"
-//line model.gom:21
-	if tmp10 {
-//line model.gom:23
-		tmp11 := strings.TrimLeft(content, "\n\t  ")
-//line model.gom:23
-		tmp12 := strings.Split(tmp11, "\n")
-//line model.gom:23
-		tmp13 := list.FromSlice(tmp12)
-//line model.gom:23
-		return headingTitle(tmp13)
-//line model.gom:21
-	} else {
-//line model.gom:24
-		return option.Option_None[string]{}
-//line model.gom:21
-	}
-//line model.gom:21
-}
-
-//line model.gom:27
-func newGistFile(filename string) result.Result[*github.CreateGistFile, error] {
-//line model.gom:27
-	var tmp14 result.Result[option.Option[os.FileInfo], error]
-//line model.gom:27
-	v, err := os.Stat(filename)
-//line model.gom:27
-	tmp14 = result.FromGo(option.FromGo(v, v != nil), err)
-//line model.gom:29
-	switch tmp14.Tag() {
-//line model.gom:29
-	case result.ResultTagOk:
-//line model.gom:29
-		tmp15 := tmp14.Value
-//line model.gom:29
-		tmp16 := tmp15
-//line model.gom:31
-		finfo := option.Get[os.FileInfo](tmp16)
-//line model.gom:32
-		tmp24 := finfo.Size()
-//line model.gom:32
-		tmp25 := tmp24 == 0
-//line model.gom:32
-		if tmp25 {
-//line model.gom:32
-			var tmp26 error
-//line model.gom:32
-			v1 := fmt.Errorf("empty file")
-//line model.gom:32
-			if v1 == nil {
-//line model.gom:32
-				panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
-//line model.gom:32
+			tmp5 := strings.HasPrefix(tmp3, "# ")
+//line model.gom:15
+			if tmp5 {
+//line model.gom:16
+				tmp6 := strings.TrimPrefix(tmp3, "# ")
+//line model.gom:16
+				tmp7 := strings.TrimSpace(tmp6)
+//line model.gom:16
+				return option.Option_Some[string]{V0: tmp7}
+//line model.gom:15
+			} else {
+//line model.gom:17
+				lines = tmp4
+//line model.gom:17
+				continue
+//line model.gom:15
 			}
-//line model.gom:32
-			tmp26 = v1
-//line model.gom:32
-			return result.Err[*github.CreateGistFile, error](tmp26)
-//line model.gom:32
-		} else {
-//line model.gom:33
-			var tmp17 result.Result[list.List[byte], error]
-//line model.gom:33
-			v2, err1 := os.ReadFile(filename)
-//line model.gom:33
-			tmp17 = result.FromGo(list.FromSlice(v2), err1)
-//line model.gom:34
-			switch tmp17.Tag() {
-//line model.gom:34
-			case result.ResultTagOk:
-//line model.gom:34
-				tmp18 := tmp17.Value
-//line model.gom:34
-				tmp19 := tmp18
-//line model.gom:36
-				gistfile := rt.PtrNew[github.CreateGistFile]()
-//line model.gom:37
-				tmp20 := string(tmp19)
-//line model.gom:37
-				gistfile.Content = tmp20
-//line model.gom:38
-				return result.Ok[*github.CreateGistFile, error](gistfile)
-//line model.gom:34
-			case result.ResultTagErr:
-//line model.gom:34
-				tmp21 := tmp17.Error
-//line model.gom:34
-				tmp22 := tmp21
-//line model.gom:34
-				var tmp23 error
-//line model.gom:34
-				v3 := errors.Wrap(tmp22, "read all")
-//line model.gom:34
-				if v3 == nil {
-//line model.gom:34
-					panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
-//line model.gom:34
-				}
-//line model.gom:34
-				tmp23 = v3
-//line model.gom:34
-				return result.Err[*github.CreateGistFile, error](tmp23)
-//line model.gom:34
-			default:
-//line model.gom:33
-				panic(rt.InvalidVariant("Result", tmp17))
-//line model.gom:34
-			}
-//line model.gom:32
-		}
-//line model.gom:29
-	case result.ResultTagErr:
-//line model.gom:29
-		tmp27 := tmp14.Error
-//line model.gom:29
-		tmp28 := tmp27
-//line model.gom:29
-		var tmp29 error
-//line model.gom:29
-		v4 := errors.Wrap(tmp28, "stat")
-//line model.gom:29
-		if v4 == nil {
-//line model.gom:29
-			panic("gom: errors.Wrap returned nil error — its binding declares a never-nil GoError result")
-//line model.gom:29
-		}
-//line model.gom:29
-		tmp29 = v4
-//line model.gom:29
-		return result.Err[*github.CreateGistFile, error](tmp29)
-//line model.gom:29
-	default:
-//line model.gom:27
-		panic(rt.InvalidVariant("Result", tmp14))
-//line model.gom:29
-	}
-//line model.gom:27
-}
-
-//line model.gom:45
-func newGist(filenames []string, public bool) result.Result[*github.CreateGistRequest, error] {
-//line model.gom:46
-	title := rt.RefNew[string]("")
-//line model.gom:47
-	files := rt.MapMake[github.GistFilename, *github.CreateGistFile]()
-//line model.gom:48
-	for _, filename := range filenames {
-//line model.gom:49
-		tmp30 := newGistFile(filename)
-//line model.gom:50
-		switch tmp30.Tag() {
-//line model.gom:50
-		case result.ResultTagOk:
-//line model.gom:50
-			tmp31 := tmp30.Value
-//line model.gom:50
-			tmp32 := tmp31
-//line model.gom:52
-			tmp33 := tmp32.Content
-//line model.gom:52
-			tmp34 := readmeTitle(filename, tmp33)
-//line model.gom:53
-			switch v5 := tmp34.(type) {
-//line model.gom:53
-			case option.Option_Some[string]:
-//line model.gom:53
-				rt.RefSet[string](title, v5.V0)
-//line model.gom:53
-				_ = struct{}{}
-//line model.gom:53
-			case option.Option_None[string]:
-//line model.gom:54
-				_ = struct{}{}
-//line model.gom:54
-			default:
-//line model.gom:52
-				panic(rt.InvalidVariant("Option", tmp34))
-//line model.gom:53
-			}
-//line model.gom:56
-			tmp37 := filepath.Base(filename)
-//line model.gom:56
-			key := github.GistFilename(tmp37)
-//line model.gom:57
-			rt.MapSet[github.GistFilename, *github.CreateGistFile](files, key, tmp32)
-//line model.gom:57
-			_ = struct{}{}
-//line model.gom:50
-		case result.ResultTagErr:
-//line model.gom:50
-			tmp38 := tmp30.Error
-//line model.gom:50
-			tmp39 := tmp38
-//line model.gom:50
-			tmp40 := any(filename)
-//line model.gom:50
-			log.Printf("skip file=%s err=%v\n", tmp40, tmp39)
-//line model.gom:50
-			_ = struct{}{}
-//line model.gom:50
-			_ = struct{}{}
-//line model.gom:50
+//line model.gom:15
 		default:
-//line model.gom:49
-			panic(rt.InvalidVariant("Result", tmp30))
-//line model.gom:50
+//line model.gom:13
+			panic(rt.InvalidVariant("List", lines))
+//line model.gom:14
 		}
-//line model.gom:48
+//line model.gom:13
 	}
-//line model.gom:61
-	gist := rt.PtrNew[github.CreateGistRequest]()
-//line model.gom:62
-	tmp41 := rt.PtrMake[bool](public)
-//line model.gom:62
-	gist.Public = tmp41
-//line model.gom:63
-	gist.Files = files
-//line model.gom:64
-	tmp42 := rt.RefGet[string](title)
-//line model.gom:64
-	tmp43 := rt.PtrMake[string](tmp42)
-//line model.gom:64
-	gist.Description = tmp43
-//line model.gom:65
-	return result.Ok[*github.CreateGistRequest, error](gist)
+//line model.gom:13
+}
+
+//line model.gom:20
+func readmeTitle(filename, content string) option.Option[string] {
+//line model.gom:20
+	tmp8 := filepath.Base(filename)
+//line model.gom:20
+	tmp9 := strings.ToLower(tmp8)
+//line model.gom:20
+	tmp10 := tmp9 == "readme.md"
+//line model.gom:20
+	if tmp10 {
+//line model.gom:22
+		tmp11 := strings.TrimLeft(content, "\n\t  ")
+//line model.gom:22
+		tmp12 := strings.Split(tmp11, "\n")
+//line model.gom:22
+		tmp13 := list.FromSlice(tmp12)
+//line model.gom:22
+		return headingTitle(tmp13)
+//line model.gom:20
+	} else {
+//line model.gom:23
+		return option.Option_None[string]{}
+//line model.gom:20
+	}
+//line model.gom:20
+}
+
+//line model.gom:26
+func newGistFile(filename string) result.Result[*github.CreateGistFile, error] {
+//line model.gom:26
+	var tmp14 result.Result[option.Option[os.FileInfo], error]
+//line model.gom:26
+	v, err := os.Stat(filename)
+//line model.gom:26
+	tmp14 = result.FromGo(option.FromGo(v, v != nil), err)
+//line model.gom:28
+	switch tmp14.Tag() {
+//line model.gom:28
+	case result.ResultTagOk:
+//line model.gom:28
+		tmp15 := tmp14.Value
+//line model.gom:28
+		tmp16 := tmp15
+//line model.gom:30
+		finfo := option.Get[os.FileInfo](tmp16)
+//line model.gom:31
+		tmp24 := finfo.Size()
+//line model.gom:31
+		tmp25 := tmp24 == 0
+//line model.gom:31
+		if tmp25 {
+//line model.gom:31
+			var tmp26 error
+//line model.gom:31
+			v1 := fmt.Errorf("empty file")
+//line model.gom:31
+			if v1 == nil {
+//line model.gom:31
+				panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
+//line model.gom:31
+			}
+//line model.gom:31
+			tmp26 = v1
+//line model.gom:31
+			return result.Err[*github.CreateGistFile, error](tmp26)
+//line model.gom:31
+		} else {
+//line model.gom:32
+			var tmp17 result.Result[list.List[byte], error]
+//line model.gom:32
+			v2, err1 := os.ReadFile(filename)
+//line model.gom:32
+			tmp17 = result.FromGo(list.FromSlice(v2), err1)
+//line model.gom:33
+			switch tmp17.Tag() {
+//line model.gom:33
+			case result.ResultTagOk:
+//line model.gom:33
+				tmp18 := tmp17.Value
+//line model.gom:33
+				tmp19 := tmp18
+//line model.gom:35
+				gistfile := rt.PtrNew[github.CreateGistFile]()
+//line model.gom:36
+				tmp20 := string(tmp19)
+//line model.gom:36
+				gistfile.Content = tmp20
+//line model.gom:37
+				return result.Ok[*github.CreateGistFile, error](gistfile)
+//line model.gom:33
+			case result.ResultTagErr:
+//line model.gom:33
+				tmp21 := tmp17.Error
+//line model.gom:33
+				tmp22 := tmp21
+//line model.gom:33
+				var tmp23 error
+//line model.gom:33
+				v3 := fmt.Errorf("read all: %w", tmp22)
+//line model.gom:33
+				if v3 == nil {
+//line model.gom:33
+					panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
+//line model.gom:33
+				}
+//line model.gom:33
+				tmp23 = v3
+//line model.gom:33
+				return result.Err[*github.CreateGistFile, error](tmp23)
+//line model.gom:33
+			default:
+//line model.gom:32
+				panic(rt.InvalidVariant("Result", tmp17))
+//line model.gom:33
+			}
+//line model.gom:31
+		}
+//line model.gom:28
+	case result.ResultTagErr:
+//line model.gom:28
+		tmp27 := tmp14.Error
+//line model.gom:28
+		tmp28 := tmp27
+//line model.gom:28
+		var tmp29 error
+//line model.gom:28
+		v4 := fmt.Errorf("stat: %w", tmp28)
+//line model.gom:28
+		if v4 == nil {
+//line model.gom:28
+			panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
+//line model.gom:28
+		}
+//line model.gom:28
+		tmp29 = v4
+//line model.gom:28
+		return result.Err[*github.CreateGistFile, error](tmp29)
+//line model.gom:28
+	default:
+//line model.gom:26
+		panic(rt.InvalidVariant("Result", tmp14))
+//line model.gom:28
+	}
+//line model.gom:26
+}
+
+//line model.gom:44
+func newGist(filenames []string, public bool) result.Result[*github.CreateGistRequest, error] {
 //line model.gom:45
+	title := rt.RefNew[string]("")
+//line model.gom:46
+	files := rt.MapMake[github.GistFilename, *github.CreateGistFile]()
+//line model.gom:47
+	for _, filename := range filenames {
+//line model.gom:48
+		tmp30 := newGistFile(filename)
+//line model.gom:49
+		switch tmp30.Tag() {
+//line model.gom:49
+		case result.ResultTagOk:
+//line model.gom:49
+			tmp31 := tmp30.Value
+//line model.gom:49
+			tmp32 := tmp31
+//line model.gom:51
+			tmp33 := tmp32.Content
+//line model.gom:51
+			tmp34 := readmeTitle(filename, tmp33)
+//line model.gom:52
+			switch v5 := tmp34.(type) {
+//line model.gom:52
+			case option.Option_Some[string]:
+//line model.gom:52
+				rt.RefSet[string](title, v5.V0)
+//line model.gom:52
+				_ = struct{}{}
+//line model.gom:52
+			case option.Option_None[string]:
+//line model.gom:53
+				_ = struct{}{}
+//line model.gom:53
+			default:
+//line model.gom:51
+				panic(rt.InvalidVariant("Option", tmp34))
+//line model.gom:52
+			}
+//line model.gom:55
+			tmp37 := filepath.Base(filename)
+//line model.gom:55
+			key := github.GistFilename(tmp37)
+//line model.gom:56
+			rt.MapSet[github.GistFilename, *github.CreateGistFile](files, key, tmp32)
+//line model.gom:56
+			_ = struct{}{}
+//line model.gom:49
+		case result.ResultTagErr:
+//line model.gom:49
+			tmp38 := tmp30.Error
+//line model.gom:49
+			tmp39 := tmp38
+//line model.gom:49
+			tmp40 := any(filename)
+//line model.gom:49
+			log.Printf("skip file=%s err=%v\n", tmp40, tmp39)
+//line model.gom:49
+			_ = struct{}{}
+//line model.gom:49
+			_ = struct{}{}
+//line model.gom:49
+		default:
+//line model.gom:48
+			panic(rt.InvalidVariant("Result", tmp30))
+//line model.gom:49
+		}
+//line model.gom:47
+	}
+//line model.gom:60
+	gist := rt.PtrNew[github.CreateGistRequest]()
+//line model.gom:61
+	tmp41 := rt.PtrMake[bool](public)
+//line model.gom:61
+	gist.Public = tmp41
+//line model.gom:62
+	gist.Files = files
+//line model.gom:63
+	tmp42 := rt.RefGet[string](title)
+//line model.gom:63
+	tmp43 := rt.PtrMake[string](tmp42)
+//line model.gom:63
+	gist.Description = tmp43
+//line model.gom:64
+	return result.Ok[*github.CreateGistRequest, error](gist)
+//line model.gom:44
 }

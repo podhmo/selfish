@@ -2,7 +2,7 @@ package history
 
 import go "encoding/csv"
 import go stderrors "errors"
-import go pkgerrors "github.com/pkg/errors"
+import go "fmt"
 import go "io"
 import go "log"
 import go "os"
@@ -13,18 +13,18 @@ fn open_history_file (filename: String) -> Result (Ptr os.File) GoError = {
   match os.Open filename {
     Ok fp -> Ok fp
     Err open_err -> match os.Stat filename {
-      Ok _ -> Err (pkgerrors.Wrap open_err "open")
+      Ok _ -> Err (fmt.Errorf ("open: %w", open_err))
       Err _ -> Err io.EOF
     }
   }
 }
 
 fn find_in (reader: Ptr csv.Reader) (ob: Ptr Commit) (alias: String) -> Result Unit GoError = match reader.Read () {
-  Ok record -> if List.length record < 4 { Err (pkgerrors.Errorf ("too few %q", record)) } else {
+  Ok record -> if List.length record < 4 { Err (fmt.Errorf ("too few %q", record)) } else {
     if match_commit ob record alias { parse_commit ob record } else { find_in reader ob alias }
   }
   Err err -> if stderrors.Is (err, io.EOF) { Err io.EOF } else {
-    Err (pkgerrors.Wrap err "csv readline")
+    Err (fmt.Errorf ("csv readline: %w", err))
   }
 }
 

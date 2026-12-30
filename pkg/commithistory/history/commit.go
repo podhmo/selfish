@@ -4,7 +4,7 @@ package history
 
 import (
 	csv "encoding/csv"
-	pkgerrors "github.com/pkg/errors"
+	fmt "fmt"
 	rt "github.com/podhmo/gom/rt"
 	list "github.com/podhmo/gom/stdlib/list"
 	option "github.com/podhmo/gom/stdlib/option"
@@ -72,11 +72,11 @@ func parseCommit(c *Commit, xs list.List[string]) result.Result[struct{}, error]
 //line commit.gom:19
 		var tmp20 error
 //line commit.gom:19
-		v1 := pkgerrors.Errorf("too few %q", tmp19)
+		v1 := fmt.Errorf("too few %q", tmp19)
 //line commit.gom:19
 		if v1 == nil {
 //line commit.gom:19
-			panic("gom: errors.Errorf returned nil error — its binding declares a never-nil GoError result")
+			panic("gom: fmt.Errorf returned nil error — its binding declares a never-nil GoError result")
 //line commit.gom:19
 		}
 //line commit.gom:19
