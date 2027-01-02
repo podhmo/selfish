@@ -6,7 +6,6 @@ import "github.com/podhmo/selfish/pkg/commithistory/history"
 
 let err_access_token_notfound: GoError
 
-//gom:abstract App
 type App
 
 fn app_config (app: Ptr App) -> Config
